@@ -5,8 +5,49 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.19.0 → **1.20.0**
-- Simple correctif : 1.19.0 → **1.19.1**
+- Nouvelle fonctionnalité : 1.25.0 → **1.26.0**
+- Simple correctif : 1.25.0 → **1.25.1**
+
+## [1.25.0] — 2026-11-30
+
+Paiement par Wave, comme la publicité sur Facebook :
+- Booster une annonce 7, 15 ou 30 jours (prix réglables) : badge « En vedette » et place en tête des résultats, accordés dès le paiement confirmé.
+- Publication payante : au-delà des annonces gratuites, l'annonce est enregistrée puis mise en ligne après paiement.
+- Abonnements agence et notaire payés au mois ou à l'année (−20 %), avec date de fin ; à l'échéance, le compte revient au plan gratuit.
+- Chaque option s'active dans Administration → Paramètres. Les paiements reçus s'affichent dans Administration → Revenus.
+- Sécurité : montant toujours calculé par le serveur ; un paiement n'est appliqué qu'après relecture de son état chez Wave, une seule fois.
+- Sans clé Wave (WAVE_API_KEY) : paiement simulé en local pour les tests, paiement indisponible sur le site en ligne.
+
+## [1.24.0] — 2026-11-30
+
+- Services à la carte (rapport TF, visite accompagnée, bornage, photos, estimation, pack diaspora) : un interrupteur pour la rubrique et un par service dans Administration → Paramètres → Fonctionnalités. Rubrique inactive par défaut. Les boutons « Commander », la page Services et ses liens suivent ces réglages.
+
+## [1.23.0] — 2026-11-30
+
+- Les paramètres de la plateforme (fonctions actives, tarifs, frais, mode maintenance…) sont enregistrés sur le serveur : un changement fait par l'administrateur dans Administration → Paramètres s'applique aussitôt à tous les visiteurs. Avant, il ne valait que dans le navigateur de l'administrateur.
+- Historique des modifications gardé en base (qui, quand, quels champs) ; seuls les administrateurs peuvent modifier.
+
+## [1.22.0] — 2026-11-30
+
+En attendant leur validation au regard de la réglementation sénégalaise (notaire, juriste), quatre fonctions sont suspendues. Elles se réactivent dans Administration → Paramètres → Fonctionnalités :
+- Simulateurs de crédit (simulation sur les annonces, /financement, /budget) : pas encore de TEG ni de contrôle du taux d'usure.
+- Calcul des frais d'achat (/frais, frais sur les annonces) : barème à faire valider par un notaire.
+- Badge « TF Vérifié DGID » et filtre par statut de TF : le site n'est pas relié à la DGID. Le TF s'affiche comme « déclaré par le vendeur, à vérifier avec votre notaire ».
+- Commission KEUR GUI sur les ventes (Tarifs, FAQ) : statut d'intermédiaire à vérifier.
+
+Les textes de l'accueil et du pied de page ne promettent plus de « Titres Fonciers vérifiés ».
+
+## [1.21.0] — 2026-11-26
+
+- La carte des annonces se consulte sans compte, comme les annonces.
+- Accueil : les boutons « Zones » deviennent une liste déroulante « Région » dans le formulaire de recherche.
+- Les 14 régions du Sénégal sont proposées partout (recherche, filtres, publication, alertes), au lieu de 5.
+- Champ de recherche des annonces : texte d'aide raccourci pour ne plus être coupé.
+
+## [1.20.0] — 2026-11-26
+
+- Inscription : choix du profil (acheteur, vendeur particulier, agence, agent, notaire, clerc) avec ses champs obligatoires — par exemple NINEA, RCCM et adresse pour une agence, n° d'inscription à la Chambre des notaires pour un notaire. Vérifiés dans le navigateur et sur le serveur.
+- Le compte démarre en acheteur ; l'administrateur accepte ou refuse la demande (avec motif) dans Utilisateurs & KYC. La personne voit où en est sa demande sur son tableau de bord.
 
 ## [1.19.0] — 2026-11-26
 

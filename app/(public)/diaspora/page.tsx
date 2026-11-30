@@ -4,6 +4,7 @@ import { BadgeCheck, FileSignature, Globe2, ShieldCheck, Video, Wallet } from "@
 import { formatFCFA } from "@/lib/mock-data";
 import { SERVICES } from "@/lib/revenus";
 import CommanderService from "@/components/CommanderService";
+import SiFonction from "@/components/SiFonction";
 
 const ETAPES = [
   { icone: Video, titre: "Visitez en vidéo", desc: "Un conseiller se rend sur place et vous fait visiter le bien en direct, à l'heure qui vous convient." },
@@ -119,12 +120,16 @@ export default function DiasporaPage() {
             ))}
           </div>
           <div className="flex gap-4 flex-wrap mt-6 text-sm">
-            <Link href="/financement" className="text-blue font-medium hover:underline">
-              Comparer les crédits →
-            </Link>
-            <Link href="/frais" className="text-blue font-medium hover:underline">
-              Simuler les frais →
-            </Link>
+            <SiFonction flag="simulateursCredit">
+              <Link href="/financement" className="text-blue font-medium hover:underline">
+                Comparer les crédits →
+              </Link>
+            </SiFonction>
+            <SiFonction flag="fraisAchat">
+              <Link href="/frais" className="text-blue font-medium hover:underline">
+                Simuler les frais →
+              </Link>
+            </SiFonction>
             <Link href="/notaires" className="text-blue font-medium hover:underline">
               Trouver un notaire →
             </Link>

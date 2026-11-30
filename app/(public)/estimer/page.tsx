@@ -7,6 +7,7 @@ import { estimer } from "@/lib/marche";
 import { Bien, formatFCFA, formatPrix, enVente } from "@/lib/mock-data";
 import { commissionVente, useParametres } from "@/lib/parametres";
 import PropertyCard from "@/components/PropertyCard";
+import SiFonction from "@/components/SiFonction";
 
 const TYPES: Bien["type"][] = ["terrain", "villa", "appartement", "bureau"];
 const REGIONS = ["Dakar", "Thiès", "Saint-Louis", "Ziguinchor", "Kaolack"];
@@ -167,12 +168,14 @@ export default function EstimerPage() {
                   <Link href="/publier" className="btn-primary text-sm">
                     Publier mon bien
                   </Link>
-                  <Link
-                    href="/frais"
-                    className="border border-gray-200 bg-white rounded-xl px-5 py-2.5 text-sm font-semibold hover:bg-gray-50 flex items-center gap-2"
-                  >
-                    <TrendingUp size={15} /> Simuler les frais de vente
-                  </Link>
+                  <SiFonction flag="fraisAchat">
+                    <Link
+                      href="/frais"
+                      className="border border-gray-200 bg-white rounded-xl px-5 py-2.5 text-sm font-semibold hover:bg-gray-50 flex items-center gap-2"
+                    >
+                      <TrendingUp size={15} /> Simuler les frais de vente
+                    </Link>
+                  </SiFonction>
                 </div>
               </div>
 

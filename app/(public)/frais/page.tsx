@@ -1,4 +1,5 @@
 "use client";
+import { PageSuspendue } from "@/components/SiFonction";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -245,6 +246,14 @@ function Simulateur() {
 }
 
 export default function FraisPage() {
+  return (
+    <PageSuspendue flag="fraisAchat" titre="Simulateur de frais">
+      <FraisPageContenu />
+    </PageSuspendue>
+  );
+}
+
+function FraisPageContenu() {
   return (
     <Suspense fallback={<div className="py-16 text-center text-gray-400">Chargement…</div>}>
       <Simulateur />

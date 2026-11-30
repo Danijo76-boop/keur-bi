@@ -10,6 +10,7 @@ import { ajouterRendezVous, lireRendezVous } from "@/lib/preferences";
 import { useStocke } from "@/lib/stockage";
 import { lireAvis, noteAgregee } from "@/lib/moderation";
 import { IconeStatut } from "@/components/Statut";
+import SiFonction from "@/components/SiFonction";
 
 export default function NotairePage() {
   const { slug } = useParams<{ slug: string }>();
@@ -208,9 +209,11 @@ export default function NotairePage() {
                 </div>
               ))}
             </dl>
-            <Link href="/frais" className="text-sm text-blue hover:underline">
-              Voir le calculateur de frais →
-            </Link>
+            <SiFonction flag="fraisAchat">
+              <Link href="/frais" className="text-sm text-blue hover:underline">
+                Voir le calculateur de frais →
+              </Link>
+            </SiFonction>
           </div>
         </aside>
       </div>

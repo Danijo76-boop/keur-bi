@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, Minus, Star, Zap, FileText, Camera } from "@/components/icones";
 import { formatFCFA } from "@/lib/mock-data";
-import { useParametres } from "@/lib/parametres";
+import { serviceActif, useParametres } from "@/lib/parametres";
 import { SERVICES } from "@/lib/revenus";
 import { useAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,8 @@ import { useStocke } from "@/lib/stockage";
 import { majUtilisateur, PlanId, trouverUtilisateur } from "@/lib/utilisateurs";
 import BandeauDemo from "@/components/BandeauDemo";
 import { IconeStatut } from "@/components/Statut";
+import { payer } from "@/lib/paiements";
+import { PRIX_PLANS } from "@/lib/plans";
 
 type Plan = {
   id: PlanId;
@@ -31,7 +33,7 @@ const VENDEURS: Plan[] = [
     id: "gratuit",
     role: "agence",
     nom: "Gratuit",
-    prix: 0,
+    prix: PRIX_PLANS.gratuit.prix,
     desc: "Pour publier une première annonce et tester la plateforme",
     cta: "Commencer gratuitement",
     lien: "/connexion",
@@ -42,7 +44,7 @@ const VENDEURS: Plan[] = [
     id: "pro",
     role: "agence",
     nom: "Pro",
-    prix: 29000,
+    prix: PRIX_PLANS.pro.prix,
     desc: "Pour vendre plus vite avec plus de visibilité et de services",
     cta: "Choisir Pro",
     lien: "/contact?sujet=Plan%20Pro",
@@ -61,7 +63,7 @@ const VENDEURS: Plan[] = [
     id: "promoteur",
     role: "agence",
     nom: "Promoteur",
-    prix: 89000,
+    prix: PRIX_PLANS.promoteur.prix,
     desc: "Pour les agences et promoteurs avec plusieurs biens à gérer",
     cta: "Contacter l'équipe",
     lien: "/contact?sujet=Plan%20Promoteur",
@@ -82,7 +84,7 @@ const NOTAIRES: Plan[] = [
     id: "essentiel",
     role: "notaire",
     nom: "Essentiel",
-    prix: 50000,
+    prix: PRIX_PLANS.essentiel.prix,
     desc: "Pour un notaire individuel débutant sur la plateforme",
     cta: "S'inscrire",
     lien: "/contact?sujet=Plan%20Notaire%20Essentiel",
@@ -93,7 +95,7 @@ const NOTAIRES: Plan[] = [
     id: "pro_notaire",
     role: "notaire",
     nom: "Pro Notaire",
-    prix: 120000,
+    prix: PRIX_PLANS.pro_notaire.prix,
     desc: "Pour une étude active avec plusieurs dossiers simultanés",
     cta: "Choisir Pro Notaire",
     lien: "/contact?sujet=Plan%20Pro%20Notaire",
@@ -140,7 +142,7 @@ const FAQ = [
 const horsCadastre = (x: string) => !x.includes("TF");
 
 function CartePlan({ plan, annuel }: { plan: Plan; annuel: boolean }) {
-  const cadastre = useParametres().flags.cadastre;
+  const { cadastre, abonnementsPayants } = useParametres().flags;
   const router = useRouter();
   const { user } = useAuth();
   const planActuel = useStocke(() => (user ? trouverUtilisateur(user.email)?.plan : undefined), undefined, [user?.email]);
@@ -148,9 +150,15 @@ function CartePlan({ plan, annuel }: { plan: Plan; annuel: boolean }) {
   const actuel = planActuel === plan.id || (plan.id === "gratuit" && user?.role === "agence" && !planActuel);
   const autreRole = !!user && user.role !== plan.role;
 
-  function choisir() {
+  async function choisir() {
     // Les profils professionnels sont créés par un administrateur : sans compte, on passe par le formulaire de contact.
     if (!user) return router.push(`/contact?sujet=${encodeURIComponent(`Abonnement ${plan.nom}`)}`);
+    // Abonnements payants activés : paiement Wave (mensuel ou annuel), le plan s'active une fois le paiement confirmé.
+    if (abonnementsPayants && plan.prix > 0) {
+      const r = await payer({ objet: "abonnement", plan: plan.id, mois: annuel ? 12 : 1 });
+      if (!r.ok) popup.erreur("Paiement impossible", r.erreur);
+      return;
+    }
     majUtilisateur(user.email, { plan: plan.id });
     popup.succes(`Plan ${plan.nom} activé`, "Démo : aucune facturation.");
   }
@@ -233,7 +241,7 @@ export default function TarifsPage() {
       cadastre: true,
     },
     // Prix repris du catalogue des services, pour ne jamais afficher deux tarifs différents.
-    ...SERVICES.filter((s) => s.id === "rapport_tf" || s.id === "photos_pro").map((s) => ({
+    ...SERVICES.filter((s) => (s.id === "rapport_tf" || s.id === "photos_pro") && serviceActif(p, s.id)).map((s) => ({
       icone: s.id === "rapport_tf" ? FileText : Camera,
       nom: s.titre,
       desc: s.desc,
@@ -276,21 +284,23 @@ export default function TarifsPage() {
         ))}
       </div>
 
-      <div className="card p-6 mb-10">
-        <h2 className="font-bold text-gray-900 mb-1">Commission sur vente, pour tous les plans</h2>
-        <p className="text-sm text-gray-500 mb-4">Due à la signature de l&apos;acte final. Aucune commission si la vente n&apos;aboutit pas.</p>
-        <div className="grid md:grid-cols-3 gap-4">
-          {paliers.map((x) => (
-            <div key={x.label} className="bg-gray-50 rounded-lg p-4">
-              <div className="text-xs text-gray-500">{x.label}</div>
-              <div className="text-2xl font-extrabold text-navy">{x.taux.toLocaleString("fr-FR")}%</div>
-              <div className="text-xs text-gray-500">
-                {formatFCFA(x.exemple)} → commission {formatFCFA((x.exemple * x.taux) / 100)}
+      {p.flags.commission && (
+        <div className="card p-6 mb-10">
+          <h2 className="font-bold text-gray-900 mb-1">Commission sur vente, pour tous les plans</h2>
+          <p className="text-sm text-gray-500 mb-4">Due à la signature de l&apos;acte final. Aucune commission si la vente n&apos;aboutit pas.</p>
+          <div className="grid md:grid-cols-3 gap-4">
+            {paliers.map((x) => (
+              <div key={x.label} className="bg-gray-50 rounded-lg p-4">
+                <div className="text-xs text-gray-500">{x.label}</div>
+                <div className="text-2xl font-extrabold text-navy">{x.taux.toLocaleString("fr-FR")}%</div>
+                <div className="text-xs text-gray-500">
+                  {formatFCFA(x.exemple)} → commission {formatFCFA((x.exemple * x.taux) / 100)}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <h2 className="text-xl font-bold text-navy mb-4">Services à la carte</h2>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
@@ -326,11 +336,19 @@ export default function TarifsPage() {
             ))}
           </ul>
           <p className="text-xs text-gray-500">
-            La commission est à la charge du vendeur. L&apos;acheteur ne paie aucun frais KEUR GUI, hors services optionnels. Les frais notariaux et droits
-            restent dus :{" "}
-            <Link href="/frais" className="text-blue hover:underline">
-              simuler
-            </Link>
+            {p.flags.commission && "La commission est à la charge du vendeur. "}L&apos;acheteur ne paie aucun frais KEUR GUI, hors services optionnels. Les
+            frais notariaux et droits restent dus
+            {p.flags.fraisAchat ? (
+              <>
+                {" "}
+                :{" "}
+                <Link href="/frais" className="text-blue hover:underline">
+                  simuler
+                </Link>
+              </>
+            ) : (
+              " : votre notaire vous en donnera le détail"
+            )}
             .
           </p>
         </div>
@@ -338,7 +356,7 @@ export default function TarifsPage() {
 
       <h2 className="text-xl font-bold text-navy mb-4">Questions fréquentes</h2>
       <div className="flex flex-col gap-2 mb-10">
-        {FAQ.filter((f) => p.flags.cadastre || horsCadastre(f.q)).map((f) => (
+        {FAQ.filter((f) => (p.flags.cadastre || horsCadastre(f.q)) && (p.flags.commission || !/commission/i.test(f.q + f.r))).map((f) => (
           <details key={f.q} className="card p-4 group">
             <summary className="font-semibold text-sm text-gray-900 cursor-pointer">{f.q}</summary>
             <p className="text-sm text-gray-600 mt-2 leading-relaxed">{f.r}</p>

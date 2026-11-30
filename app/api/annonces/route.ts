@@ -52,7 +52,7 @@ async function post(requete: Request) {
       return refus(resultat.erreur, resultat.status);
     }
     log.info("Annonce publiée", { annonceId: resultat.annonce.id, reference: resultat.annonce.reference });
-    return NextResponse.json({ annonce: resultat.annonce }, { status: 201 });
+    return NextResponse.json({ annonce: resultat.annonce, paiementRequis: !!resultat.paiementRequis }, { status: 201 });
   } catch (e) {
     log.erreur("POST /api/annonces", e);
     return refus("Le service est momentanément indisponible.", 503);

@@ -3,6 +3,10 @@ import { Prisma, type Agence, type Bien as LigneBien, type HistoriquePrix, type 
 import type { Bien } from "@/lib/mock-data";
 import { db } from "./db";
 import { photoAcceptee } from "./fichiers";
+import { planEnVigueur } from "./paiements";
+import { lireParametresServeur } from "./parametres";
+import { paiementDisponible } from "./wave";
+import { CENTRES_REGIONS, REGIONS_SENEGAL } from "@/lib/mock-data";
 
 type LigneComplete = LigneBien & { agence: Agence | null; auteur: { email: string } | null; historiquePrix: HistoriquePrix[] };
 
@@ -44,6 +48,7 @@ export function versBien(l: LigneComplete): Bien {
     proprietaire: l.proprietaire ?? undefined,
     publieLe: l.publieLe.toISOString(),
     depublie: l.depublie || undefined,
+    enAttentePaiement: l.enAttentePaiement || undefined,
     boostJusquau: l.boostJusquau?.toISOString(),
     transaction: l.transaction,
     charges: l.charges === null ? undefined : Number(l.charges),
@@ -64,9 +69,9 @@ const estProprietaire = (compte: Utilisateur, bien: { auteurId: string | null })
 
 // Nombre d'annonces actives autorisées : particulier 2, agence selon son abonnement, agent et admin sans limite propre.
 const QUOTA_PLAN: Partial<Record<Plan, number>> = { gratuit: 1, pro: 5, promoteur: Infinity };
-export function quotaAnnonces(compte: Pick<Utilisateur, "role" | "plan">): number {
+export function quotaAnnonces(compte: Pick<Utilisateur, "role" | "plan"> & { planJusquau?: Date | null }): number {
   if (compte.role === "vendeur") return 2;
-  if (compte.role === "agence") return QUOTA_PLAN[compte.plan ?? "gratuit"] ?? 1;
+  if (compte.role === "agence") return QUOTA_PLAN[planEnVigueur(compte) ?? "gratuit"] ?? 1;
   return Infinity;
 }
 
@@ -77,7 +82,7 @@ const annoncesActives = (auteurId: string) => db.bien.count({ where: { auteurId,
 export type FiltresAnnonces = { transaction?: string; q?: string; type?: string; region?: string; quartier?: string; prixMin?: number; prixMax?: number };
 
 const TYPES = ["terrain", "villa", "appartement", "bureau"] as const;
-export const REGIONS_ACCEPTEES = ["Dakar", "Thiès", "Saint-Louis", "Ziguinchor", "Kaolack"];
+export const REGIONS_ACCEPTEES = REGIONS_SENEGAL;
 
 // Les annonces publiées sont visibles de tous. Les annonces retirées ne le sont que de leur auteur et de la modération.
 export async function listerAnnonces(f: FiltresAnnonces = {}, compte?: Utilisateur | null): Promise<Bien[]> {
@@ -120,19 +125,13 @@ export async function trouverAnnonce(id: string, compte?: Utilisateur | null): P
 
 /* ── Publication ── */
 
-export type ResultatAnnonce = { ok: true; annonce: Bien } | { ok: false; erreur: string; status: number };
+export type ResultatAnnonce = { ok: true; annonce: Bien; paiementRequis?: boolean } | { ok: false; erreur: string; status: number };
 const refus = (erreur: string, status = 400): ResultatAnnonce => ({ ok: false, erreur, status });
 
 const texte = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const entier = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : NaN);
 
-const CENTRES: Record<string, [number, number]> = {
-  Dakar: [14.7167, -17.4677],
-  Thiès: [14.791, -16.9256],
-  "Saint-Louis": [16.0179, -16.4896],
-  Ziguinchor: [12.5681, -16.2719],
-  Kaolack: [14.1652, -16.0726],
-};
+const CENTRES = CENTRES_REGIONS;
 
 const PRIX_MAX = 1_000_000_000_000;
 
@@ -173,8 +172,14 @@ export async function creerAnnonce(compte: Utilisateur, corps: Record<string, un
   if (dateTF && Number.isNaN(dateTF.getTime())) return refus("Date du Titre Foncier invalide.");
 
   const quota = quotaAnnonces(compte);
-  if ((await annoncesActives(compte.id)) >= quota)
-    return refus(`Votre compte permet ${quota} annonce(s) active(s). Retirez-en une ou changez d'abonnement.`, 403);
+  // Quota atteint : avec la publication payante activée, l'annonce est enregistrée hors ligne et attend son paiement Wave.
+  let paiementRequis = false;
+  if ((await annoncesActives(compte.id)) >= quota) {
+    const parametres = await lireParametresServeur();
+    if (!parametres.flags.publicationPayante || !paiementDisponible())
+      return refus(`Votre compte permet ${quota} annonce(s) active(s). Retirez-en une ou changez d'abonnement.`, 403);
+    paiementRequis = true;
+  }
 
   const [lat0, lng0] = CENTRES[region];
   // Léger décalage pour éviter que les annonces d'une même région se superposent sur la carte.
@@ -211,10 +216,11 @@ export async function creerAnnonce(compte: Utilisateur, corps: Record<string, un
           tfConservation: texte(tf.conservation, 80) || null,
           tfDateEtablissement: dateTF,
           tfSuperficieCadastrale: superficieTF >= 1 && superficieTF <= 10_000_000 ? superficieTF : null,
+          ...(paiementRequis && { depublie: true, enAttentePaiement: true }),
         },
         include: AVEC,
       });
-      return { ok: true, annonce: versBien(ligne) };
+      return { ok: true, annonce: versBien(ligne), paiementRequis };
     } catch (e) {
       if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
     }
@@ -271,9 +277,8 @@ export async function modifierAnnonce(compte: Utilisateur, id: string, patch: Re
   }
 
   if (patch.boost === true) {
-    const autorise = admin || (proprietaire && (compte.role === "vendeur" || compte.role === "agence"));
-    if (!autorise) return refus("Vous ne pouvez pas mettre cette annonce en avant.", 403);
-    // Le paiement de la mise en avant n'est pas encore branché : elle est accordée sans encaissement.
+    // La mise en avant se paie par Wave (/api/paiements) ; seul un administrateur peut l'offrir directement.
+    if (!admin) return refus("La mise en avant se règle par paiement Wave depuis la page de votre annonce.", 403);
     donnees.boostJusquau = new Date(Date.now() + 30 * 86_400_000);
   }
 

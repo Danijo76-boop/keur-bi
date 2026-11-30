@@ -1,82 +1,66 @@
 "use client";
-import { lire, ecrire, nouvelId, useStocke } from "./stockage";
+import { lire, ecrire, useStocke } from "./stockage";
 import { popup } from "./popup";
 
-export type Flags = {
-  comparateur: boolean;
-  carte: boolean;
-  boost: boolean;
-  tfPrioritaire: boolean;
-  signature: boolean;
-  maintenance: boolean;
-  // Vérification des Titres Fonciers auprès du cadastre et de la DGID.
-  cadastre: boolean;
-  // Encarts sponsorisés de partenaires sur les pages publiques.
-  publicite: boolean;
-};
-
-export type Parametres = {
-  tauxCommission: number;
-  prixBoost: number;
-  prixTFPrioritaire: number;
-  tvaHonoraires: number;
-  droitsEnregistrement: number;
-  publiciteFonciere: number;
-  fraisMutationTF: number;
-  moisEnregistrement: number;
-  penaliteRetard: number;
-  alerteDGID1: number;
-  alerteDGID2: number;
-  delaiDGID: number;
-  delaiKYC: number;
-  scoreMin: number;
-  docsAcheteur: string;
-  docsVendeur: string;
-  validiteOffre: number;
-  acompteMin: number;
-  maxContreOffres: number;
-  decoteMax: number;
-  flags: Flags;
-};
-
-export const PARAMETRES_DEFAUT: Parametres = {
-  tauxCommission: 2,
-  prixBoost: 15000,
-  prixTFPrioritaire: 25000,
-  tvaHonoraires: 18,
-  droitsEnregistrement: 7,
-  publiciteFonciere: 1,
-  fraisMutationTF: 120000,
-  moisEnregistrement: 3,
-  penaliteRetard: 25,
-  alerteDGID1: 30,
-  alerteDGID2: 7,
-  delaiDGID: 7,
-  delaiKYC: 48,
-  scoreMin: 40,
-  docsAcheteur: "CNI, Justificatif domicile",
-  docsVendeur: "CNI, TF original",
-  validiteOffre: 7,
-  acompteMin: 10,
-  maxContreOffres: 3,
-  decoteMax: 20,
-  flags: { comparateur: true, carte: true, boost: true, tfPrioritaire: false, signature: true, maintenance: false, cadastre: false, publicite: true },
-};
+export { fusionnerParametres, PARAMETRES_DEFAUT, SERVICES_IDS } from "./parametres-communs";
+export type { Flags, IdService, Parametres } from "./parametres-communs";
+import { fusionnerParametres, PARAMETRES_DEFAUT, type Parametres } from "./parametres-communs";
 
 const CLE = "keurbi_parametres";
 const CLE_AUDIT = "keurbi_parametres_audit";
 
 export type EntreeAudit = { id: string; date: string; auteur: string; detail: string };
 
+// Copie locale des paramètres du serveur : affichage immédiat, puis remplacée par la version du serveur au chargement.
 export function lireParametres(): Parametres {
-  const p = lire<Partial<Parametres>>(CLE, {});
-  return { ...PARAMETRES_DEFAUT, ...p, flags: { ...PARAMETRES_DEFAUT.flags, ...p.flags } };
+  return fusionnerParametres(lire<unknown>(CLE, {}));
 }
 
-export function sauvegarderParametres(p: Parametres, auteur: string, champs: string[]) {
-  popup.succes("Paramètres enregistrés", champs.join(", "));
-  ecrire(CLE, p);
-  ecrire(CLE_AUDIT, [{ id: nouvelId(), date: new Date().toISOString(), auteur, detail: champs.join(", ") }, ...lireAudit()]);
+// Récupère les paramètres en vigueur (pour tous) au démarrage de chaque page.
+export async function chargerParametres(): Promise<void> {
+  try {
+    const r = await fetch("/api/parametres", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = (await r.json()) as { parametres: unknown };
+    ecrire(CLE, fusionnerParametres(d.parametres));
+  } catch {
+    // Serveur injoignable : on garde la dernière copie connue (ou les valeurs par défaut).
+  }
+}
+
+// Historique des modifications, gardé sur le serveur (administrateurs uniquement).
+export async function chargerJournalParametres(): Promise<void> {
+  try {
+    const r = await fetch("/api/parametres?journal=1", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = (await r.json()) as { journal?: EntreeAudit[] };
+    if (d.journal) ecrire(CLE_AUDIT, d.journal);
+  } catch {
+    // rien à faire
+  }
+}
+
+// Enregistre sur le serveur : la modification s'applique aussitôt à tous les visiteurs.
+export async function sauvegarderParametres(p: Parametres, champs: string[]): Promise<boolean> {
+  try {
+    const r = await fetch("/api/parametres", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ parametres: p, champs }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      popup.erreur("Paramètres non enregistrés", d.erreur ?? "Réessayez dans un instant.");
+      return false;
+    }
+    ecrire(CLE, fusionnerParametres(d.parametres));
+    if (d.journal) ecrire(CLE_AUDIT, d.journal);
+    popup.succes("Paramètres enregistrés pour tous les visiteurs", champs.join(", "));
+    return true;
+  } catch {
+    popup.erreur("Paramètres non enregistrés", "Connexion impossible. Réessayez.");
+    return false;
+  }
 }
 
 export function lireAudit(): EntreeAudit[] {
@@ -146,4 +130,9 @@ export function tauxCommissionPour(prix: number, p: Parametres): number {
 
 export function commissionVente(prix: number, p: Parametres): number {
   return Math.round((prix * tauxCommissionPour(prix, p)) / 100);
+}
+
+// Un service à la carte est proposé si la rubrique est ouverte et le service lui-même activé.
+export function serviceActif(p: Parametres, id: string): boolean {
+  return p.flags.servicesCarte && (p.services as Record<string, boolean>)[id] === true;
 }

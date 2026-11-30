@@ -4,7 +4,8 @@ import { popup } from "./popup";
 import { avecReference } from "./rapport-erreurs";
 import { Role } from "./auth";
 
-export type PlanId = "gratuit" | "pro" | "promoteur" | "essentiel" | "pro_notaire";
+export type { PlanId } from "./plans";
+import type { PlanId } from "./plans";
 
 // Un particulier vend son propre bien : deux annonces suffisent, sans abonnement.
 export const QUOTA_PARTICULIER = 2;

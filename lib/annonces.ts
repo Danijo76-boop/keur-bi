@@ -101,7 +101,8 @@ export async function publierAnnonce(a: NouvelleAnnonce): Promise<Bien> {
   const { ok, donnees } = await appeler("/api/annonces", "POST", { ...a, photos });
   if (!ok || !donnees.annonce) throw new Error(donnees.erreur ?? "La publication n'a pas abouti.");
   integrer(donnees.annonce);
-  popup.succes("Annonce publiée", a.titre);
+  if (donnees.annonce.enAttentePaiement) popup.succes("Annonce enregistrée", "Elle sera en ligne dès le paiement de la publication.");
+  else popup.succes("Annonce publiée", a.titre);
   return donnees.annonce;
 }
 

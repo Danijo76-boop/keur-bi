@@ -47,7 +47,8 @@ export default function AnnonceDetail({ id, initial }: { id: string; initial?: B
   const bien = biens.find((b) => b.id === id) ?? initial;
   const dossiers = useStocke(lireDossiers, []);
   const [photoActive, setPhotoActive] = useState(0);
-  const cadastre = useParametres().flags.cadastre;
+  const { flags } = useParametres();
+  const cadastre = flags.cadastre;
 
   useEffect(() => {
     enregistrerVue(id);
@@ -212,8 +213,8 @@ export default function AnnonceDetail({ id, initial }: { id: string; initial?: B
 
           {!location && (
             <>
-              <SimulationFrais prix={bien.prix} />
-              <SimulateurCredit prix={bien.prix} />
+              {flags.fraisAchat && <SimulationFrais prix={bien.prix} />}
+              {flags.simulateursCredit && <SimulateurCredit prix={bien.prix} />}
             </>
           )}
 
@@ -360,7 +361,7 @@ export default function AnnonceDetail({ id, initial }: { id: string; initial?: B
               <CommanderService serviceId="visite_accompagnee" bienId={bien.id} className="text-sm text-left text-blue font-medium hover:underline">
                 Visite accompagnée par un expert →
               </CommanderService>
-              {!location && (
+              {!location && flags.simulateursCredit && (
                 <Link href="/financement" className="text-sm text-blue font-medium hover:underline">
                   Comparer les crédits →
                 </Link>
@@ -368,13 +369,15 @@ export default function AnnonceDetail({ id, initial }: { id: string; initial?: B
             </div>
           </div>
 
-          <div className="card p-5 mb-4">
-            <h3 className="font-bold text-gray-900 mb-1">Ce bien est-il dans votre budget ?</h3>
-            <p className="text-sm text-gray-500 mb-3">Calculez le prix maximum que vous pouvez viser, frais compris.</p>
-            <Link href="/budget" className="text-sm text-blue font-medium hover:underline">
-              Calculer mon budget →
-            </Link>
-          </div>
+          {flags.simulateursCredit && (
+            <div className="card p-5 mb-4">
+              <h3 className="font-bold text-gray-900 mb-1">Ce bien est-il dans votre budget ?</h3>
+              <p className="text-sm text-gray-500 mb-3">Calculez le prix maximum que vous pouvez viser, frais compris.</p>
+              <Link href="/budget" className="text-sm text-blue font-medium hover:underline">
+                Calculer mon budget →
+              </Link>
+            </div>
+          )}
 
           {/* Notaire suggéré */}
           <div className="card p-5 mb-4">

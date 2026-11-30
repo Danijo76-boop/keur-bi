@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma, type Plan, type Role, type StatutKYC } from "@prisma/client";
 import { db } from "@/lib/serveur/db";
+import { lireParametresServeur } from "@/lib/serveur/parametres";
 import { compteCourant, emailValide, hacherMotDePasse, memeOrigine, normaliserEmail } from "@/lib/serveur/auth";
 import { versUtilisateur, versUtilisateurReduit } from "@/lib/serveur/utilisateurs";
 import { avecJournal, log } from "@/lib/serveur/journal";
@@ -84,6 +85,9 @@ async function patch(requete: Request) {
         // Le paiement des abonnements n'est pas encore branché : le choix du plan est déclaratif.
         const plan = PLANS.find((p) => p === patch.plan);
         if (!plan) return refus("Abonnement inconnu.", 400);
+        // Abonnements payants activés : un plan payant ne s'obtient qu'après paiement Wave (/api/paiements).
+        if (plan !== "gratuit" && (await lireParametresServeur()).flags.abonnementsPayants)
+          return refus("Cet abonnement se règle par paiement Wave depuis la page Tarifs.", 403);
         donnees.plan = plan;
       }
     }

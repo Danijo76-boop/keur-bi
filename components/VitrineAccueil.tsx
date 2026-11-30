@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FileCheck, MapPin, Shield } from "@/components/icones";
 import { Inclinaison } from "@/components/Dynamique";
 import { Bien, estLocation, prixAffiche } from "@/lib/mock-data";
+import { useParametres } from "@/lib/parametres";
 
 const DUREE_MS = 5500;
 
@@ -15,6 +16,7 @@ const DUREE_MS = 5500;
 export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; depart?: number }) {
   const [actif, setActif] = useState(depart % Math.max(biens.length, 1));
   const [pause, setPause] = useState(false);
+  const { flags } = useParametres();
 
   useEffect(() => {
     if (biens.length < 2 || pause || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -61,7 +63,7 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
           </div>
         </Inclinaison>
 
-        {!location && bien.is_verified_tf && (
+        {!location && bien.is_verified_tf && flags.badgeTF && (
           <div className="flotte absolute -left-8 top-10 bg-white text-gray-800 rounded-2xl px-4 py-3 shadow-flottant flex items-center gap-3">
             <span className="w-10 h-10 rounded-xl bg-green-light/15 flex items-center justify-center">
               <Shield size={20} className="text-green-light" />

@@ -60,6 +60,9 @@ model Utilisateur {
   derniereConnexion DateTime?
 
   kyc               DossierKYC?
+  demandeProfil     DemandeProfil?
+  planJusquau       DateTime?
+  paiementsEnLigne  PaiementEnLigne[]
   biens             Bien[]
   programmes        Programme[]
   favoris           Favori[]
@@ -135,6 +138,63 @@ model DossierKYC {
 
 // Fichiers envoyés par les utilisateurs (photos des annonces). Gardés dans la base en attendant un stockage dédié ;
 // le code passe par lib/serveur/fichiers.ts, seul endroit à changer le jour où ils déménagent.
+enum StatutDemandeProfil {
+  en_attente
+  acceptee
+  refusee
+}
+
+// Profil professionnel demandé à l'inscription (vendeur, agence, agent, notaire, clerc), avec les informations
+// obligatoires de ce profil. Le compte reste acheteur tant qu'un administrateur n'a pas accepté la demande.
+model DemandeProfil {
+  id            String              @id @default(cuid())
+  utilisateurId String              @unique
+  utilisateur   Utilisateur         @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  role          Role
+  infos         Json
+  statut        StatutDemandeProfil @default(en_attente)
+  motifRefus    String?
+  creeLe        DateTime            @default(now())
+  traiteLe      DateTime?
+
+  @@index([statut])
+}
+
+enum ObjetPaiement {
+  boost
+  publication
+  abonnement
+}
+
+enum StatutPaiementEnLigne {
+  en_attente
+  paye
+  echoue
+  expire
+}
+
+// Paiement en ligne par Wave : mise en avant d'une annonce, publication au-delà des annonces gratuites, abonnement.
+// Le montant est toujours calculé par le serveur ; l'effet n'est appliqué qu'après confirmation auprès de Wave.
+model PaiementEnLigne {
+  id            String                @id @default(cuid())
+  utilisateurId String
+  utilisateur   Utilisateur           @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  objet         ObjetPaiement
+  bienId        String?
+  bien          Bien?                 @relation(fields: [bienId], references: [id], onDelete: SetNull)
+  plan          Plan?
+  jours         Int?
+  montant       Int
+  statut        StatutPaiementEnLigne @default(en_attente)
+  waveSessionId String?               @unique
+  waveLien      String?
+  creeLe        DateTime              @default(now())
+  payeLe        DateTime?
+
+  @@index([utilisateurId])
+  @@index([statut])
+}
+
 model Fichier {
   id       String   @id @default(cuid())
   type     String
@@ -265,13 +325,15 @@ model Bien {
   tfDateEtablissement    DateTime?
   tfSuperficieCadastrale Int?
 
-  vedette      Boolean   @default(false)
-  boostJusquau DateTime?
-  depublie     Boolean   @default(false)
-  prixEnBaisse Boolean   @default(false)
-  ancienPrix   BigInt?
-  nbVues       Int       @default(0)
-  publieLe     DateTime  @default(now())
+  vedette           Boolean           @default(false)
+  boostJusquau      DateTime?
+  depublie          Boolean           @default(false)
+  enAttentePaiement Boolean           @default(false) // publication payante pas encore réglée
+  paiementsEnLigne  PaiementEnLigne[]
+  prixEnBaisse      Boolean           @default(false)
+  ancienPrix        BigInt?
+  nbVues            Int               @default(0)
+  publieLe          DateTime          @default(now())
 
   historiquePrix HistoriquePrix[]
   favoris        Favori[]

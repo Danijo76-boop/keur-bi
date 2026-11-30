@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SlidersHorizontal, Map, BellPlus, Link2, ChevronDown, Columns2 } from "@/components/icones";
-import { Bien } from "@/lib/mock-data";
+import { Bien, REGIONS_SENEGAL } from "@/lib/mock-data";
 import PropertyCard from "@/components/PropertyCard";
 import EncartSponsorise from "@/components/EncartSponsorise";
 import { lireOverridesTF, lireDemandesTF, statutTF, StatutTF, LABELS_TF } from "@/lib/tf";
@@ -27,7 +27,7 @@ const CarteLeaflet = dynamic(() => import("@/components/CarteLeaflet"), {
 });
 
 const TYPES = ["Tous", "Terrain", "Villa", "Appartement", "Bureau"];
-const REGIONS_OPTIONS = ["Toutes les régions", "Dakar", "Thiès", "Saint-Louis", "Ziguinchor", "Kaolack"];
+const REGIONS_OPTIONS = ["Toutes les régions", ...REGIONS_SENEGAL];
 const TRIS = [
   { value: "recent", label: "Trier : Plus récents" },
   { value: "prix-asc", label: "Prix croissant" },
@@ -158,7 +158,7 @@ export default function AnnoncesContent() {
       if (prixMax && b.prix > Number(prixMax)) return false;
       if (superficieMin && b.superficie < Number(superficieMin)) return false;
       if (superficieMax && b.superficie > Number(superficieMax)) return false;
-      if (statutsTF.length > 0 && !statutsTF.includes(statutTF(b, overridesTF, demandesTF))) return false;
+      if (flags.badgeTF && statutsTF.length > 0 && !statutsTF.includes(statutTF(b, overridesTF, demandesTF))) return false;
       if (featured && !b.is_featured) return false;
       if (baisse && !b.prix_baisser) return false;
       if (recherche.trim() && !correspond(texteRecherche(b), recherche)) return false;
@@ -172,9 +172,15 @@ export default function AnnoncesContent() {
       "prix-m2": (a, b) => a.prix / a.superficie - b.prix / b.superficie,
     };
     if (sorters[tri]) r = [...r].sort(sorters[tri]);
+    // Tri par défaut : les annonces mises en avant (boost payé) passent en tête, comme une publicité.
+    else {
+      const enAvant = (b: Bien) => !!b.boostJusquau && new Date(b.boostJusquau).getTime() > Date.now();
+      r = [...r].sort((a, b) => Number(enAvant(b)) - Number(enAvant(a)));
+    }
     return r;
   }, [
     biens,
+    flags.badgeTF,
     transaction,
     type,
     region,
@@ -256,7 +262,7 @@ export default function AnnoncesContent() {
             onChange={setRecherche}
             transaction={transaction}
             ariaLabel="Rechercher une annonce"
-            placeholder="Rechercher par ville, quartier…"
+            placeholder="Ville, quartier…"
             className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy w-56"
           />
           {flags.carte && (
@@ -422,8 +428,9 @@ export default function AnnoncesContent() {
               {/* Options */}
               <div className="mb-5 flex flex-col gap-2">
                 {/* Le Titre Foncier ne concerne que les ventes. */}
-                {transaction === "vente" && <span className="text-sm font-semibold text-gray-700">Statut du Titre Foncier</span>}
+                {transaction === "vente" && flags.badgeTF && <span className="text-sm font-semibold text-gray-700">Statut du Titre Foncier</span>}
                 {transaction === "vente" &&
+                  flags.badgeTF &&
                   STATUTS_TF.map((s) => (
                     <label key={s} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                       <input type="checkbox" className="rounded accent-navy" checked={statutsTF.includes(s)} onChange={() => basculerStatut(s)} />

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useAuth } from "@/lib/auth";
-import { Flags, lireAudit, lireParametres, Parametres, sauvegarderParametres, useParametres } from "@/lib/parametres";
+import { SERVICES } from "@/lib/revenus";
+import { chargerJournalParametres, Flags, type IdService, lireAudit, lireParametres, Parametres, sauvegarderParametres, useParametres } from "@/lib/parametres";
 import { useStocke } from "@/lib/stockage";
 import { IconeStatut } from "@/components/Statut";
 
@@ -20,7 +20,10 @@ const SECTIONS: Section[] = [
         desc: "Tranche 50–200 M FCFA ; ±0,5 point en dessous et au-dessus. À la charge du vendeur.",
         unite: "%",
       },
-      { cle: "prixBoost", label: "Prix du boost annonce (30 jours)", desc: "Montant affiché au vendeur pour la mise en avant", unite: "FCFA" },
+      { cle: "prixBoost7", label: "Prix du boost (7 jours)", desc: "Payé par Wave pour mettre une annonce en avant", unite: "FCFA" },
+      { cle: "prixBoost15", label: "Prix du boost (15 jours)", desc: "Payé par Wave pour mettre une annonce en avant", unite: "FCFA" },
+      { cle: "prixBoost", label: "Prix du boost (30 jours)", desc: "Payé par Wave pour mettre une annonce en avant", unite: "FCFA" },
+      { cle: "prixPublication", label: "Prix d'une annonce au-delà des gratuites", desc: "Payé par Wave si la publication payante est active", unite: "FCFA" },
       { cle: "prixTFPrioritaire", label: "Prix de la vérification TF prioritaire", desc: "Option accélérée, réponse en 24–48h", unite: "FCFA" },
       { cle: "tvaHonoraires", label: "TVA sur honoraires notaire", desc: "Appliquée aux honoraires du barème", unite: "%" },
       { cle: "droitsEnregistrement", label: "Droits d'enregistrement DGID", desc: "Appliqués au prix de vente", unite: "%" },
@@ -69,7 +72,9 @@ const SECTIONS: Section[] = [
 const FLAGS: { cle: keyof Flags; label: string; desc: string }[] = [
   { cle: "comparateur", label: "Comparateur de biens", desc: "Comparer jusqu'à 3 biens côte à côte" },
   { cle: "carte", label: "Carte interactive", desc: "Vue carte des annonces" },
-  { cle: "boost", label: "Boost annonce payant", desc: "Option de mise en avant pour les vendeurs" },
+  { cle: "boost", label: "Boost annonce payant", desc: "Mise en avant payée par Wave (7, 15 ou 30 jours)" },
+  { cle: "publicationPayante", label: "Publication payante", desc: "Au-delà des annonces gratuites, publier une annonce se paie par Wave" },
+  { cle: "abonnementsPayants", label: "Abonnements payants", desc: "Les plans agence et notaire se paient par Wave (au mois ou à l'année)" },
   {
     cle: "cadastre",
     label: "Vérification cadastrale des Titres Fonciers",
@@ -79,10 +84,22 @@ const FLAGS: { cle: keyof Flags; label: string; desc: string }[] = [
   { cle: "tfPrioritaire", label: "Vérification TF prioritaire", desc: "Option accélérée contre supplément" },
   { cle: "signature", label: "Signature électronique", desc: "Module de signature des actes" },
   { cle: "maintenance", label: "Mode maintenance", desc: "Bloque l'accès public, seul l'admin garde la main" },
+  {
+    cle: "simulateursCredit",
+    label: "Simulateurs de crédit",
+    desc: "Simulation sur les annonces, comparateur des banques, budget. À réactiver après ajout du TEG et du taux d'usure",
+  },
+  { cle: "fraisAchat", label: "Calcul des frais d'achat", desc: "Frais de notaire et droits. À réactiver après validation du barème par un notaire" },
+  { cle: "badgeTF", label: "Badge « TF vérifié »", desc: "À réactiver seulement avec un vrai circuit de vérification des Titres Fonciers" },
+  { cle: "servicesCarte", label: "Services à la carte", desc: "Page Services et boutons « Commander ». Choisissez ci-dessous les services proposés" },
+  {
+    cle: "commission",
+    label: "Commission KEUR GUI",
+    desc: "Affichage de la commission sur les ventes. À réactiver après vérification du statut d'intermédiaire",
+  },
 ];
 
 export default function ParametresPage() {
-  const { user } = useAuth();
   const enregistres = useParametres();
   const audit = useStocke(lireAudit, []);
   const [form, setForm] = useState<Parametres>(enregistres);
@@ -101,6 +118,7 @@ export default function ParametresPage() {
       .filter((c) => form[c.cle] !== enregistres[c.cle])
       .map((c) => c.label),
     ...FLAGS.filter((f) => form.flags[f.cle] !== enregistres.flags[f.cle]).map((f) => f.label),
+    ...SERVICES.filter((s) => form.services[s.id as IdService] !== enregistres.services[s.id as IdService]).map((s) => `Service : ${s.titre}`),
   ];
 
   function maj(cle: CleChamp, valeur: string, texte?: boolean) {
@@ -108,10 +126,14 @@ export default function ParametresPage() {
     setForm((f) => ({ ...f, [cle]: texte ? valeur : Number(valeur) }));
   }
 
-  function enregistrer() {
-    sauvegarderParametres(form, user?.nom ?? "Admin", champsModifies);
-    setOk(true);
+  async function enregistrer() {
+    if (await sauvegarderParametres(form, champsModifies)) setOk(true);
   }
+
+  // Historique des modifications, gardé sur le serveur.
+  useEffect(() => {
+    chargerJournalParametres();
+  }, []);
 
   return (
     <div>
@@ -206,6 +228,36 @@ export default function ParametresPage() {
                     </span>
                   </label>
                 ))}
+              </div>
+              <h3 className="font-bold text-gray-900 mt-6 mb-1">Services à la carte proposés</h3>
+              <p className="text-xs text-gray-500 mb-3">
+                {form.flags.servicesCarte
+                  ? "Cochez les services que vous pouvez réellement assurer."
+                  : "La rubrique « Services à la carte » est inactive : aucun service n'est proposé, quel que soit le choix ci-dessous."}
+              </p>
+              <div className="flex flex-col gap-3">
+                {SERVICES.map((s) => {
+                  const id = s.id as IdService;
+                  return (
+                    <label key={id} className="flex items-center justify-between gap-4 cursor-pointer">
+                      <span>
+                        <span className="block text-sm font-semibold text-gray-800">{s.titre}</span>
+                        <span className="block text-xs text-gray-400">
+                          {s.pour} · {s.prix.toLocaleString("fr-FR")} FCFA
+                        </span>
+                      </span>
+                      <input
+                        type="checkbox"
+                        className="accent-navy w-4 h-4 shrink-0"
+                        checked={form.services[id]}
+                        onChange={(e) => {
+                          setOk(false);
+                          setForm((x) => ({ ...x, services: { ...x.services, [id]: e.target.checked } }));
+                        }}
+                      />
+                    </label>
+                  );
+                })}
               </div>
             </div>
           )}
