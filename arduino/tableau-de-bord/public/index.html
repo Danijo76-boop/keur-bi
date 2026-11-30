@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Suivi des parcelles</title>
+    <meta name="claude:viewport-fit-sides" content="cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /* VOICE work : le tableau de bord d'une station de mesure au champ, lu sur un téléphone
+         IDEA le cahier de l'agronome : une courbe d'eau du sol, des chiffres datés, des consignes
+         PICTURE la réserve en eau du sol sur 48 h, zone sèche ombrée, arrosages marqués en pied
+         COLOUR fond blanc, encre vert-noir, bandeau vert feuille, eau bleue, sol brun, statuts fixes
+         TYPE Public Sans 700 + Public Sans
+         LAYOUT laptop : bandeau verdict, puis courbe 2/3 + arrosage et conseils 1/3 ; téléphone : verdict, courbe, bouton, conseils */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #101611);
+        --panel: light-dark(#f4f7f3, #18211a);
+        --ink: light-dark(#17211a, #e7eee8);
+        --ink2: light-dark(#55625a, #9fb0a5);
+        --rule: light-dark(#dbe3dc, #2b372e);
+        --band: light-dark(#1d4d2b, #143820);
+        --band-ink: #f3f8f2;
+        --eau: light-dark(#1f6fb2, #4d9be0);
+        --eau-fond: light-dark(#e3eef8, #16283a);
+        --sol: light-dark(#8b5a2b, #c48a50);
+        --sec: light-dark(#fff4d6, #3a2f12);
+        --bon: #0aac23;
+        --attention: #fbb315;
+        --serieux: #f18a59;
+        --alerte: #dc3c3d;
+        --bouton: light-dark(#1d4d2b, #3f8f55);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 "Public Sans",
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      .band {
+        padding-block: clamp(20px, 3vw, 40px);
+        padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+        padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+      }
+      .in {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .tete {
+        background: var(--band);
+        color: var(--band-ink);
+        margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+        padding-top: calc(env(safe-area-inset-top, 0px) + clamp(20px, 3vw, 36px));
+      }
+      .tete .in {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 32px;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+      .lieu {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 0 0 6px;
+        font-weight: 600;
+      }
+      .lieu select {
+        font: inherit;
+        color: var(--band-ink);
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+      .lieu select option {
+        color: #17211a;
+      }
+      h1 {
+        font-size: clamp(30px, 4.6vw, 46px);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        margin: 0;
+        font-weight: 700;
+      }
+      .sous {
+        margin: 8px 0 0;
+        color: #cfe2d2;
+      }
+      .liaison {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        white-space: nowrap;
+      }
+      .liaison i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--bon);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+      }
+      .liaison.off i {
+        background: var(--alerte);
+      }
+      .demo {
+        background: var(--sec);
+        color: var(--ink);
+        font-size: 15px;
+        padding: 10px max(5vw, 16px);
+      }
+      .demo .in {
+        display: block;
+      }
+      main {
+        display: grid;
+        gap: 20px;
+      }
+      .grille1 {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        align-items: stretch;
+      }
+      .panneau {
+        background: var(--panel);
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        padding: 16px 18px;
+      }
+      .ph {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      h2 {
+        font-size: 20px;
+        line-height: 1.2;
+        margin: 0;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .note {
+        color: var(--ink2);
+        font-size: 14px;
+        margin: 6px 0 0;
+      }
+      .periodes {
+        display: flex;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .periodes button {
+        font:
+          600 14px/1 "Public Sans",
+          sans-serif;
+        border: 0;
+        background: transparent;
+        color: var(--ink2);
+        padding: 9px 12px;
+        cursor: pointer;
+      }
+      .periodes button[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .fig {
+        position: relative;
+        min-height: 320px;
+      }
+      .principal {
+        display: flex;
+        flex-direction: column;
+      }
+      .principal .fig {
+        flex: 1;
+      }
+      .fig.petit {
+        min-height: 190px;
+      }
+      .fig > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      svg text {
+        font:
+          13px "Public Sans",
+          sans-serif;
+        fill: var(--ink2);
+        paint-order: stroke;
+        stroke: var(--panel);
+        stroke-width: 4px;
+      }
+      .bulle {
+        position: absolute;
+        pointer-events: none;
+        background: var(--bg);
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 14px;
+        line-height: 1.35;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        white-space: nowrap;
+        z-index: 2;
+      }
+      .bulle b {
+        font-size: 16px;
+      }
+      .cles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        font-size: 14px;
+        color: var(--ink2);
+        margin-top: 6px;
+      }
+      .cles span::before {
+        content: "";
+        display: inline-block;
+        width: 14px;
+        height: 10px;
+        border-radius: 2px;
+        margin-right: 6px;
+        background: var(--c);
+        vertical-align: -1px;
+      }
+      .col {
+        display: grid;
+        gap: 20px;
+        align-content: start;
+      }
+      .vanne {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 4px 0 14px;
+      }
+      .robinet {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--rule);
+        flex: none;
+      }
+      .robinet svg {
+        width: 30px;
+        height: 30px;
+      }
+      .vanne.ouverte .robinet {
+        background: var(--eau);
+      }
+      .vanne strong {
+        display: block;
+        font-size: 22px;
+        line-height: 1.15;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        font:
+          600 16px/1 "Public Sans",
+          sans-serif;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 8px;
+        border: 1px solid var(--bouton);
+        background: var(--bouton);
+        color: #fff;
+        cursor: pointer;
+      }
+      .btn.second {
+        background: transparent;
+        color: var(--ink);
+        border-color: var(--rule);
+      }
+      .btn:hover {
+        filter: brightness(1.1);
+      }
+      .btn:focus-visible,
+      .periodes button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--eau);
+        outline-offset: 2px;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .message {
+        font-size: 14px;
+        color: var(--ink2);
+        margin: 10px 0 0;
+        min-height: 1.4em;
+      }
+      .cle-admin {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      .conseils {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 12px;
+      }
+      .conseils li {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr);
+        gap: 2px 10px;
+      }
+      .conseils p {
+        grid-column: 2;
+        margin: 0;
+        font-size: 15px;
+        color: var(--ink2);
+      }
+      .ico {
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+      }
+      .tuiles {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr));
+      }
+      .tuile {
+        background: var(--panel);
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .tuile .nom {
+        font-size: 14px;
+        color: var(--ink2);
+      }
+      .tuile .val {
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        white-space: nowrap;
+        margin: 2px 0;
+      }
+      .tuile .val small {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink2);
+        margin-left: 3px;
+      }
+      .statut {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .petits {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .bas {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+      }
+      .npk {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 12px 0;
+      }
+      .npk div {
+        border-top: 3px solid var(--sol);
+        padding-top: 6px;
+      }
+      .npk b {
+        display: block;
+        font-size: clamp(22px, 5vw, 26px);
+        white-space: nowrap;
+      }
+      .npk small {
+        display: block;
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--ink2);
+      }
+      form.reglages {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 16px;
+        margin-top: 10px;
+      }
+      form.reglages label {
+        display: grid;
+        gap: 4px;
+        font-size: 14px;
+        color: var(--ink2);
+      }
+      form.reglages .large {
+        grid-column: 1 / -1;
+      }
+      form.reglages .case {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--ink);
+      }
+      input,
+      select {
+        font:
+          16px "Public Sans",
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        padding: 8px 10px;
+        min-height: 42px;
+      }
+      input[type="checkbox"] {
+        min-height: 0;
+        width: 20px;
+        height: 20px;
+      }
+      details {
+        margin-top: 4px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--rule);
+        white-space: nowrap;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        color: var(--ink2);
+        font-weight: 600;
+      }
+      footer {
+        color: var(--ink2);
+        font-size: 14px;
+      }
+      @media (max-width: 900px) {
+        .grille1,
+        .bas {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .petits {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (min-width: 600px) and (max-width: 900px) {
+        .col {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .fig {
+          min-height: 260px;
+        }
+        form.reglages {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        th,
+        td {
+          padding: 6px 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="tete band">
+      <div class="in">
+        <div>
+          <p class="lieu">
+            <span id="nom-parcelle">Parcelle</span
+            ><select id="choix-boitier" aria-label="Choisir la parcelle" hidden></select>
+          </p>
+          <h1 id="verdict">Chargement des mesures…</h1>
+          <p class="sous" id="sous"></p>
+        </div>
+        <div class="liaison" id="liaison"><i></i><span id="liaison-texte">connexion…</span></div>
+      </div>
+    </header>
+    <div class="demo" id="bandeau-demo" hidden>
+      <div class="in">
+        <strong>Démonstration :</strong> aucun serveur n'a répondu, les mesures sont celles d'une parcelle simulée (tomates sur sol dior). Elles évoluent en
+        direct, une minute de champ toutes les 1,5 secondes. Les boutons et les réglages agissent sur la simulation.
+      </div>
+    </div>
+
+    <main class="band">
+      <div class="in" style="display: grid; gap: 20px">
+        <section class="grille1">
+          <div class="panneau principal">
+            <div class="ph">
+              <h2 id="titre-reserve">Réserve en eau du sol</h2>
+              <div class="periodes" role="group" aria-label="Période affichée">
+                <button type="button" data-h="24" aria-pressed="false">24 h</button>
+                <button type="button" data-h="48" aria-pressed="true">48 h</button>
+                <button type="button" data-h="168" aria-pressed="false">7 jours</button>
+              </div>
+            </div>
+            <div class="fig" id="g-reserve"></div>
+            <div class="cles">
+              <span style="--c: var(--eau)">réserve en eau (0 % = la plante ne peut plus boire, 100 % = sol plein)</span>
+              <span style="--c: color-mix(in srgb, var(--attention) 35%, transparent)">zone sèche : l'arrosage démarre</span>
+              <span style="--c: var(--bon)">vanne ouverte</span>
+            </div>
+          </div>
+
+          <div class="col">
+            <div class="panneau">
+              <h2>Arrosage</h2>
+              <div class="vanne" id="vanne">
+                <div class="robinet" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 0 1 6 13.5C6 10.2 9 7 12 3z" />
+                  </svg>
+                </div>
+                <div>
+                  <strong id="vanne-etat">Vanne fermée</strong>
+                  <span class="note" id="vanne-detail"></span>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn" id="btn-arroser" type="button">Arroser maintenant</button>
+                <button class="btn second" id="btn-stop" type="button">Arrêter 1 h</button>
+              </div>
+              <p class="message" id="message-ordre" role="status"></p>
+              <form class="cle-admin" id="form-cle" hidden>
+                <input id="cle" type="password" autocomplete="off" placeholder="Clé d'administration" aria-label="Clé d'administration" />
+                <button class="btn second" type="submit">Valider</button>
+              </form>
+            </div>
+            <div class="panneau">
+              <h2>Conseils</h2>
+              <ul class="conseils" id="conseils"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="tuiles" id="tuiles" aria-label="Dernières mesures"></section>
+
+        <section class="petits">
+          <div class="panneau">
+            <h3>Salinité de l'eau du réservoir</h3>
+            <p class="note">mS/cm à 25 °C, seuils FAO pour l'irrigation</p>
+            <div class="fig petit" id="g-eau"></div>
+          </div>
+          <div class="panneau">
+            <h3>Salinité du sol</h3>
+            <p class="note">µS/cm, mesure du capteur dans le sol humide</p>
+            <div class="fig petit" id="g-solce"></div>
+          </div>
+          <div class="panneau">
+            <h3>pH de l'eau et du sol</h3>
+            <p class="note">zone favorable à la plupart des cultures : 6 à 7,5</p>
+            <div class="fig petit" id="g-ph"></div>
+            <div class="cles"><span style="--c: var(--eau)">eau</span><span style="--c: var(--sol)">sol</span></div>
+          </div>
+        </section>
+
+        <section class="bas">
+          <div class="panneau">
+            <h2>Azote, phosphore, potassium</h2>
+            <div class="npk" id="npk"></div>
+            <p class="note">
+              Valeurs du capteur de sol, en mg/kg. Elles sont <strong>indicatives</strong> : ce type de capteur estime N, P et K à partir de la conductivité.
+              Pour décider d'une dose d'engrais, se fier à une analyse de sol en laboratoire (une fois par saison).
+            </p>
+          </div>
+          <div class="panneau">
+            <h2>Réglages de la parcelle</h2>
+            <form class="reglages" id="form-reglages">
+              <label
+                >Type de sol
+                <select id="r-sol"></select
+              ></label>
+              <label
+                >Culture
+                <select id="r-culture"></select
+              ></label>
+              <label>Arroser sous (réserve %) <input id="r-debut" type="number" min="10" max="90" step="1" required /></label>
+              <label>Arrêter à (réserve %) <input id="r-fin" type="number" min="20" max="110" step="1" required /></label>
+              <label>Durée d'une impulsion (min) <input id="r-impulsion" type="number" min="1" max="30" step="1" required /></label>
+              <label>Pause d'infiltration (min) <input id="r-pause" type="number" min="1" max="120" step="1" required /></label>
+              <label class="case large"><input id="r-sale" type="checkbox" /> Ne pas arroser si l'eau dépasse 3 mS/cm</label>
+              <div class="actions large">
+                <button class="btn" type="submit">Enregistrer</button>
+                <button class="btn second" type="button" id="r-defaut">Valeurs conseillées pour ce sol</button>
+              </div>
+              <p class="message large" id="message-reglages" role="status"></p>
+            </form>
+          </div>
+        </section>
+
+        <details class="panneau">
+          <summary>Toutes les mesures en tableau</summary>
+          <div class="scroll"><table id="tableau"></table></div>
+        </details>
+      </div>
+    </main>
+    <footer class="band">
+      <div class="in">
+        Les mesures arrivent toutes les 2 minutes environ. Un ordre (arroser, arrêter) est transmis au boîtier à son prochain envoi, sous 2 minutes.
+      </div>
+    </footer>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

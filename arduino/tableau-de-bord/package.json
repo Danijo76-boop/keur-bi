@@ -1,0 +1,14 @@
+{
+  "name": "tableau-de-bord-agricole",
+  "private": true,
+  "type": "module",
+  "description": "Serveur et tableau de bord des boîtiers de mesure agricoles (prototype, sans dépendance).",
+  "scripts": {
+    "start": "node serveur.mjs",
+    "simuler": "node simulateur.mjs",
+    "test": "node --test verifications.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
