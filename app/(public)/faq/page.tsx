@@ -26,7 +26,7 @@ const SECTIONS = [
     questions: [
       {
         q: "Combien coûte KEUR GUI pour un acheteur ?",
-        r: "Consulter les annonces et soumettre des offres est gratuit. Les frais de notaire et les droits restent dus : le simulateur de frais vous donne une estimation.",
+        r: "Consulter les annonces et soumettre des offres est gratuit. Les frais de notaire et les droits restent dus : votre notaire vous en donne le détail.",
       },
       { q: "Peut-on acheter à distance (diaspora) ?", r: "Oui, via une procuration notariée. Le dossier se suit en ligne à chaque étape." },
       {
@@ -56,7 +56,8 @@ const SECTIONS = [
 
 export default function FaqPage() {
   // Module cadastre en pause : les questions qui ne concernent que lui sont masquées.
-  const cadastre = useParametres().flags.cadastre;
+  const { flags } = useParametres();
+  const cadastre = flags.cadastre;
   return (
     <div className="max-w-3xl mx-auto px-4 py-10">
       <h1 className="titre-page mb-1">Questions fréquentes</h1>
@@ -67,6 +68,9 @@ export default function FaqPage() {
           <div className="flex flex-col gap-2">
             {s.questions
               .filter((f) => cadastre || !("cadastre" in f))
+              // Suspendus tant qu'ils ne sont pas validés (Administration → Paramètres) : commission et badges TF.
+              .filter((f) => flags.commission || !/commission/i.test(f.q + f.r))
+              .filter((f) => flags.badgeTF || !/badges TF/i.test(f.q))
               .map((f) => (
                 <details key={f.q} className="card p-4">
                   <summary className="font-semibold text-sm text-gray-900 cursor-pointer">{f.q}</summary>

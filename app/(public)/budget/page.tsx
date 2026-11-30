@@ -1,4 +1,5 @@
 "use client";
+import { PageSuspendue } from "@/components/SiFonction";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, Wallet } from "@/components/icones";
@@ -19,6 +20,14 @@ function capitalEmpruntable(mensualite: number, tauxAnnuel: number, mois: number
 }
 
 export default function BudgetPage() {
+  return (
+    <PageSuspendue flag="simulateursCredit" titre="Calculer mon budget">
+      <BudgetPageContenu />
+    </PageSuspendue>
+  );
+}
+
+function BudgetPageContenu() {
   // Statistiques de prix : ventes seulement, un loyer fausserait les moyennes.
   const biens = useBiens().filter(enVente);
   const p = useParametres();

@@ -28,6 +28,7 @@ import SectionPersonnalisee from "@/components/SectionPersonnalisee";
 import { GrilleRevelee, HaloSouris, HalosCartes, MotTournant, Revelation } from "@/components/Dynamique";
 import Pastille from "@/components/Pastille";
 import VitrineAccueil from "@/components/VitrineAccueil";
+import SiFonction from "@/components/SiFonction";
 
 // L'accueil lit les annonces en vedette dans la base à chaque visite.
 export const dynamic = "force-dynamic";
@@ -60,7 +61,7 @@ export default async function HomePage() {
           <div>
             <div className="entree inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-sm mb-6 backdrop-blur-sm">
               <CheckCircle size={14} className="text-green-light" />
-              <span>Titres Fonciers vérifiés · Transactions sécurisées</span>
+              <span>Notaires partenaires · Dossiers suivis en ligne</span>
             </div>
             <h1 className="entree text-4xl md:text-5xl xl:text-6xl font-extrabold mb-5 leading-[1.08]" style={{ "--d": "120ms" } as React.CSSProperties}>
               <span className="sr-only">L&apos;immobilier au Sénégal en toute confiance : terrains, villas, appartements et bureaux.</span>
@@ -73,7 +74,7 @@ export default async function HomePage() {
               </span>
             </h1>
             <p className="entree text-white/75 text-lg mb-8 max-w-xl leading-relaxed" style={{ "--d": "240ms" } as React.CSSProperties}>
-              Achetez et vendez des terrains, villas et appartements avec des Titres Fonciers vérifiés par nos notaires partenaires.
+              Achetez, vendez et louez des terrains, villas et appartements, accompagnés par nos notaires partenaires.
             </p>
 
             {/* Recherche : au premier plan pour que la liste de suggestions ne passe pas sous la suite de la page */}
@@ -104,19 +105,19 @@ export default async function HomePage() {
         <Revelation>
           <p className="eyebrow block text-center mb-2">Nos garanties</p>
           <h2 className="section-title mb-2 text-center">Pourquoi choisir KEUR GUI ?</h2>
-          <p className="text-gray-500 text-center mb-10">La seule plateforme avec vérification TF en temps réel</p>
+          <p className="text-gray-500 text-center mb-10">Pour acheter et vendre plus sereinement au Sénégal</p>
         </Revelation>
         <GrilleRevelee className="grid md:grid-cols-3 gap-6">
           {[
             {
               icon: <Shield className="text-green-light" size={28} />,
-              titre: "Titres Fonciers vérifiés",
-              desc: "Chaque bien est contrôlé par nos notaires partenaires. Achetez sans mauvaise surprise.",
+              titre: "Accompagnement notarial",
+              desc: "Nos notaires partenaires vous accompagnent. Faites vérifier le Titre Foncier avant de vous engager.",
             },
             {
               icon: <FileCheck className="text-blue" size={28} />,
               titre: "Dossier 100% numérique",
-              desc: "Gérez toute la transaction en ligne : offre, compromis, acte notarié, paiement séquestre.",
+              desc: "Suivez la transaction en ligne : offre, compromis, rendez-vous chez le notaire.",
             },
             {
               icon: <TrendingUp className="text-gold" size={28} />,
@@ -162,7 +163,7 @@ export default async function HomePage() {
         <Revelation>
           <p className="eyebrow block text-center mb-2">Outils et services</p>
           <h2 className="section-title mb-2 text-center">Décidez avec les bons chiffres</h2>
-          <p className="text-gray-500 text-center mb-10">Estimez, budgétez et comparez avant de vous engager</p>
+          <p className="text-gray-500 text-center mb-10">Estimez et comparez avant de vous engager</p>
         </Revelation>
         <GrilleRevelee className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5" pas={70}>
           {[
@@ -175,6 +176,7 @@ export default async function HomePage() {
             },
             {
               href: "/budget",
+              flag: "simulateursCredit" as const,
               icone: Wallet,
               couleur: "vert" as const,
               titre: "Calculer mon budget",
@@ -182,6 +184,7 @@ export default async function HomePage() {
             },
             {
               href: "/frais",
+              flag: "fraisAchat" as const,
               icone: Calculator,
               couleur: "navy" as const,
               titre: "Simuler les frais",
@@ -199,10 +202,11 @@ export default async function HomePage() {
               icone: MapPin,
               couleur: "rouge" as const,
               titre: "Guide des quartiers",
-              desc: "Prix au m², annonces et titres vérifiés, quartier par quartier.",
+              desc: "Prix au m² et annonces, quartier par quartier.",
             },
             {
               href: "/financement",
+              flag: "simulateursCredit" as const,
               icone: Landmark,
               couleur: "vert" as const,
               titre: "Comparer les crédits",
@@ -222,16 +226,35 @@ export default async function HomePage() {
               titre: "Acheter depuis l'étranger",
               desc: "Visite vidéo, procuration et conseiller dédié pour la diaspora.",
             },
-          ].map((o) => (
-            <Link key={o.href} href={o.href} className="card card-hover carte-halo p-6 group flex flex-col">
-              <Pastille icone={o.icone} couleur={o.couleur} taille={48} className="icone-vivante mb-4" />
-              <h3 className="font-bold text-gray-900 mb-1">{o.titre}</h3>
-              <p className="text-gray-500 text-sm leading-relaxed flex-1">{o.desc}</p>
-              <span className="text-sm text-navy font-semibold mt-4 flex items-center gap-1 group-hover:gap-2 transition-all">
-                Ouvrir <ArrowRight size={15} />
-              </span>
-            </Link>
-          ))}
+          ].map(
+            (o: {
+              href: string;
+              flag?: "simulateursCredit" | "fraisAchat";
+              icone: typeof Home;
+              couleur: "or" | "vert" | "navy" | "bleu" | "rouge" | "gris";
+              titre: string;
+              desc: string;
+            }) => {
+              const carte = (
+                <Link key={o.href} href={o.href} className="card card-hover carte-halo p-6 group flex flex-col">
+                  <Pastille icone={o.icone} couleur={o.couleur} taille={48} className="icone-vivante mb-4" />
+                  <h3 className="font-bold text-gray-900 mb-1">{o.titre}</h3>
+                  <p className="text-gray-500 text-sm leading-relaxed flex-1">{o.desc}</p>
+                  <span className="text-sm text-navy font-semibold mt-4 flex items-center gap-1 group-hover:gap-2 transition-all">
+                    Ouvrir <ArrowRight size={15} />
+                  </span>
+                </Link>
+              );
+              // Outils suspendus en attendant leur validation (Administration → Paramètres).
+              return o.flag ? (
+                <SiFonction key={o.href} flag={o.flag}>
+                  {carte}
+                </SiFonction>
+              ) : (
+                carte
+              );
+            },
+          )}
         </GrilleRevelee>
       </section>
 

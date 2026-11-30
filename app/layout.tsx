@@ -10,6 +10,7 @@ import MaintenanceGate from "@/components/MaintenanceGate";
 import GardeVisiteur from "@/components/GardeVisiteur";
 import PopupHost from "@/components/PopupHost";
 import Assistant from "@/components/Assistant";
+import SiFonction from "@/components/SiFonction";
 import Newsletter from "@/components/Newsletter";
 import { SCRIPT_THEME } from "@/lib/theme";
 import { AuthProvider } from "@/lib/auth";
@@ -29,7 +30,7 @@ const display = localFont({
 
 export const metadata: Metadata = {
   title: "KEUR GUI — Immobilier au Sénégal",
-  description: "Achetez, vendez et vérifiez des biens immobiliers au Sénégal. Titres Fonciers vérifiés, transactions sécurisées.",
+  description: "Achetez, vendez et louez des biens immobiliers au Sénégal : terrains, villas, appartements, avec des notaires partenaires.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -62,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </span>
                 </div>
                 <p className="text-sm leading-relaxed">
-                  La plateforme immobilière de confiance au Sénégal : Titres Fonciers vérifiés, notaires partenaires, transactions suivies de bout en bout.
+                  La plateforme immobilière au Sénégal : annonces de terrains, villas et appartements, notaires partenaires, dossiers suivis de bout en bout.
                 </p>
                 <Newsletter />
               </div>
@@ -102,15 +103,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <Link href="/estimer" className="hover:text-gold">
                       Estimer mon bien
                     </Link>
-                    <Link href="/budget" className="hover:text-gold">
-                      Calculer mon budget
-                    </Link>
-                    <Link href="/frais" className="hover:text-gold">
-                      Simulateur de frais
-                    </Link>
-                    <Link href="/financement" className="hover:text-gold">
-                      Comparer les crédits
-                    </Link>
+                    <SiFonction flag="simulateursCredit">
+                      <Link href="/budget" className="hover:text-gold">
+                        Calculer mon budget
+                      </Link>
+                    </SiFonction>
+                    <SiFonction flag="fraisAchat">
+                      <Link href="/frais" className="hover:text-gold">
+                        Simulateur de frais
+                      </Link>
+                    </SiFonction>
+                    <SiFonction flag="simulateursCredit">
+                      <Link href="/financement" className="hover:text-gold">
+                        Comparer les crédits
+                      </Link>
+                    </SiFonction>
                     <Link href="/services" className="hover:text-gold">
                       Services à la carte
                     </Link>

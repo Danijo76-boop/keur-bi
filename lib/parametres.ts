@@ -13,6 +13,11 @@ export type Flags = {
   cadastre: boolean;
   // Encarts sponsorisés de partenaires sur les pages publiques.
   publicite: boolean;
+  // Suspendus tant qu'un notaire ou un juriste ne les a pas validés au regard de la réglementation sénégalaise :
+  simulateursCredit: boolean; // simulation de crédit, comparateur des banques, calcul du budget (pas encore de TEG ni de taux d'usure)
+  fraisAchat: boolean; // calcul des frais de notaire et des droits (barème à faire valider)
+  badgeTF: boolean; // badge « TF vérifié » (pas de liaison avec la DGID)
+  commission: boolean; // commission KEUR GUI sur les ventes (statut d'intermédiaire à vérifier)
 };
 
 export type Parametres = {
@@ -60,7 +65,20 @@ export const PARAMETRES_DEFAUT: Parametres = {
   acompteMin: 10,
   maxContreOffres: 3,
   decoteMax: 20,
-  flags: { comparateur: true, carte: true, boost: true, tfPrioritaire: false, signature: true, maintenance: false, cadastre: false, publicite: true },
+  flags: {
+    comparateur: true,
+    carte: true,
+    boost: true,
+    tfPrioritaire: false,
+    signature: true,
+    maintenance: false,
+    cadastre: false,
+    publicite: true,
+    simulateursCredit: false,
+    fraisAchat: false,
+    badgeTF: false,
+    commission: false,
+  },
 };
 
 const CLE = "keurbi_parametres";

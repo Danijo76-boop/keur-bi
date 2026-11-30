@@ -79,6 +79,18 @@ const FLAGS: { cle: keyof Flags; label: string; desc: string }[] = [
   { cle: "tfPrioritaire", label: "Vérification TF prioritaire", desc: "Option accélérée contre supplément" },
   { cle: "signature", label: "Signature électronique", desc: "Module de signature des actes" },
   { cle: "maintenance", label: "Mode maintenance", desc: "Bloque l'accès public, seul l'admin garde la main" },
+  {
+    cle: "simulateursCredit",
+    label: "Simulateurs de crédit",
+    desc: "Simulation sur les annonces, comparateur des banques, budget. À réactiver après ajout du TEG et du taux d'usure",
+  },
+  { cle: "fraisAchat", label: "Calcul des frais d'achat", desc: "Frais de notaire et droits. À réactiver après validation du barème par un notaire" },
+  { cle: "badgeTF", label: "Badge « TF vérifié »", desc: "À réactiver seulement avec un vrai circuit de vérification des Titres Fonciers" },
+  {
+    cle: "commission",
+    label: "Commission KEUR GUI",
+    desc: "Affichage de la commission sur les ventes. À réactiver après vérification du statut d'intermédiaire",
+  },
 ];
 
 export default function ParametresPage() {

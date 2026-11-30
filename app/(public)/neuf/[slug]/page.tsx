@@ -5,6 +5,7 @@ import { CalendarClock, HardHat, MapPin } from "@/components/icones";
 import { formatFCFA } from "@/lib/mock-data";
 import { aPartirDe } from "@/lib/programmes";
 import { trouverProgramme } from "@/lib/serveur/programmes";
+import SiFonction from "@/components/SiFonction";
 
 export const dynamic = "force-dynamic";
 
@@ -134,9 +135,11 @@ export default async function ProgrammePage(ctx: { params: Promise<{ slug: strin
             <Link href={`/contact?sujet=${sujet}`} className="btn-primary w-full text-center block">
               Être rappelé(e)
             </Link>
-            <Link href="/financement" className="block text-center text-sm text-white/80 hover:text-white mt-3">
-              Simuler mon financement →
-            </Link>
+            <SiFonction flag="simulateursCredit">
+              <Link href="/financement" className="block text-center text-sm text-white/80 hover:text-white mt-3">
+                Simuler mon financement →
+              </Link>
+            </SiFonction>
           </div>
         </aside>
       </div>

@@ -158,7 +158,7 @@ export default function AnnoncesContent() {
       if (prixMax && b.prix > Number(prixMax)) return false;
       if (superficieMin && b.superficie < Number(superficieMin)) return false;
       if (superficieMax && b.superficie > Number(superficieMax)) return false;
-      if (statutsTF.length > 0 && !statutsTF.includes(statutTF(b, overridesTF, demandesTF))) return false;
+      if (flags.badgeTF && statutsTF.length > 0 && !statutsTF.includes(statutTF(b, overridesTF, demandesTF))) return false;
       if (featured && !b.is_featured) return false;
       if (baisse && !b.prix_baisser) return false;
       if (recherche.trim() && !correspond(texteRecherche(b), recherche)) return false;
@@ -175,6 +175,7 @@ export default function AnnoncesContent() {
     return r;
   }, [
     biens,
+    flags.badgeTF,
     transaction,
     type,
     region,
@@ -422,8 +423,9 @@ export default function AnnoncesContent() {
               {/* Options */}
               <div className="mb-5 flex flex-col gap-2">
                 {/* Le Titre Foncier ne concerne que les ventes. */}
-                {transaction === "vente" && <span className="text-sm font-semibold text-gray-700">Statut du Titre Foncier</span>}
+                {transaction === "vente" && flags.badgeTF && <span className="text-sm font-semibold text-gray-700">Statut du Titre Foncier</span>}
                 {transaction === "vente" &&
+                  flags.badgeTF &&
                   STATUTS_TF.map((s) => (
                     <label key={s} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                       <input type="checkbox" className="rounded accent-navy" checked={statutsTF.includes(s)} onChange={() => basculerStatut(s)} />

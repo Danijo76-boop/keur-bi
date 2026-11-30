@@ -18,9 +18,9 @@ const ETAPES = [
   },
   {
     titre: "Choisir un notaire",
-    desc: "Sélectionnez un notaire agréé. Il est le garant légal de la transaction. Comparez les frais sur notre simulateur.",
-    tag: "Simulateur",
-    lien: "/frais",
+    desc: "Sélectionnez un notaire agréé. Il est le garant légal de la transaction. Demandez-lui le détail de ses honoraires et des droits à payer.",
+    tag: "Notaire",
+    lien: "/notaires",
   },
   {
     titre: "Rédiger et signer l'acte authentique",

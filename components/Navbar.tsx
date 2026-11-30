@@ -40,6 +40,7 @@ import { conversationsDe, nonLus } from "@/lib/messagerie";
 import { useStocke } from "@/lib/stockage";
 import ThemeToggle from "@/components/ThemeToggle";
 import { sectionsAdminOuvertes, useMatrice } from "@/lib/permissions";
+import type { Flags } from "@/lib/parametres";
 import Pastille, { type CouleurPastille } from "@/components/Pastille";
 
 const LIENS_COMPTE: { href: string; label: string; roles?: Role[]; flag?: "cadastre" | "comparateur" }[] = [
@@ -52,7 +53,7 @@ const LIENS_COMPTE: { href: string; label: string; roles?: Role[]; flag?: "cadas
   { href: "/comparer", label: "Comparateur", flag: "comparateur" },
 ];
 
-type Entree = { href: string; label: string; desc: string; icone: TypeIcone; flag?: "carte" | "comparateur" };
+type Entree = { href: string; label: string; desc: string; icone: TypeIcone; flag?: keyof Flags };
 type Rubrique = { id: string; label: string; couleur: CouleurPastille; entrees: Entree[] };
 
 // Le menu suit ce que la personne vient faire : acheter, vendre, financer, se faire aider, s'informer.
@@ -91,7 +92,7 @@ const RUBRIQUES: Rubrique[] = [
     entrees: [
       { href: "/publier", label: "Publier une annonce", desc: "À vendre ou à louer", icone: PlusCircle },
       { href: "/estimer", label: "Estimer mon bien", desc: "Sa valeur en quelques secondes", icone: Calculator },
-      { href: "/tarifs", label: "Tarifs et abonnements", desc: "Commission et plans vendeur", icone: Tag },
+      { href: "/tarifs", label: "Tarifs et abonnements", desc: "Plans vendeur", icone: Tag },
     ],
   },
   {
@@ -99,9 +100,9 @@ const RUBRIQUES: Rubrique[] = [
     label: "Financer",
     couleur: "vert",
     entrees: [
-      { href: "/budget", label: "Calculer mon budget", desc: "Le prix maximum à viser", icone: Wallet },
-      { href: "/financement", label: "Comparer les crédits", desc: "Mensualités de plusieurs banques", icone: Landmark },
-      { href: "/frais", label: "Simulateur de frais", desc: "Notaire, droits et crédit", icone: Calculator },
+      { href: "/budget", label: "Calculer mon budget", desc: "Le prix maximum à viser", icone: Wallet, flag: "simulateursCredit" },
+      { href: "/financement", label: "Comparer les crédits", desc: "Mensualités de plusieurs banques", icone: Landmark, flag: "simulateursCredit" },
+      { href: "/frais", label: "Simulateur de frais", desc: "Notaire, droits et crédit", icone: Calculator, flag: "fraisAchat" },
     ],
   },
   {
@@ -142,7 +143,7 @@ export default function Navbar() {
   const nonLuesNotifs = notifs.filter((n) => !n.lue).length;
   const messagesNonLus = useStocke(() => (user ? conversationsDe(user).reduce((s, c) => s + nonLus(c, user.email), 0) : 0), 0, [user?.email, user?.role]);
 
-  const rubriques = RUBRIQUES.map((r) => ({ ...r, entrees: r.entrees.filter((e) => !e.flag || flags[e.flag]) }));
+  const rubriques = RUBRIQUES.map((r) => ({ ...r, entrees: r.entrees.filter((e) => !e.flag || flags[e.flag]) })).filter((r) => r.entrees.length > 0);
   // L'administration s'ouvre à tout rôle habilité sur au moins une de ses sections.
   const sectionsAdmin = sectionsAdminOuvertes(useMatrice(), user?.role);
   const liensCompte = [

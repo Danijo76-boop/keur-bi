@@ -2,6 +2,7 @@
 import { CheckCircle } from "@/components/icones";
 import { Bien } from "@/lib/mock-data";
 import { LABELS_TF, useVerificationTF } from "@/lib/tf";
+import { useParametres } from "@/lib/parametres";
 import { IconeTF } from "@/components/Statut";
 
 const COULEURS = {
@@ -22,6 +23,9 @@ export default function TFBadge({
   className?: string;
 }) {
   const { statut } = useVerificationTF(bien);
+  // Badge suspendu tant que la vérification n'est pas reliée à la Conservation foncière (Administration → Paramètres).
+  const actif = useParametres().flags.badgeTF;
+  if (!actif) return null;
   if (statut === "verifie") {
     return (
       <span className={className}>

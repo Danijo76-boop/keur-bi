@@ -1,4 +1,5 @@
 "use client";
+import { PageSuspendue } from "@/components/SiFonction";
 import { useState } from "react";
 import Link from "next/link";
 import { Landmark } from "@/components/icones";
@@ -13,6 +14,14 @@ const champ = "w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outl
 const lib = "text-sm font-semibold text-gray-700";
 
 export default function FinancementPage() {
+  return (
+    <PageSuspendue flag="simulateursCredit" titre="Comparer les crédits">
+      <FinancementPageContenu />
+    </PageSuspendue>
+  );
+}
+
+function FinancementPageContenu() {
   const { user } = useAuth();
   const [prix, setPrix] = useState("50000000");
   const [apport, setApport] = useState("20");

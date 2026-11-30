@@ -5,8 +5,18 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.21.0 → **1.22.0**
-- Simple correctif : 1.21.0 → **1.21.1**
+- Nouvelle fonctionnalité : 1.22.0 → **1.23.0**
+- Simple correctif : 1.22.0 → **1.22.1**
+
+## [1.22.0] — 2026-11-30
+
+En attendant leur validation au regard de la réglementation sénégalaise (notaire, juriste), quatre fonctions sont suspendues. Elles se réactivent dans Administration → Paramètres → Fonctionnalités :
+- Simulateurs de crédit (simulation sur les annonces, /financement, /budget) : pas encore de TEG ni de contrôle du taux d'usure.
+- Calcul des frais d'achat (/frais, frais sur les annonces) : barème à faire valider par un notaire.
+- Badge « TF Vérifié DGID » et filtre par statut de TF : le site n'est pas relié à la DGID. Le TF s'affiche comme « déclaré par le vendeur, à vérifier avec votre notaire ».
+- Commission KEUR GUI sur les ventes (Tarifs, FAQ) : statut d'intermédiaire à vérifier.
+
+Les textes de l'accueil et du pied de page ne promettent plus de « Titres Fonciers vérifiés ».
 
 ## [1.21.0] — 2026-11-26
 
