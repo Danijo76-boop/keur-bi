@@ -38,6 +38,7 @@ export type Bien = {
   nb_pieces?: number;
   // État de gestion, renseigné par le serveur : seuls l'auteur et la modération reçoivent les annonces retirées.
   depublie?: boolean;
+  enAttentePaiement?: boolean; // publication payante pas encore réglée
   boostJusquau?: string;
   historiquePrix?: { date: string; prix: number }[];
 };

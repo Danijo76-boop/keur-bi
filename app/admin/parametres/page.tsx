@@ -20,7 +20,10 @@ const SECTIONS: Section[] = [
         desc: "Tranche 50–200 M FCFA ; ±0,5 point en dessous et au-dessus. À la charge du vendeur.",
         unite: "%",
       },
-      { cle: "prixBoost", label: "Prix du boost annonce (30 jours)", desc: "Montant affiché au vendeur pour la mise en avant", unite: "FCFA" },
+      { cle: "prixBoost7", label: "Prix du boost (7 jours)", desc: "Payé par Wave pour mettre une annonce en avant", unite: "FCFA" },
+      { cle: "prixBoost15", label: "Prix du boost (15 jours)", desc: "Payé par Wave pour mettre une annonce en avant", unite: "FCFA" },
+      { cle: "prixBoost", label: "Prix du boost (30 jours)", desc: "Payé par Wave pour mettre une annonce en avant", unite: "FCFA" },
+      { cle: "prixPublication", label: "Prix d'une annonce au-delà des gratuites", desc: "Payé par Wave si la publication payante est active", unite: "FCFA" },
       { cle: "prixTFPrioritaire", label: "Prix de la vérification TF prioritaire", desc: "Option accélérée, réponse en 24–48h", unite: "FCFA" },
       { cle: "tvaHonoraires", label: "TVA sur honoraires notaire", desc: "Appliquée aux honoraires du barème", unite: "%" },
       { cle: "droitsEnregistrement", label: "Droits d'enregistrement DGID", desc: "Appliqués au prix de vente", unite: "%" },
@@ -69,7 +72,9 @@ const SECTIONS: Section[] = [
 const FLAGS: { cle: keyof Flags; label: string; desc: string }[] = [
   { cle: "comparateur", label: "Comparateur de biens", desc: "Comparer jusqu'à 3 biens côte à côte" },
   { cle: "carte", label: "Carte interactive", desc: "Vue carte des annonces" },
-  { cle: "boost", label: "Boost annonce payant", desc: "Option de mise en avant pour les vendeurs" },
+  { cle: "boost", label: "Boost annonce payant", desc: "Mise en avant payée par Wave (7, 15 ou 30 jours)" },
+  { cle: "publicationPayante", label: "Publication payante", desc: "Au-delà des annonces gratuites, publier une annonce se paie par Wave" },
+  { cle: "abonnementsPayants", label: "Abonnements payants", desc: "Les plans agence et notaire se paient par Wave (au mois ou à l'année)" },
   {
     cle: "cadastre",
     label: "Vérification cadastrale des Titres Fonciers",

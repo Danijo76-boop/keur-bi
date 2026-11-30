@@ -16,6 +16,7 @@ import BandeauDemo from "@/components/BandeauDemo";
 import PositionMarche from "@/components/PositionMarche";
 import Protege from "@/components/Protege";
 import { IconeStatut } from "@/components/Statut";
+import { payer } from "@/lib/paiements";
 
 const champ = "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy mt-1 font-normal";
 const libelle = "text-sm font-semibold text-gray-700";
@@ -176,6 +177,12 @@ function Assistant({ user }: { user: User }) {
           prioritaire,
           demandeur: user.nom,
         });
+      // Au-delà des annonces gratuites : paiement Wave de la publication, puis mise en ligne automatique.
+      if (annonce.enAttentePaiement) {
+        const r = await payer({ objet: "publication", bienId: annonce.id });
+        if (!r.ok) setErreur(`${r.erreur} Votre annonce est enregistrée : vous pourrez payer sa publication depuis « Mes annonces ».`);
+        return;
+      }
       setPubliee(annonce);
     } catch (e) {
       setErreur(e instanceof Error ? e.message : "La publication n'a pas abouti.");
@@ -193,7 +200,9 @@ function Assistant({ user }: { user: User }) {
     );
   }
 
-  if (!publiee && estCoteVendeur(user.role) && nbPubliees >= quota) {
+  // Quota atteint : avec la publication payante, le formulaire reste ouvert et la publication se paie par Wave.
+  const publicationPayante = estCoteVendeur(user.role) && nbPubliees >= quota && p.flags.publicationPayante;
+  if (!publiee && estCoteVendeur(user.role) && nbPubliees >= quota && !publicationPayante) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center">
         <h1 className="titre-page mb-2">Quota d&apos;annonces atteint</h1>
@@ -245,6 +254,13 @@ function Assistant({ user }: { user: User }) {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="titre-page mb-4">Publier une annonce</h1>
+      {publicationPayante && (
+        <p className="text-sm bg-gold/10 border border-gold/30 text-navy-dark rounded-lg px-4 py-3 mb-4">
+          Vous avez utilisé vos {quota} annonce{quota > 1 ? "s" : ""} gratuite{quota > 1 ? "s" : ""}. Celle-ci coûte{" "}
+          <strong>{p.prixPublication.toLocaleString("fr-FR")} FCFA</strong>, réglés par Wave à la fin du formulaire ; elle sera en ligne dès le paiement
+          confirmé.
+        </p>
+      )}
       <ol className="flex gap-2 flex-wrap mb-6">
         {ETAPES.map((e, i) => (
           <li

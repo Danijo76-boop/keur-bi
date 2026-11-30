@@ -19,6 +19,8 @@ export type Flags = {
   badgeTF: boolean; // badge « TF vérifié » (pas de liaison avec la DGID)
   commission: boolean; // commission KEUR GUI sur les ventes (statut d'intermédiaire à vérifier)
   servicesCarte: boolean; // page « Services à la carte » et boutons « Commander » (chaque service s'active à part)
+  publicationPayante: boolean; // au-delà des annonces gratuites, publier une annonce se paie par Wave
+  abonnementsPayants: boolean; // les abonnements agence et notaire se paient par Wave
 };
 
 // Services à la carte, activables un par un (Administration → Paramètres → Fonctionnalités).
@@ -27,7 +29,10 @@ export type IdService = (typeof SERVICES_IDS)[number];
 
 export type Parametres = {
   tauxCommission: number;
-  prixBoost: number;
+  prixBoost: number; // 30 jours
+  prixBoost7: number;
+  prixBoost15: number;
+  prixPublication: number; // par annonce au-delà des annonces gratuites
   prixTFPrioritaire: number;
   tvaHonoraires: number;
   droitsEnregistrement: number;
@@ -53,6 +58,9 @@ export type Parametres = {
 export const PARAMETRES_DEFAUT: Parametres = {
   tauxCommission: 2,
   prixBoost: 15000,
+  prixBoost7: 5000,
+  prixBoost15: 9000,
+  prixPublication: 5000,
   prixTFPrioritaire: 25000,
   tvaHonoraires: 18,
   droitsEnregistrement: 7,
@@ -85,6 +93,8 @@ export const PARAMETRES_DEFAUT: Parametres = {
     badgeTF: false,
     commission: false,
     servicesCarte: false,
+    publicationPayante: false,
+    abonnementsPayants: false,
   },
   services: { rapport_tf: true, visite_accompagnee: true, bornage: true, photos_pro: true, estimation_certifiee: true, pack_diaspora: true },
 };

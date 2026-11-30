@@ -5,8 +5,18 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.24.0 → **1.25.0**
-- Simple correctif : 1.24.0 → **1.24.1**
+- Nouvelle fonctionnalité : 1.25.0 → **1.26.0**
+- Simple correctif : 1.25.0 → **1.25.1**
+
+## [1.25.0] — 2026-11-30
+
+Paiement par Wave, comme la publicité sur Facebook :
+- Booster une annonce 7, 15 ou 30 jours (prix réglables) : badge « En vedette » et place en tête des résultats, accordés dès le paiement confirmé.
+- Publication payante : au-delà des annonces gratuites, l'annonce est enregistrée puis mise en ligne après paiement.
+- Abonnements agence et notaire payés au mois ou à l'année (−20 %), avec date de fin ; à l'échéance, le compte revient au plan gratuit.
+- Chaque option s'active dans Administration → Paramètres. Les paiements reçus s'affichent dans Administration → Revenus.
+- Sécurité : montant toujours calculé par le serveur ; un paiement n'est appliqué qu'après relecture de son état chez Wave, une seule fois.
+- Sans clé Wave (WAVE_API_KEY) : paiement simulé en local pour les tests, paiement indisponible sur le site en ligne.
 
 ## [1.24.0] — 2026-11-30
 

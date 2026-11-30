@@ -172,6 +172,11 @@ export default function AnnoncesContent() {
       "prix-m2": (a, b) => a.prix / a.superficie - b.prix / b.superficie,
     };
     if (sorters[tri]) r = [...r].sort(sorters[tri]);
+    // Tri par défaut : les annonces mises en avant (boost payé) passent en tête, comme une publicité.
+    else {
+      const enAvant = (b: Bien) => !!b.boostJusquau && new Date(b.boostJusquau).getTime() > Date.now();
+      r = [...r].sort((a, b) => Number(enAvant(b)) - Number(enAvant(a)));
+    }
     return r;
   }, [
     biens,

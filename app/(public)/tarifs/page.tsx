@@ -12,6 +12,8 @@ import { useStocke } from "@/lib/stockage";
 import { majUtilisateur, PlanId, trouverUtilisateur } from "@/lib/utilisateurs";
 import BandeauDemo from "@/components/BandeauDemo";
 import { IconeStatut } from "@/components/Statut";
+import { payer } from "@/lib/paiements";
+import { PRIX_PLANS } from "@/lib/plans";
 
 type Plan = {
   id: PlanId;
@@ -31,7 +33,7 @@ const VENDEURS: Plan[] = [
     id: "gratuit",
     role: "agence",
     nom: "Gratuit",
-    prix: 0,
+    prix: PRIX_PLANS.gratuit.prix,
     desc: "Pour publier une première annonce et tester la plateforme",
     cta: "Commencer gratuitement",
     lien: "/connexion",
@@ -42,7 +44,7 @@ const VENDEURS: Plan[] = [
     id: "pro",
     role: "agence",
     nom: "Pro",
-    prix: 29000,
+    prix: PRIX_PLANS.pro.prix,
     desc: "Pour vendre plus vite avec plus de visibilité et de services",
     cta: "Choisir Pro",
     lien: "/contact?sujet=Plan%20Pro",
@@ -61,7 +63,7 @@ const VENDEURS: Plan[] = [
     id: "promoteur",
     role: "agence",
     nom: "Promoteur",
-    prix: 89000,
+    prix: PRIX_PLANS.promoteur.prix,
     desc: "Pour les agences et promoteurs avec plusieurs biens à gérer",
     cta: "Contacter l'équipe",
     lien: "/contact?sujet=Plan%20Promoteur",
@@ -82,7 +84,7 @@ const NOTAIRES: Plan[] = [
     id: "essentiel",
     role: "notaire",
     nom: "Essentiel",
-    prix: 50000,
+    prix: PRIX_PLANS.essentiel.prix,
     desc: "Pour un notaire individuel débutant sur la plateforme",
     cta: "S'inscrire",
     lien: "/contact?sujet=Plan%20Notaire%20Essentiel",
@@ -93,7 +95,7 @@ const NOTAIRES: Plan[] = [
     id: "pro_notaire",
     role: "notaire",
     nom: "Pro Notaire",
-    prix: 120000,
+    prix: PRIX_PLANS.pro_notaire.prix,
     desc: "Pour une étude active avec plusieurs dossiers simultanés",
     cta: "Choisir Pro Notaire",
     lien: "/contact?sujet=Plan%20Pro%20Notaire",
@@ -140,7 +142,7 @@ const FAQ = [
 const horsCadastre = (x: string) => !x.includes("TF");
 
 function CartePlan({ plan, annuel }: { plan: Plan; annuel: boolean }) {
-  const cadastre = useParametres().flags.cadastre;
+  const { cadastre, abonnementsPayants } = useParametres().flags;
   const router = useRouter();
   const { user } = useAuth();
   const planActuel = useStocke(() => (user ? trouverUtilisateur(user.email)?.plan : undefined), undefined, [user?.email]);
@@ -148,9 +150,15 @@ function CartePlan({ plan, annuel }: { plan: Plan; annuel: boolean }) {
   const actuel = planActuel === plan.id || (plan.id === "gratuit" && user?.role === "agence" && !planActuel);
   const autreRole = !!user && user.role !== plan.role;
 
-  function choisir() {
+  async function choisir() {
     // Les profils professionnels sont créés par un administrateur : sans compte, on passe par le formulaire de contact.
     if (!user) return router.push(`/contact?sujet=${encodeURIComponent(`Abonnement ${plan.nom}`)}`);
+    // Abonnements payants activés : paiement Wave (mensuel ou annuel), le plan s'active une fois le paiement confirmé.
+    if (abonnementsPayants && plan.prix > 0) {
+      const r = await payer({ objet: "abonnement", plan: plan.id, mois: annuel ? 12 : 1 });
+      if (!r.ok) popup.erreur("Paiement impossible", r.erreur);
+      return;
+    }
     majUtilisateur(user.email, { plan: plan.id });
     popup.succes(`Plan ${plan.nom} activé`, "Démo : aucune facturation.");
   }

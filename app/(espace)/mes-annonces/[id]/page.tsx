@@ -2,8 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { basculerPublication, boostActif, booster, modifierPrix, modifierTexte, useBiens, useMetaAnnonce } from "@/lib/annonces";
-import { trouverUtilisateur } from "@/lib/utilisateurs";
+import { basculerPublication, boostActif, modifierPrix, modifierTexte, useBiens, useMetaAnnonce } from "@/lib/annonces";
 import { User } from "@/lib/auth";
 import { LABELS_ETAPE, lireDossiers } from "@/lib/dossiers";
 import { Bien, formatFCFA } from "@/lib/mock-data";
@@ -15,6 +14,7 @@ import BarresHorizontales from "@/components/BarresHorizontales";
 import Protege from "@/components/Protege";
 import TFBadge from "@/components/TFBadge";
 import { IconeStatut } from "@/components/Statut";
+import { payer } from "@/lib/paiements";
 
 const LABEL_STATUT = { en_attente: "En attente", acceptee: "✓ Acceptée", refusee: "Refusée", retiree: "Retirée" };
 
@@ -27,9 +27,10 @@ function Gestion({ bien, user }: { bien: Bien; user: User }) {
   const favoris = useStocke(lireFavoris, []);
   const [nouveauPrix, setNouveauPrix] = useState("");
   const [edition, setEdition] = useState(false);
+  const [dureeBoost, setDureeBoost] = useState<7 | 15 | 30>(7);
+  const [erreurPaiement, setErreurPaiement] = useState("");
   const [titre, setTitre] = useState(bien.titre);
   const [description, setDescription] = useState(bien.description);
-  const plan = useStocke(() => trouverUtilisateur(user.email)?.plan, undefined, [user.email]);
 
   const offres = dossiers.flatMap((d) => d.offres.filter((o) => o.auteur === "acheteur").map((o) => ({ ...o, dossier: d })));
   const acceptees = offres.filter((o) => o.statut === "acceptee").length;
@@ -202,20 +203,68 @@ function Gestion({ bien, user }: { bien: Bien; user: User }) {
             )}
           </div>
 
-          {p.flags.boost && peutBooster && (
+          {bien.enAttentePaiement && (
+            <div className="card p-5 border-2 border-gold">
+              <h2 className="font-bold text-gray-900 mb-1">Annonce en attente de paiement</h2>
+              <p className="text-sm text-gray-500 mb-3">
+                Vous avez atteint vos annonces gratuites. Réglez la publication par Wave : l&apos;annonce sera en ligne dès le paiement confirmé.
+              </p>
+              <button
+                onClick={async () => {
+                  setErreurPaiement("");
+                  const r = await payer({ objet: "publication", bienId: bien.id });
+                  if (!r.ok) setErreurPaiement(r.erreur);
+                }}
+                className="btn-primary w-full text-sm"
+              >
+                Payer {formatFCFA(p.prixPublication)} avec Wave
+              </button>
+              {erreurPaiement && <p className="text-xs text-red mt-2">{erreurPaiement}</p>}
+            </div>
+          )}
+
+          {p.flags.boost && peutBooster && !bien.depublie && (
             <div className="card p-5 bg-navy text-white">
               <h2 className="font-bold mb-1">Booster l&apos;annonce</h2>
-              <p className="text-white/70 text-sm mb-3">Badge « En vedette » pendant 30 jours.</p>
-              {boostEnCours ? (
-                <p className="text-sm text-gold font-semibold">Actif jusqu&apos;au {new Date(meta.boostJusquau!).toLocaleDateString("fr-FR")}</p>
-              ) : (
-                <>
-                  <button onClick={() => booster(bien.id)} className="btn-primary w-full text-sm">
-                    {plan === "promoteur" ? "Booster (inclus dans votre plan)" : `Booster pour ${formatFCFA(p.prixBoost)}`}
-                  </button>
-                  <p className="text-white/50 text-xs mt-2 text-center">Démo : aucun paiement n&apos;est prélevé</p>
-                </>
+              <p className="text-white/70 text-sm mb-3">Badge « En vedette » et place en tête des résultats, comme une publicité.</p>
+              {boostEnCours && (
+                <p className="text-sm text-gold font-semibold mb-3">
+                  Actif jusqu&apos;au {new Date(meta.boostJusquau!).toLocaleDateString("fr-FR")}. Vous pouvez prolonger :
+                </p>
               )}
+              <div className="grid grid-cols-3 gap-2 mb-3" role="radiogroup" aria-label="Durée de la mise en avant">
+                {(
+                  [
+                    [7, p.prixBoost7],
+                    [15, p.prixBoost15],
+                    [30, p.prixBoost],
+                  ] as const
+                ).map(([jours, prix]) => (
+                  <button
+                    key={jours}
+                    type="button"
+                    role="radio"
+                    aria-checked={dureeBoost === jours}
+                    onClick={() => setDureeBoost(jours)}
+                    className={`rounded-lg px-2 py-2 text-xs font-semibold border ${dureeBoost === jours ? "bg-gold text-navy-dark border-gold" : "border-white/30 text-white/80"}`}
+                  >
+                    {jours} jours
+                    <span className="block font-normal">{formatFCFA(prix)}</span>
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={async () => {
+                  setErreurPaiement("");
+                  const r = await payer({ objet: "boost", bienId: bien.id, jours: dureeBoost });
+                  if (!r.ok) setErreurPaiement(r.erreur);
+                }}
+                className="btn-primary w-full text-sm"
+              >
+                Payer avec Wave
+              </button>
+              {erreurPaiement && <p className="text-xs text-gold mt-2">{erreurPaiement}</p>}
+              <p className="text-white/50 text-xs mt-2 text-center">Mise en avant activée dès le paiement confirmé par Wave</p>
             </div>
           )}
         </aside>

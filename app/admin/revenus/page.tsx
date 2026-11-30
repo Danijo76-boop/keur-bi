@@ -19,6 +19,7 @@ import { lireDemandesTF } from "@/lib/tf";
 import { lireUtilisateurs } from "@/lib/utilisateurs";
 import BarresHorizontales from "@/components/BarresHorizontales";
 import { CAMPAGNES, lireStatsPublicite } from "@/lib/publicite";
+import PaiementsWave from "@/components/PaiementsWave";
 
 const jour = (d: string) => new Date(d).toLocaleDateString("fr-FR");
 
@@ -49,9 +50,12 @@ export default function RevenusPage() {
   return (
     <div>
       <h1 className="titre-page mb-1">Revenus</h1>
-      <p className="text-gray-500 text-sm mb-6">
-        Estimation à partir de l&apos;activité enregistrée dans ce navigateur : aucun encaissement réel dans cette démo.
-      </p>
+      <p className="text-gray-500 text-sm mb-6">Paiements réellement encaissés par Wave, puis estimation des autres revenus.</p>
+
+      <PaiementsWave />
+
+      <h2 className="font-bold text-gray-900 mb-1">Estimation des autres revenus</h2>
+      <p className="text-gray-500 text-sm mb-4">D&apos;après l&apos;activité enregistrée dans ce navigateur : aucun encaissement réel.</p>
 
       <div className="grid grid-cols-2 xl:grid-cols-5 gap-3 mb-6">
         {tuiles.map((t) => (
