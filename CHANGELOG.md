@@ -5,8 +5,13 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.22.0 → **1.23.0**
-- Simple correctif : 1.22.0 → **1.22.1**
+- Nouvelle fonctionnalité : 1.23.0 → **1.24.0**
+- Simple correctif : 1.23.0 → **1.23.1**
+
+## [1.23.0] — 2026-11-30
+
+- Les paramètres de la plateforme (fonctions actives, tarifs, frais, mode maintenance…) sont enregistrés sur le serveur : un changement fait par l'administrateur dans Administration → Paramètres s'applique aussitôt à tous les visiteurs. Avant, il ne valait que dans le navigateur de l'administrateur.
+- Historique des modifications gardé en base (qui, quand, quels champs) ; seuls les administrateurs peuvent modifier.
 
 ## [1.22.0] — 2026-11-30
 

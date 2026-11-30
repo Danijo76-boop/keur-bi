@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useAuth } from "@/lib/auth";
-import { Flags, lireAudit, lireParametres, Parametres, sauvegarderParametres, useParametres } from "@/lib/parametres";
+import { chargerJournalParametres, Flags, lireAudit, lireParametres, Parametres, sauvegarderParametres, useParametres } from "@/lib/parametres";
 import { useStocke } from "@/lib/stockage";
 import { IconeStatut } from "@/components/Statut";
 
@@ -94,7 +93,6 @@ const FLAGS: { cle: keyof Flags; label: string; desc: string }[] = [
 ];
 
 export default function ParametresPage() {
-  const { user } = useAuth();
   const enregistres = useParametres();
   const audit = useStocke(lireAudit, []);
   const [form, setForm] = useState<Parametres>(enregistres);
@@ -120,10 +118,14 @@ export default function ParametresPage() {
     setForm((f) => ({ ...f, [cle]: texte ? valeur : Number(valeur) }));
   }
 
-  function enregistrer() {
-    sauvegarderParametres(form, user?.nom ?? "Admin", champsModifies);
-    setOk(true);
+  async function enregistrer() {
+    if (await sauvegarderParametres(form, champsModifies)) setOk(true);
   }
+
+  // Historique des modifications, gardé sur le serveur.
+  useEffect(() => {
+    chargerJournalParametres();
+  }, []);
 
   return (
     <div>

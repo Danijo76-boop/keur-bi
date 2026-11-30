@@ -1,0 +1,98 @@
+/* ── Paramètres de la plateforme : types, valeurs par défaut et contrôle ──
+   Partagé par le navigateur et le serveur. Les valeurs en vigueur sont enregistrées sur le serveur (table Reglage)
+   et s'appliquent à tous les visiteurs ; seul un administrateur peut les modifier (/api/parametres). */
+
+export type Flags = {
+  comparateur: boolean;
+  carte: boolean;
+  boost: boolean;
+  tfPrioritaire: boolean;
+  signature: boolean;
+  maintenance: boolean;
+  // Vérification des Titres Fonciers auprès du cadastre et de la DGID.
+  cadastre: boolean;
+  // Encarts sponsorisés de partenaires sur les pages publiques.
+  publicite: boolean;
+  // Suspendus tant qu'un notaire ou un juriste ne les a pas validés au regard de la réglementation sénégalaise :
+  simulateursCredit: boolean; // simulation de crédit, comparateur des banques, calcul du budget (pas encore de TEG ni de taux d'usure)
+  fraisAchat: boolean; // calcul des frais de notaire et des droits (barème à faire valider)
+  badgeTF: boolean; // badge « TF vérifié » (pas de liaison avec la DGID)
+  commission: boolean; // commission KEUR GUI sur les ventes (statut d'intermédiaire à vérifier)
+};
+
+export type Parametres = {
+  tauxCommission: number;
+  prixBoost: number;
+  prixTFPrioritaire: number;
+  tvaHonoraires: number;
+  droitsEnregistrement: number;
+  publiciteFonciere: number;
+  fraisMutationTF: number;
+  moisEnregistrement: number;
+  penaliteRetard: number;
+  alerteDGID1: number;
+  alerteDGID2: number;
+  delaiDGID: number;
+  delaiKYC: number;
+  scoreMin: number;
+  docsAcheteur: string;
+  docsVendeur: string;
+  validiteOffre: number;
+  acompteMin: number;
+  maxContreOffres: number;
+  decoteMax: number;
+  flags: Flags;
+};
+
+export const PARAMETRES_DEFAUT: Parametres = {
+  tauxCommission: 2,
+  prixBoost: 15000,
+  prixTFPrioritaire: 25000,
+  tvaHonoraires: 18,
+  droitsEnregistrement: 7,
+  publiciteFonciere: 1,
+  fraisMutationTF: 120000,
+  moisEnregistrement: 3,
+  penaliteRetard: 25,
+  alerteDGID1: 30,
+  alerteDGID2: 7,
+  delaiDGID: 7,
+  delaiKYC: 48,
+  scoreMin: 40,
+  docsAcheteur: "CNI, Justificatif domicile",
+  docsVendeur: "CNI, TF original",
+  validiteOffre: 7,
+  acompteMin: 10,
+  maxContreOffres: 3,
+  decoteMax: 20,
+  flags: {
+    comparateur: true,
+    carte: true,
+    boost: true,
+    tfPrioritaire: false,
+    signature: true,
+    maintenance: false,
+    cadastre: false,
+    publicite: true,
+    simulateursCredit: false,
+    fraisAchat: false,
+    badgeTF: false,
+    commission: false,
+  },
+};
+
+// Ne garde que les champs connus, du bon type ; le reste reprend la valeur par défaut.
+export function fusionnerParametres(brut: unknown): Parametres {
+  const source = brut && typeof brut === "object" ? (brut as Record<string, unknown>) : {};
+  const sortie: Record<string, unknown> = { ...PARAMETRES_DEFAUT };
+  for (const [cle, defaut] of Object.entries(PARAMETRES_DEFAUT)) {
+    if (cle === "flags") continue;
+    const v = source[cle];
+    if (typeof defaut === "number" && typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1e12) sortie[cle] = v;
+    if (typeof defaut === "string" && typeof v === "string") sortie[cle] = v.slice(0, 500);
+  }
+  const flagsSource = source.flags && typeof source.flags === "object" ? (source.flags as Record<string, unknown>) : {};
+  const flags = { ...PARAMETRES_DEFAUT.flags };
+  for (const cle of Object.keys(flags) as (keyof Flags)[]) if (typeof flagsSource[cle] === "boolean") flags[cle] = flagsSource[cle] as boolean;
+  return { ...(sortie as Parametres), flags };
+}
