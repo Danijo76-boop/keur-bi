@@ -118,9 +118,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         Comparer les crédits
                       </Link>
                     </SiFonction>
-                    <Link href="/services" className="hover:text-gold">
-                      Services à la carte
-                    </Link>
+                    <SiFonction flag="servicesCarte">
+                      <Link href="/services" className="hover:text-gold">
+                        Services à la carte
+                      </Link>
+                    </SiFonction>
                     <Link href="/diaspora" className="hover:text-gold">
                       Espace diaspora
                     </Link>

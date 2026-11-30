@@ -2,8 +2,8 @@
 import { lire, ecrire, useStocke } from "./stockage";
 import { popup } from "./popup";
 
-export { fusionnerParametres, PARAMETRES_DEFAUT } from "./parametres-communs";
-export type { Flags, Parametres } from "./parametres-communs";
+export { fusionnerParametres, PARAMETRES_DEFAUT, SERVICES_IDS } from "./parametres-communs";
+export type { Flags, IdService, Parametres } from "./parametres-communs";
 import { fusionnerParametres, PARAMETRES_DEFAUT, type Parametres } from "./parametres-communs";
 
 const CLE = "keurbi_parametres";
@@ -130,4 +130,9 @@ export function tauxCommissionPour(prix: number, p: Parametres): number {
 
 export function commissionVente(prix: number, p: Parametres): number {
   return Math.round((prix * tauxCommissionPour(prix, p)) / 100);
+}
+
+// Un service à la carte est proposé si la rubrique est ouverte et le service lui-même activé.
+export function serviceActif(p: Parametres, id: string): boolean {
+  return p.flags.servicesCarte && (p.services as Record<string, boolean>)[id] === true;
 }

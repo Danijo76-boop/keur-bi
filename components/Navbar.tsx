@@ -110,7 +110,7 @@ const RUBRIQUES: Rubrique[] = [
     label: "Services",
     couleur: "rouge",
     entrees: [
-      { href: "/services", label: "Services à la carte", desc: "Rapport de titre, visite, photos", icone: BadgeCheck },
+      { href: "/services", label: "Services à la carte", desc: "Rapport de titre, visite, photos", icone: BadgeCheck, flag: "servicesCarte" },
       { href: "/notaires", label: "Notaires partenaires", desc: "Annuaire et prise de rendez-vous", icone: Building2 },
       { href: "/diaspora", label: "Espace diaspora", desc: "Acheter depuis l'étranger", icone: Globe2 },
     ],

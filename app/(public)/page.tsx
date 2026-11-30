@@ -214,6 +214,7 @@ export default async function HomePage() {
             },
             {
               href: "/services",
+              flag: "servicesCarte" as const,
               icone: BadgeCheck,
               couleur: "navy" as const,
               titre: "Services d'experts",
@@ -229,7 +230,7 @@ export default async function HomePage() {
           ].map(
             (o: {
               href: string;
-              flag?: "simulateursCredit" | "fraisAchat";
+              flag?: "simulateursCredit" | "fraisAchat" | "servicesCarte";
               icone: typeof Home;
               couleur: "or" | "vert" | "navy" | "bleu" | "rouge" | "gris";
               titre: string;

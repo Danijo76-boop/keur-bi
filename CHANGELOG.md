@@ -5,8 +5,12 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.23.0 → **1.24.0**
-- Simple correctif : 1.23.0 → **1.23.1**
+- Nouvelle fonctionnalité : 1.24.0 → **1.25.0**
+- Simple correctif : 1.24.0 → **1.24.1**
+
+## [1.24.0] — 2026-11-30
+
+- Services à la carte (rapport TF, visite accompagnée, bornage, photos, estimation, pack diaspora) : un interrupteur pour la rubrique et un par service dans Administration → Paramètres → Fonctionnalités. Rubrique inactive par défaut. Les boutons « Commander », la page Services et ses liens suivent ces réglages.
 
 ## [1.23.0] — 2026-11-30
 

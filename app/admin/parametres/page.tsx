@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { chargerJournalParametres, Flags, lireAudit, lireParametres, Parametres, sauvegarderParametres, useParametres } from "@/lib/parametres";
+import { SERVICES } from "@/lib/revenus";
+import { chargerJournalParametres, Flags, type IdService, lireAudit, lireParametres, Parametres, sauvegarderParametres, useParametres } from "@/lib/parametres";
 import { useStocke } from "@/lib/stockage";
 import { IconeStatut } from "@/components/Statut";
 
@@ -85,6 +86,7 @@ const FLAGS: { cle: keyof Flags; label: string; desc: string }[] = [
   },
   { cle: "fraisAchat", label: "Calcul des frais d'achat", desc: "Frais de notaire et droits. À réactiver après validation du barème par un notaire" },
   { cle: "badgeTF", label: "Badge « TF vérifié »", desc: "À réactiver seulement avec un vrai circuit de vérification des Titres Fonciers" },
+  { cle: "servicesCarte", label: "Services à la carte", desc: "Page Services et boutons « Commander ». Choisissez ci-dessous les services proposés" },
   {
     cle: "commission",
     label: "Commission KEUR GUI",
@@ -111,6 +113,7 @@ export default function ParametresPage() {
       .filter((c) => form[c.cle] !== enregistres[c.cle])
       .map((c) => c.label),
     ...FLAGS.filter((f) => form.flags[f.cle] !== enregistres.flags[f.cle]).map((f) => f.label),
+    ...SERVICES.filter((s) => form.services[s.id as IdService] !== enregistres.services[s.id as IdService]).map((s) => `Service : ${s.titre}`),
   ];
 
   function maj(cle: CleChamp, valeur: string, texte?: boolean) {
@@ -220,6 +223,36 @@ export default function ParametresPage() {
                     </span>
                   </label>
                 ))}
+              </div>
+              <h3 className="font-bold text-gray-900 mt-6 mb-1">Services à la carte proposés</h3>
+              <p className="text-xs text-gray-500 mb-3">
+                {form.flags.servicesCarte
+                  ? "Cochez les services que vous pouvez réellement assurer."
+                  : "La rubrique « Services à la carte » est inactive : aucun service n'est proposé, quel que soit le choix ci-dessous."}
+              </p>
+              <div className="flex flex-col gap-3">
+                {SERVICES.map((s) => {
+                  const id = s.id as IdService;
+                  return (
+                    <label key={id} className="flex items-center justify-between gap-4 cursor-pointer">
+                      <span>
+                        <span className="block text-sm font-semibold text-gray-800">{s.titre}</span>
+                        <span className="block text-xs text-gray-400">
+                          {s.pour} · {s.prix.toLocaleString("fr-FR")} FCFA
+                        </span>
+                      </span>
+                      <input
+                        type="checkbox"
+                        className="accent-navy w-4 h-4 shrink-0"
+                        checked={form.services[id]}
+                        onChange={(e) => {
+                          setOk(false);
+                          setForm((x) => ({ ...x, services: { ...x.services, [id]: e.target.checked } }));
+                        }}
+                      />
+                    </label>
+                  );
+                })}
               </div>
             </div>
           )}

@@ -18,7 +18,12 @@ export type Flags = {
   fraisAchat: boolean; // calcul des frais de notaire et des droits (barème à faire valider)
   badgeTF: boolean; // badge « TF vérifié » (pas de liaison avec la DGID)
   commission: boolean; // commission KEUR GUI sur les ventes (statut d'intermédiaire à vérifier)
+  servicesCarte: boolean; // page « Services à la carte » et boutons « Commander » (chaque service s'active à part)
 };
+
+// Services à la carte, activables un par un (Administration → Paramètres → Fonctionnalités).
+export const SERVICES_IDS = ["rapport_tf", "visite_accompagnee", "bornage", "photos_pro", "estimation_certifiee", "pack_diaspora"] as const;
+export type IdService = (typeof SERVICES_IDS)[number];
 
 export type Parametres = {
   tauxCommission: number;
@@ -42,6 +47,7 @@ export type Parametres = {
   maxContreOffres: number;
   decoteMax: number;
   flags: Flags;
+  services: Record<IdService, boolean>;
 };
 
 export const PARAMETRES_DEFAUT: Parametres = {
@@ -78,7 +84,9 @@ export const PARAMETRES_DEFAUT: Parametres = {
     fraisAchat: false,
     badgeTF: false,
     commission: false,
+    servicesCarte: false,
   },
+  services: { rapport_tf: true, visite_accompagnee: true, bornage: true, photos_pro: true, estimation_certifiee: true, pack_diaspora: true },
 };
 
 // Ne garde que les champs connus, du bon type ; le reste reprend la valeur par défaut.
@@ -86,7 +94,7 @@ export function fusionnerParametres(brut: unknown): Parametres {
   const source = brut && typeof brut === "object" ? (brut as Record<string, unknown>) : {};
   const sortie: Record<string, unknown> = { ...PARAMETRES_DEFAUT };
   for (const [cle, defaut] of Object.entries(PARAMETRES_DEFAUT)) {
-    if (cle === "flags") continue;
+    if (cle === "flags" || cle === "services") continue;
     const v = source[cle];
     if (typeof defaut === "number" && typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1e12) sortie[cle] = v;
     if (typeof defaut === "string" && typeof v === "string") sortie[cle] = v.slice(0, 500);
@@ -94,5 +102,8 @@ export function fusionnerParametres(brut: unknown): Parametres {
   const flagsSource = source.flags && typeof source.flags === "object" ? (source.flags as Record<string, unknown>) : {};
   const flags = { ...PARAMETRES_DEFAUT.flags };
   for (const cle of Object.keys(flags) as (keyof Flags)[]) if (typeof flagsSource[cle] === "boolean") flags[cle] = flagsSource[cle] as boolean;
-  return { ...(sortie as Parametres), flags };
+  const servicesSource = source.services && typeof source.services === "object" ? (source.services as Record<string, unknown>) : {};
+  const services = { ...PARAMETRES_DEFAUT.services };
+  for (const id of SERVICES_IDS) if (typeof servicesSource[id] === "boolean") services[id] = servicesSource[id] as boolean;
+  return { ...(sortie as Parametres), flags, services };
 }

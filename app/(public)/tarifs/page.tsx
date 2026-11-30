@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, Minus, Star, Zap, FileText, Camera } from "@/components/icones";
 import { formatFCFA } from "@/lib/mock-data";
-import { useParametres } from "@/lib/parametres";
+import { serviceActif, useParametres } from "@/lib/parametres";
 import { SERVICES } from "@/lib/revenus";
 import { useAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
@@ -233,7 +233,7 @@ export default function TarifsPage() {
       cadastre: true,
     },
     // Prix repris du catalogue des services, pour ne jamais afficher deux tarifs différents.
-    ...SERVICES.filter((s) => s.id === "rapport_tf" || s.id === "photos_pro").map((s) => ({
+    ...SERVICES.filter((s) => (s.id === "rapport_tf" || s.id === "photos_pro") && serviceActif(p, s.id)).map((s) => ({
       icone: s.id === "rapport_tf" ? FileText : Camera,
       nom: s.titre,
       desc: s.desc,

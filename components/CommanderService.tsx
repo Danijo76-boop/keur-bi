@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useExigeCompte } from "@/lib/exige-compte";
 import { formatFCFA } from "@/lib/mock-data";
 import { commander, SERVICES } from "@/lib/revenus";
+import { serviceActif, useParametres } from "@/lib/parametres";
 import { useStocke } from "@/lib/stockage";
 import { trouverUtilisateur } from "@/lib/utilisateurs";
 
@@ -27,6 +28,7 @@ export default function CommanderService({
   const exigeCompte = useExigeCompte();
   const profil = useStocke(() => (user ? trouverUtilisateur(user.email) : undefined), undefined, [user?.email]);
   const service = SERVICES.find((s) => s.id === serviceId);
+  const parametres = useParametres();
   const [ouvert, setOuvert] = useState(false);
   const [nom, setNom] = useState("");
   const [telephone, setTelephone] = useState("");
@@ -38,7 +40,8 @@ export default function CommanderService({
     setTelephone((t) => t || profil?.telephone || "");
   }, [ouvert, user, profil]);
 
-  if (!service) return null;
+  // Service suspendu dans Administration → Paramètres : pas de bouton « Commander ».
+  if (!service || !serviceActif(parametres, service.id)) return null;
 
   function envoyer(e: React.FormEvent) {
     e.preventDefault();

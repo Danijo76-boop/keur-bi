@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Camera, Check, ClipboardCheck, Compass, FileSearch, Globe2, Ruler } from "@/components/icones";
 import { formatFCFA } from "@/lib/mock-data";
 import { Service, SERVICES } from "@/lib/revenus";
+import { serviceActif, useParametres } from "@/lib/parametres";
 import CommanderService from "@/components/CommanderService";
 
 const ICONES: Record<string, typeof Camera> = {
@@ -18,7 +19,21 @@ const PUBLICS: (Service["pour"] | "Tous les services")[] = ["Tous les services",
 
 export default function ServicesPage() {
   const [filtre, setFiltre] = useState<(typeof PUBLICS)[number]>("Tous les services");
-  const visibles = SERVICES.filter((s) => filtre === "Tous les services" || s.pour === filtre || s.pour === "Tous");
+  const parametres = useParametres();
+  const proposes = SERVICES.filter((s) => serviceActif(parametres, s.id));
+  const visibles = proposes.filter((s) => filtre === "Tous les services" || s.pour === filtre || s.pour === "Tous");
+  // Aucun service activé dans Administration → Paramètres : page indisponible.
+  if (proposes.length === 0) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center">
+        <h1 className="titre-page mb-2">Services à la carte</h1>
+        <p className="text-gray-500 mb-6">Les services à la carte sont momentanément indisponibles.</p>
+        <Link href="/annonces" className="btn-primary">
+          Voir les annonces
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
