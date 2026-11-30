@@ -19,6 +19,10 @@ Pourquoi la DFR0300 et pas un capteur « TDS » bon marché : les capteurs TDS s
 
 ## Câblage
 
+![Schéma de câblage du salinimètre](images/cablage.png)
+
+Version vectorielle (agrandissable sans perte) : [images/cablage.svg](images/cablage.svg).
+
 | Composant | Broche du composant | Arduino |
 |---|---|---|
 | DFR0300 | + / − / A | 5V / GND / **A0** |
