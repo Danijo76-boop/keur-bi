@@ -32,6 +32,10 @@ Pourquoi l'ADS1115 : le convertisseur intégré de l'ESP32 est peu précis et no
 
 ## Câblage
 
+![Schéma du circuit du boîtier connecté](images/circuit.png)
+
+Version vectorielle (agrandissable sans perte, pour imprimer) : [images/circuit.svg](images/circuit.svg).
+
 | Composant | Broche | ESP32 |
 |---|---|---|
 | ADS1115 | VDD / GND / SDA / SCL / ADDR | 3V3 / GND / **21** / **22** / GND |

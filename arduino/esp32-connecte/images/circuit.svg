@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1200" viewBox="0 0 1720 1200">
+<defs><linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3f5"/><stop offset="1" stop-color="#4fa3dc"/></linearGradient><linearGradient id="terre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a4a"/><stop offset="1" stop-color="#7a4f2a"/></linearGradient><linearGradient id="laiton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d27a"/><stop offset="1" stop-color="#b8902f"/></linearGradient><linearGradient id="inox" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#b9bec4"/><stop offset="1" stop-color="#8d939a"/></linearGradient></defs>
+<rect width="1720" height="1200" fill="#fbfaf6"/>
+<text x="40" y="52" font-size="32" fill="#1a1a1a" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">Boîtier connecté ESP32 — schéma du circuit</text>
+<text x="40" y="84" font-size="18" fill="#555" text-anchor="start" font-weight="normal" font-family="Arial, Helvetica, sans-serif">eau du réservoir (salinité, pH, température) · sonde de sol 7 en 1 · arrosage 12 V · envoi au tableau de bord par WiFi</text>
+<rect x="640" y="250" width="240" height="480" rx="10" fill="#1b1b1b" stroke="#000" stroke-width="3"/>
+<rect x="690" y="270" width="140" height="120" rx="4" fill="#c9ccd1" stroke="#888" stroke-width="2"/>
+<path d="M710,288 h100 v14 h-80 v14 h80 v14 h-80 v14 h100" fill="none" stroke="#8a8f96" stroke-width="3"/>
+<text x="760.0" y="440" font-size="30" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">ESP32</text>
+<text x="760.0" y="465" font-size="16" fill="#aaa" text-anchor="middle" font-weight="normal" font-family="Arial, Helvetica, sans-serif">DevKit</text>
+<rect x="730" y="716" width="60" height="26" rx="4" fill="#c9ccd1" stroke="#888"/>
+<text x="760.0" y="762" font-size="13" fill="#666" text-anchor="middle" font-weight="normal" font-family="Arial, Helvetica, sans-serif">USB (programmation)</text>
+<circle cx="652" cy="280" r="3" fill="#555"/><circle cx="868" cy="280" r="3" fill="#555"/>
+<circle cx="652" cy="302" r="3" fill="#555"/><circle cx="868" cy="302" r="3" fill="#555"/>
+<circle cx="652" cy="324" r="3" fill="#555"/><circle cx="868" cy="324" r="3" fill="#555"/>
+<circle cx="652" cy="346" r="3" fill="#555"/><circle cx="868" cy="346" r="3" fill="#555"/>
+<circle cx="652" cy="368" r="3" fill="#555"/><circle cx="868" cy="368" r="3" fill="#555"/>
+<circle cx="652" cy="390" r="3" fill="#555"/><circle cx="868" cy="390" r="3" fill="#555"/>
+<circle cx="652" cy="412" r="3" fill="#555"/><circle cx="868" cy="412" r="3" fill="#555"/>
+<circle cx="652" cy="434" r="3" fill="#555"/><circle cx="868" cy="434" r="3" fill="#555"/>
+<circle cx="652" cy="456" r="3" fill="#555"/><circle cx="868" cy="456" r="3" fill="#555"/>
+<circle cx="652" cy="478" r="3" fill="#555"/><circle cx="868" cy="478" r="3" fill="#555"/>
+<circle cx="652" cy="500" r="3" fill="#555"/><circle cx="868" cy="500" r="3" fill="#555"/>
+<circle cx="652" cy="522" r="3" fill="#555"/><circle cx="868" cy="522" r="3" fill="#555"/>
+<circle cx="652" cy="544" r="3" fill="#555"/><circle cx="868" cy="544" r="3" fill="#555"/>
+<circle cx="652" cy="566" r="3" fill="#555"/><circle cx="868" cy="566" r="3" fill="#555"/>
+<circle cx="652" cy="588" r="3" fill="#555"/><circle cx="868" cy="588" r="3" fill="#555"/>
+<circle cx="652" cy="610" r="3" fill="#555"/><circle cx="868" cy="610" r="3" fill="#555"/>
+<circle cx="652" cy="632" r="3" fill="#555"/><circle cx="868" cy="632" r="3" fill="#555"/>
+<circle cx="652" cy="654" r="3" fill="#555"/><circle cx="868" cy="654" r="3" fill="#555"/>
+<circle cx="652" cy="676" r="3" fill="#555"/><circle cx="868" cy="676" r="3" fill="#555"/>
+<circle cx="652" cy="698" r="3" fill="#555"/><circle cx="868" cy="698" r="3" fill="#555"/>
+<rect x="634" y="294" width="12" height="12" fill="#d4af37"/>
+<text x="652" y="305" font-size="13" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">3V3</text>
+<rect x="634" y="414" width="12" height="12" fill="#d4af37"/>
+<text x="652" y="425" font-size="13" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GPIO 26</text>
+<rect x="634" y="474" width="12" height="12" fill="#d4af37"/>
+<text x="652" y="485" font-size="13" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GPIO 27</text>
+<rect x="634" y="554" width="12" height="12" fill="#d4af37"/>
+<text x="652" y="565" font-size="13" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GND</text>
+<rect x="634" y="674" width="12" height="12" fill="#d4af37"/>
+<text x="652" y="685" font-size="13" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">5V (VIN)</text>
+<rect x="874" y="294" width="12" height="12" fill="#d4af37"/>
+<text x="868" y="305" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GND</text>
+<rect x="874" y="334" width="12" height="12" fill="#d4af37"/>
+<text x="868" y="345" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GPIO 22</text>
+<rect x="874" y="374" width="12" height="12" fill="#d4af37"/>
+<text x="868" y="385" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GPIO 21</text>
+<rect x="874" y="454" width="12" height="12" fill="#d4af37"/>
+<text x="868" y="465" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GPIO 4</text>
+<rect x="874" y="554" width="12" height="12" fill="#d4af37"/>
+<text x="868" y="565" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GPIO 18</text>
+<rect x="874" y="594" width="12" height="12" fill="#d4af37"/>
+<text x="868" y="605" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GPIO 17</text>
+<rect x="874" y="634" width="12" height="12" fill="#d4af37"/>
+<text x="868" y="645" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GPIO 16</text>
+<polyline points="640,300 600,300" fill="none" stroke="#e07b00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="600" y1="300" x2="600" y2="284" stroke="#e07b00" stroke-width="3"/>
+<rect x="582.0" y="264" width="36" height="20" rx="4" fill="#e07b00"/>
+<text x="600" y="279" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">3V3</text>
+<polyline points="640,560 600,560" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="600" y1="560" x2="600" y2="574" stroke="#222" stroke-width="3"/>
+<line x1="586" y1="574" x2="614" y2="574" stroke="#222" stroke-width="3"/>
+<line x1="591" y1="579" x2="609" y2="579" stroke="#222" stroke-width="3"/>
+<line x1="596" y1="584" x2="604" y2="584" stroke="#222" stroke-width="3"/>
+<polyline points="880,300 920,300" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="920" y1="300" x2="920" y2="314" stroke="#222" stroke-width="3"/>
+<line x1="906" y1="314" x2="934" y2="314" stroke="#222" stroke-width="3"/>
+<line x1="911" y1="319" x2="929" y2="319" stroke="#222" stroke-width="3"/>
+<line x1="916" y1="324" x2="924" y2="324" stroke="#222" stroke-width="3"/>
+<rect x="1020" y="270" width="160" height="140" rx="8" fill="#5b2a86" stroke="#00000055" stroke-width="2"/>
+<text x="1100" y="322" font-size="18" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">ADS1115</text>
+<text x="1100" y="428" font-size="12" fill="#555" text-anchor="middle" font-weight="normal" font-family="Arial, Helvetica, sans-serif">convertisseur 16 bits</text>
+<rect x="1014" y="334" width="12" height="12" fill="#d4af37"/>
+<text x="1032" y="345" font-size="13" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">SCL</text>
+<rect x="1014" y="374" width="12" height="12" fill="#d4af37"/>
+<text x="1032" y="385" font-size="13" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">SDA</text>
+<rect x="1174" y="294" width="12" height="12" fill="#d4af37"/>
+<text x="1168" y="305" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">A0</text>
+<rect x="1174" y="364" width="12" height="12" fill="#d4af37"/>
+<text x="1168" y="375" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">A1</text>
+<polyline points="880,340 1020,340" fill="none" stroke="#7b2cbf" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="880,380 1020,380" fill="none" stroke="#2a9d8f" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="929.4" y="326" width="41.2" height="22" rx="11" fill="#fff" stroke="#7b2cbf" stroke-width="2"/>
+<text x="950" y="342" font-size="14" fill="#7b2cbf" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">SCL</text>
+<rect x="929.4" y="366" width="41.2" height="22" rx="11" fill="#fff" stroke="#2a9d8f" stroke-width="2"/>
+<text x="950" y="382" font-size="14" fill="#2a9d8f" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">SDA</text>
+<rect x="1044" y="264" width="12" height="12" fill="#d4af37"/>
+<text x="1050" y="292" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">VDD</text>
+<rect x="1094" y="264" width="12" height="12" fill="#d4af37"/>
+<text x="1100" y="292" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GND</text>
+<rect x="1144" y="264" width="12" height="12" fill="#d4af37"/>
+<text x="1150" y="292" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">ADDR</text>
+<line x1="1050" y1="264" x2="1050" y2="248" stroke="#e07b00" stroke-width="3"/>
+<rect x="1032.0" y="228" width="36" height="20" rx="4" fill="#e07b00"/>
+<text x="1050" y="243" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">3V3</text>
+<line x1="1100" y1="264" x2="1100" y2="250" stroke="#222" stroke-width="3"/><line x1="1150" y1="264" x2="1150" y2="250" stroke="#222" stroke-width="3"/><line x1="1100" y1="250" x2="1150" y2="250" stroke="#222" stroke-width="3"/>
+<line x1="1125" y1="250" x2="1125" y2="236" stroke="#222" stroke-width="3"/>
+<line x1="1113" y1="236" x2="1137" y2="236" stroke="#222" stroke-width="3"/>
+<line x1="1117" y1="231" x2="1133" y2="231" stroke="#222" stroke-width="3"/>
+<line x1="1121" y1="226" x2="1129" y2="226" stroke="#222" stroke-width="3"/>
+<rect x="1280" y="250" width="160" height="80" rx="8" fill="#1e3f8a" stroke="#00000055" stroke-width="2"/>
+<text x="1360.0" y="290.0" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">DFR0300</text>
+<text x="1360.0" y="310.0" font-size="13" fill="#fff" text-anchor="middle" font-weight="normal" font-family="Arial, Helvetica, sans-serif">salinité (CE)</text>
+<rect x="1274" y="294" width="12" height="12" fill="#d4af37"/>
+<text x="1292" y="305" font-size="13" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">A</text>
+<polyline points="1180,300 1280,300" fill="none" stroke="#1d70b8" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1213.6" y="286" width="32.8" height="22" rx="11" fill="#fff" stroke="#1d70b8" stroke-width="2"/>
+<text x="1230" y="302" font-size="14" fill="#1d70b8" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">A0</text>
+<rect x="1280" y="350" width="160" height="80" rx="8" fill="#0f6b5a" stroke="#00000055" stroke-width="2"/>
+<text x="1360.0" y="390.0" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">SEN0161-V2</text>
+<text x="1360.0" y="410.0" font-size="13" fill="#fff" text-anchor="middle" font-weight="normal" font-family="Arial, Helvetica, sans-serif">pH</text>
+<rect x="1274" y="364" width="12" height="12" fill="#d4af37"/>
+<text x="1292" y="375" font-size="13" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">A</text>
+<polyline points="1180,370 1280,370" fill="none" stroke="#1d70b8" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1213.6" y="356" width="32.8" height="22" rx="11" fill="#fff" stroke="#1d70b8" stroke-width="2"/>
+<text x="1230" y="372" font-size="14" fill="#1d70b8" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">A1</text>
+<text x="1410" y="266" font-size="11" fill="#ffd9a8" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">+ 3V3</text>
+<text x="1410" y="324" font-size="11" fill="#ddd" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">− GND</text>
+<text x="1410" y="366" font-size="11" fill="#ffd9a8" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">+ 3V3</text>
+<text x="1410" y="424" font-size="11" fill="#ddd" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">− GND</text>
+<rect x="1300" y="445" width="140" height="44" rx="6" fill="#2b2b2b"/>
+<text x="1370" y="472" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">DS18B20</text>
+<rect x="1294" y="454" width="12" height="12" fill="#d4af37"/>
+<text x="1312" y="465" font-size="13" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif"></text>
+<polyline points="880,460 1300,460" fill="none" stroke="#d9a400" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="962.6" y="446" width="74.80000000000001" height="22" rx="11" fill="#fff" stroke="#d9a400" stroke-width="2"/>
+<text x="1000" y="462" font-size="14" fill="#d9a400" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">données</text>
+<line x1="1230" y1="460" x2="1230" y2="520" stroke="#888" stroke-width="3"/>
+<rect x="1221" y="470.0" width="18" height="40" rx="7" fill="#e9c99a" stroke="#8a6d3b" stroke-width="2"/>
+<rect x="1221" y="477.0" width="18" height="4" fill="#ff0"/>
+<rect x="1221" y="486.0" width="18" height="4" fill="#7a00c0"/>
+<rect x="1221" y="495.0" width="18" height="4" fill="#e00"/>
+<circle cx="1230" cy="460" r="6" fill="#d9a400" stroke="#fff" stroke-width="2"/>
+<line x1="1230" y1="520" x2="1230" y2="536" stroke="#e07b00" stroke-width="3"/>
+<rect x="1212.0" y="536" width="36" height="20" rx="4" fill="#e07b00"/>
+<text x="1230" y="551" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">3V3</text>
+<text x="1210" y="500" font-size="13" fill="#8a6d3b" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">4,7 kΩ</text>
+<text x="1370" y="505" font-size="11" fill="#555" text-anchor="middle" font-weight="normal" font-family="Arial, Helvetica, sans-serif">rouge 3V3 · noir GND</text>
+<path d="M1540,230 L1540,560 Q1540,575 1555,575 L1680,575 Q1695,575 1695,560 L1695,230" fill="none" stroke="#7aa6c2" stroke-width="4"/>
+<path d="M1543,300 L1692,300 L1692,560 Q1692,572 1680,572 L1555,572 Q1543,572 1543,560 z" fill="url(#eau)" opacity=".9"/>
+<text x="1617" y="600" font-size="16" fill="#0d3b66" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">réservoir</text>
+<rect x="1606" y="260" width="18" height="250" rx="6" fill="#2b2b2b"/>
+<rect x="1652" y="260" width="18" height="250" rx="6" fill="#2b2b2b"/>
+<rect x="1606" y="480" width="18" height="34" fill="#e8f4ff" stroke="#aaa"/>
+<rect x="1563" y="330" width="14" height="190" rx="7" fill="url(#inox)" stroke="#777"/>
+<polyline points="1440,290 1500,290 1500,212 1661,212 1661,262" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1440,390 1515,390 1515,224 1615,224 1615,262" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1440,467 1530,467 1530,236 1570,236 1570,332" fill="none" stroke="#333" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1570" y="540" font-size="12" fill="#0d3b66" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">T°</text>
+<text x="1615" y="530" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">pH</text>
+<text x="1661" y="530" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">CE</text>
+<rect x="1020" y="540" width="160" height="130" rx="8" fill="#1f5fa8" stroke="#00000055" stroke-width="2"/>
+<text x="1100" y="600" font-size="18" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">RS485</text>
+<text x="1100" y="620" font-size="12" fill="#d6e8ff" text-anchor="middle" font-weight="normal" font-family="Arial, Helvetica, sans-serif">module 3,3 V</text>
+<rect x="1014" y="554" width="12" height="12" fill="#d4af37"/>
+<text x="1032" y="565" font-size="11" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">DE+RE</text>
+<rect x="1014" y="594" width="12" height="12" fill="#d4af37"/>
+<text x="1032" y="605" font-size="11" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">DI</text>
+<rect x="1014" y="634" width="12" height="12" fill="#d4af37"/>
+<text x="1032" y="645" font-size="11" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">RO</text>
+<rect x="1174" y="574" width="12" height="12" fill="#d4af37"/>
+<text x="1168" y="585" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">B</text>
+<rect x="1174" y="614" width="12" height="12" fill="#d4af37"/>
+<text x="1168" y="625" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">A</text>
+<polyline points="880,560 1020,560" fill="none" stroke="#f77f00" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="880,600 1020,600" fill="none" stroke="#c2185b" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="880,640 1020,640" fill="none" stroke="#2a9d8f" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1100" y="690" font-size="12" fill="#555" text-anchor="middle" font-weight="normal" font-family="Arial, Helvetica, sans-serif">VCC 3V3 · GND</text>
+<rect x="1300" y="740" width="190" height="50" rx="6" fill="#2b2b2b"/>
+<text x="1395" y="773" font-size="1" fill="#222" text-anchor="middle" font-weight="normal" font-family="Arial, Helvetica, sans-serif"></text>
+<rect x="1324" y="734" width="12" height="12" fill="#d4af37"/>
+<text x="1330" y="768" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">A</text>
+<rect x="1364" y="734" width="12" height="12" fill="#d4af37"/>
+<text x="1370" y="768" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">B</text>
+<rect x="1409" y="734" width="12" height="12" fill="#d4af37"/>
+<text x="1415" y="768" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">+</text>
+<rect x="1449" y="734" width="12" height="12" fill="#d4af37"/>
+<text x="1455" y="768" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">−</text>
+<polyline points="1180,620 1330,620 1330,740" fill="none" stroke="#e9c46a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1180,580 1370,580 1370,740" fill="none" stroke="#3a86ff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="1415" y1="734" x2="1415" y2="718" stroke="#9b1c1c" stroke-width="3"/>
+<rect x="1393.0" y="698" width="44" height="20" rx="4" fill="#9b1c1c"/>
+<text x="1415" y="713" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">+12V</text>
+<line x1="1455" y1="734" x2="1455" y2="712" stroke="#222" stroke-width="3"/><line x1="1455" y1="712" x2="1500" y2="712" stroke="#222" stroke-width="3"/>
+<line x1="1500" y1="712" x2="1500" y2="726" stroke="#222" stroke-width="3"/>
+<line x1="1486" y1="726" x2="1514" y2="726" stroke="#222" stroke-width="3"/>
+<line x1="1491" y1="731" x2="1509" y2="731" stroke="#222" stroke-width="3"/>
+<line x1="1496" y1="736" x2="1504" y2="736" stroke="#222" stroke-width="3"/>
+<text x="1452" y="860" font-size="14" fill="#222" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">Sonde de sol 7 en 1</text>
+<text x="1452" y="878" font-size="13" fill="#555" text-anchor="start" font-weight="normal" font-family="Arial, Helvetica, sans-serif">(RS485 Modbus)</text>
+<rect x="1240" y="900" width="450" height="150" rx="6" fill="url(#terre)"/>
+<polyline points="1395,790 1395,840" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1350" y="840" width="90" height="56" rx="10" fill="#1d1d1d"/>
+<rect x="1367" y="896" width="6" height="110" fill="url(#inox)" stroke="#777"/>
+<rect x="1392" y="896" width="6" height="110" fill="url(#inox)" stroke="#777"/>
+<rect x="1417" y="896" width="6" height="110" fill="url(#inox)" stroke="#777"/>
+<text x="1600" y="930" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">humidité, T°,</text>
+<text x="1600" y="948" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">CE, pH, N P K</text>
+<rect x="330" y="380" width="190" height="140" rx="8" fill="#1f5fa8" stroke="#00000055" stroke-width="2"/>
+<rect x="370" y="400" width="90" height="80" rx="5" fill="#2f7fd8"/>
+<text x="415" y="445" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">RELAIS</text>
+<rect x="330" y="395" width="30" height="110" rx="3" fill="#2e9e5b"/>
+<circle cx="337" cy="410" r="5" fill="#ccc" stroke="#555"/>
+<text x="366" y="414" font-size="11" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">COM</text>
+<circle cx="337" cy="450" r="5" fill="#ccc" stroke="#555"/>
+<text x="366" y="454" font-size="11" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">NO</text>
+<circle cx="337" cy="490" r="5" fill="#ccc" stroke="#555"/>
+<text x="366" y="494" font-size="11" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">NC</text>
+<rect x="514" y="414" width="12" height="12" fill="#d4af37"/>
+<text x="508" y="425" font-size="13" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">IN</text>
+<rect x="514" y="454" width="12" height="12" fill="#d4af37"/>
+<text x="508" y="465" font-size="11" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">GND</text>
+<rect x="514" y="494" width="12" height="12" fill="#d4af37"/>
+<text x="508" y="505" font-size="11" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">VCC</text>
+<polyline points="520,420 640,420" fill="none" stroke="#f77f00" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="540.4" y="406" width="83.2" height="22" rx="11" fill="#fff" stroke="#f77f00" stroke-width="2"/>
+<text x="582" y="422" font-size="14" fill="#f77f00" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">commande</text>
+<polyline points="520,500 540,500" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="540" y1="500" x2="540" y2="516" stroke="#d62828" stroke-width="3"/>
+<rect x="526.0" y="516" width="28" height="20" rx="4" fill="#d62828"/>
+<text x="540" y="531" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">5V</text>
+<polyline points="520,460 538,460" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="538" y1="460" x2="538" y2="474" stroke="#222" stroke-width="3"/>
+<line x1="524" y1="474" x2="552" y2="474" stroke="#222" stroke-width="3"/>
+<line x1="529" y1="479" x2="547" y2="479" stroke="#222" stroke-width="3"/>
+<line x1="534" y1="484" x2="542" y2="484" stroke="#222" stroke-width="3"/>
+<text x="425" y="540" font-size="15" fill="#222" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">Module relais</text>
+<polyline points="640,480 560,480 560,600" fill="none" stroke="#7b2cbf" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="560" y1="600" x2="542" y2="636" stroke="#333" stroke-width="4"/><circle cx="560" cy="600" r="5" fill="#333"/><circle cx="560" cy="642" r="5" fill="#333"/><rect x="532" y="612" width="14" height="8" fill="#e63946"/>
+<line x1="560" y1="642" x2="560" y2="656" stroke="#222" stroke-width="3"/>
+<line x1="546" y1="656" x2="574" y2="656" stroke="#222" stroke-width="3"/>
+<line x1="551" y1="661" x2="569" y2="661" stroke="#222" stroke-width="3"/>
+<line x1="556" y1="666" x2="564" y2="666" stroke="#222" stroke-width="3"/>
+<text x="528" y="630" font-size="14" fill="#222" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">Bouton</text>
+<line x1="40" y1="190" x2="300" y2="190" stroke="#9bb7c9" stroke-width="16" stroke-linecap="round"/><line x1="40" y1="190" x2="300" y2="190" stroke="#cfe6f5" stroke-width="7" stroke-linecap="round"/>
+<rect x="90" y="170" width="100" height="40" rx="6" fill="url(#laiton)" stroke="#8a6a1a" stroke-width="2"/>
+<rect x="105" y="210" width="70" height="54" rx="4" fill="#1f1f1f"/>
+<text x="140" y="243" font-size="13" fill="#ddd" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">12 V</text>
+<text x="140" y="160" font-size="14" fill="#222" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">Électrovanne (ou pompe)</text>
+<rect x="115" y="262" width="10" height="8" fill="#d4af37"/>
+<rect x="155" y="262" width="10" height="8" fill="#d4af37"/>
+<line x1="120" y1="292" x2="160" y2="292" stroke="#555" stroke-width="3"/><polygon points="148,283 148,301 132,292" fill="#333"/><line x1="131" y1="282" x2="131" y2="302" stroke="#333" stroke-width="3"/>
+<circle cx="120" cy="292" r="6" fill="#9b1c1c" stroke="#fff" stroke-width="2"/>
+<circle cx="160" cy="292" r="6" fill="#666" stroke="#fff" stroke-width="2"/>
+<text x="172" y="296" font-size="12" fill="#555" text-anchor="start" font-weight="normal" font-family="Arial, Helvetica, sans-serif">1N4007</text>
+<polyline points="120,270 120,760" fill="none" stroke="#9b1c1c" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="337,410 160,410 160,270" fill="none" stroke="#666" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="337,450 250,450 250,740 200,740 200,760" fill="none" stroke="#222" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="112" y="520" font-size="13" fill="#9b1c1c" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">+12 V</text>
+<rect x="60" y="760" width="190" height="96" rx="8" fill="#2b2b2b"/>
+<rect x="108" y="748" width="24" height="14" fill="#c0392b"/><rect x="188" y="748" width="24" height="14" fill="#444"/>
+<text x="155" y="815" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">BATTERIE 12 V</text>
+<text x="155" y="876" font-size="12" fill="#555" text-anchor="middle" font-weight="normal" font-family="Arial, Helvetica, sans-serif">ou panneau solaire + régulateur</text>
+<circle cx="120" cy="700" r="6" fill="#9b1c1c" stroke="#fff" stroke-width="2"/>
+<polyline points="120,700 300,700 300,790 330,790" fill="none" stroke="#9b1c1c" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="250" cy="740" r="6" fill="#222" stroke="#fff" stroke-width="2"/>
+<polyline points="250,740 290,740 290,830 330,830" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="330" y="770" width="190" height="80" rx="8" fill="#1d6b3d" stroke="#00000055" stroke-width="2"/>
+<text x="425" y="805" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">Convertisseur</text>
+<text x="425" y="824" font-size="14" fill="#d8f3dc" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">12 V → 5 V</text>
+<rect x="324" y="784" width="12" height="12" fill="#d4af37"/>
+<text x="342" y="795" font-size="10" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">IN+</text>
+<rect x="324" y="824" width="12" height="12" fill="#d4af37"/>
+<text x="342" y="835" font-size="10" fill="#fff" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">IN−</text>
+<rect x="514" y="784" width="12" height="12" fill="#d4af37"/>
+<text x="508" y="795" font-size="10" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">OUT+</text>
+<rect x="514" y="824" width="12" height="12" fill="#d4af37"/>
+<text x="508" y="835" font-size="10" fill="#fff" text-anchor="end" font-weight="bold" font-family="Arial, Helvetica, sans-serif">OUT−</text>
+<polyline points="520,790 600,790 600,680 640,680" fill="none" stroke="#d62828" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="579.4" y="726" width="41.2" height="22" rx="11" fill="#fff" stroke="#d62828" stroke-width="2"/>
+<text x="600" y="742" font-size="14" fill="#d62828" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">5 V</text>
+<polyline points="520,830 560,830" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="560" y1="830" x2="560" y2="844" stroke="#222" stroke-width="3"/>
+<line x1="546" y1="844" x2="574" y2="844" stroke="#222" stroke-width="3"/>
+<line x1="551" y1="849" x2="569" y2="849" stroke="#222" stroke-width="3"/>
+<line x1="556" y1="854" x2="564" y2="854" stroke="#222" stroke-width="3"/>
+<rect x="40" y="1080" width="1640" height="96" rx="12" fill="#fff" stroke="#ddd" stroke-width="2"/>
+<text x="64" y="1110" font-size="17" fill="#222" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">Repères</text>
+<line x1="170" y1="1132" x2="170" y2="1116" stroke="#e07b00" stroke-width="3"/>
+<rect x="152.0" y="1096" width="36" height="20" rx="4" fill="#e07b00"/>
+<text x="170" y="1111" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">3V3</text>
+<line x1="250" y1="1132" x2="250" y2="1116" stroke="#d62828" stroke-width="3"/>
+<rect x="236.0" y="1096" width="28" height="20" rx="4" fill="#d62828"/>
+<text x="250" y="1111" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">5V</text>
+<line x1="330" y1="1132" x2="330" y2="1116" stroke="#9b1c1c" stroke-width="3"/>
+<rect x="308.0" y="1096" width="44" height="20" rx="4" fill="#9b1c1c"/>
+<text x="330" y="1111" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" font-family="Arial, Helvetica, sans-serif">+12V</text>
+<line x1="410" y1="1104" x2="410" y2="1118" stroke="#222" stroke-width="3"/>
+<line x1="396" y1="1118" x2="424" y2="1118" stroke="#222" stroke-width="3"/>
+<line x1="401" y1="1123" x2="419" y2="1123" stroke="#222" stroke-width="3"/>
+<line x1="406" y1="1128" x2="414" y2="1128" stroke="#222" stroke-width="3"/>
+<text x="450" y="1110" font-size="15" fill="#444" text-anchor="start" font-weight="normal" font-family="Arial, Helvetica, sans-serif">Tous les points qui portent le même repère sont reliés entre eux. Toutes les masses (GND) sont communes,</text>
+<text x="450" y="1132" font-size="15" fill="#444" text-anchor="start" font-weight="normal" font-family="Arial, Helvetica, sans-serif">y compris le − de la batterie et celui du convertisseur. Les capteurs analogiques sont en 3V3 pour protéger l’ADS1115.</text>
+<text x="450" y="1154" font-size="15" fill="#9b1c1c" text-anchor="start" font-weight="bold" font-family="Arial, Helvetica, sans-serif">Le 12 V ne passe que par la vanne, la sonde de sol et le convertisseur : jamais directement sur l’ESP32.</text>
+</svg>
