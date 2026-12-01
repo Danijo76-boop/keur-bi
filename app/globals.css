@@ -26,6 +26,16 @@
     background: rgba(240, 165, 0, 0.3);
   }
 
+  /* iPhone : un champ dont le texte fait moins de 16 px déclenche un zoom automatique de toute la page,
+     qui reste bloqué dans l'application installée (page agrandie et coupée à droite). 16 px sur téléphone l'évite. */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
   /* Champs : même finition partout, sans retoucher chaque écran. */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
   select,

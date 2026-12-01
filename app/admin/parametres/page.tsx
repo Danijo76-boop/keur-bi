@@ -161,7 +161,7 @@ export default function ParametresPage() {
       </div>
 
       <div className="grid md:grid-cols-[13rem_1fr] gap-6 items-start">
-        <nav className="card p-2 flex md:flex-col gap-1 overflow-x-auto" aria-label="Catégories">
+        <nav className="card p-2 flex flex-wrap md:flex-col md:flex-nowrap gap-1" aria-label="Catégories">
           {[...SECTIONS.map((s) => ({ id: s.id, titre: s.titre })), { id: "flags", titre: "Fonctionnalités" }].map((s) => (
             <button
               key={s.id}
