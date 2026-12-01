@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1B2A4A" />
+    <title>Pas de connexion — KEUR GUI</title>
+    <!-- Page autonome (aucun script) affichée par l'application installée quand le téléphone n'a plus de réseau. -->
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #1b2a4a;
+        color: #fff;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        text-align: center;
+      }
+      main {
+        max-width: 22rem;
+        padding: 2rem 1.25rem;
+      }
+      img {
+        width: 88px;
+        height: 88px;
+        border-radius: 22px;
+        margin-bottom: 1.25rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin: 0 0 0.5rem;
+      }
+      p {
+        color: rgba(255, 255, 255, 0.75);
+        line-height: 1.5;
+        margin: 0 0 1.5rem;
+      }
+      a {
+        display: inline-block;
+        background: #f0a500;
+        color: #1b2a4a;
+        font-weight: 700;
+        text-decoration: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icones/icone-192.png" alt="" />
+      <h1>Pas de connexion</h1>
+      <p>
+        Vérifiez votre réseau (données mobiles ou Wi-Fi). Les pages déjà consultées restent disponibles ; le reste se chargera dès le retour de la connexion.
+      </p>
+      <a href="/">Réessayer</a>
+    </main>
+  </body>
+</html>
