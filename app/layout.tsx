@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import GardeVisiteur from "@/components/GardeVisiteur";
 import PopupHost from "@/components/PopupHost";
 import Assistant from "@/components/Assistant";
 import SiFonction from "@/components/SiFonction";
+import InstallerApplication from "@/components/InstallerApplication";
 import Newsletter from "@/components/Newsletter";
 import { SCRIPT_THEME } from "@/lib/theme";
 import { AuthProvider } from "@/lib/auth";
@@ -31,6 +32,18 @@ const display = localFont({
 export const metadata: Metadata = {
   title: "KEUR GUI — Immobilier au Sénégal",
   description: "Achetez, vendez et louez des biens immobiliers au Sénégal : terrains, villas, appartements, avec des notaires partenaires.",
+  applicationName: "KEUR GUI",
+  // Application installée sur iPhone : plein écran, barre d'état aux couleurs du site, nom court sous l'icône.
+  appleWebApp: { capable: true, title: "KEUR GUI", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
+};
+
+// Couleur de la barre du navigateur et de l'application installée sur téléphone.
+export const viewport: Viewport = {
+  themeColor: "#1B2A4A",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -52,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PopupHost />
           {/* Assistant affiché seulement quand la clé Anthropic est configurée (sinon il ne pourrait pas répondre). */}
           {process.env.ANTHROPIC_API_KEY && <Assistant />}
+          <InstallerApplication />
           <footer className="relative bg-navy-dark text-white/60 text-sm pt-12 pb-8 mt-20 print:hidden">
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold via-gold-light to-blue" />
             <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-8">

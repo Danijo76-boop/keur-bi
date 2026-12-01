@@ -5,8 +5,16 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.25.0 → **1.26.0**
-- Simple correctif : 1.25.0 → **1.25.1**
+- Nouvelle fonctionnalité : 1.26.0 → **1.27.0**
+- Simple correctif : 1.26.0 → **1.26.1**
+
+## [1.26.0] — 2026-12-01
+
+Application installable sur téléphone (PWA) :
+- Icône KEUR GUI sur l'écran d'accueil, ouverture en plein écran sans barre du navigateur, couleurs du site.
+- Android : bandeau « Installer l'application ». iPhone : explication en deux gestes (Partager → Sur l'écran d'accueil). Le bandeau se fait oublier 30 jours si on le ferme.
+- Réseau faible ou coupé : les pages déjà consultées restent disponibles, sinon une page « Pas de connexion ». Les données, la connexion et les paiements ne sont jamais servis depuis le cache.
+- Raccourcis depuis l'icône (appui long sur Android) : Annonces, Publier, Mon espace.
 
 ## [1.25.0] — 2026-11-30
 
