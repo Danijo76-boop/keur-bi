@@ -5,8 +5,15 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.26.1 → **1.27.0**
-- Simple correctif : 1.26.1 → **1.26.2**
+- Nouvelle fonctionnalité : 1.27.0 → **1.28.0**
+- Simple correctif : 1.27.0 → **1.27.1**
+
+## [1.27.0] — 2026-12-01
+
+Barre de navigation en bas de l'écran sur téléphone et tablette, comme dans les applications mobiles :
+- Accueil, Annonces, un gros bouton « + » au centre pour publier, Messages (avec le nombre de messages non lus) et Mon espace (ou Connexion pour un visiteur).
+- L'onglet de la page en cours est mis en évidence. Le menu ☰ en haut garde toutes les autres rubriques.
+- L'assistant et le bandeau « Installer l'application » se placent au-dessus de la barre. Rien ne change sur ordinateur ni dans l'administration.
 
 ## [1.26.1] — 2026-12-01
 

@@ -116,11 +116,11 @@ export default function Assistant() {
   if (chemin?.startsWith("/admin")) return null;
 
   return (
-    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[70] print:hidden flex flex-col items-end gap-3">
+    <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[70] print:hidden flex flex-col items-end gap-3">
       {ouvert && (
         <section
           aria-label="Assistant KEUR GUI"
-          className="w-[calc(100vw-2rem)] sm:w-96 h-[min(34rem,calc(100vh-7rem))] bg-white rounded-2xl shadow-flottant border border-gray-100 flex flex-col overflow-hidden"
+          className="w-[calc(100vw-2rem)] sm:w-96 h-[min(34rem,calc(100dvh-12rem))] lg:h-[min(34rem,calc(100vh-7rem))] bg-white rounded-2xl shadow-flottant border border-gray-100 flex flex-col overflow-hidden"
         >
           <header className="bg-navy-dark text-white px-4 py-3 flex items-center gap-3">
             <Image src="/logo.png" alt="" width={36} height={36} className="w-9 h-9 rounded-lg ring-1 ring-white/15" />

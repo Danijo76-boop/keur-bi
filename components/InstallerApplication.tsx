@@ -84,7 +84,7 @@ export default function InstallerApplication() {
     <div
       role="dialog"
       aria-label="Installer l'application KEUR GUI"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:left-4 sm:right-auto sm:w-96 z-[65] bg-white rounded-2xl shadow-flottant border border-gray-100 p-4 flex gap-3 items-start print:hidden"
+      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:left-4 sm:right-auto sm:w-96 z-[65] bg-white rounded-2xl shadow-flottant border border-gray-100 p-4 flex gap-3 items-start print:hidden"
     >
       <Image src="/icones/icone-192.png" alt="" width={48} height={48} className="w-12 h-12 rounded-xl shrink-0" />
       <div className="flex-1 min-w-0">
