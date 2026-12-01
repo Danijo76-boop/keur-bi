@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Mail, Lock, User as UserIcon, Phone, MessageCircle } from "@/components/icones";
 import { suiteSure } from "@/lib/acces";
 import Link from "next/link";
-import { useAuth, LONGUEUR_MIN_MOT_DE_PASSE, motDePasseConforme, type Canal, type EtapeOTP } from "@/lib/auth";
+import { useAuth, motDePasseConforme, type Canal, type EtapeOTP } from "@/lib/auth";
 import ReglesMotDePasse from "@/components/ReglesMotDePasse";
 import { PROFILS, PROFILS_DEMANDABLES, verifierInfosProfil, type ProfilDemandable } from "@/lib/profils";
 
@@ -134,7 +134,7 @@ function Formulaire() {
                   type="tel"
                   value={telephone}
                   onChange={(e) => setTelephone(e.target.value)}
-                  placeholder="Numéro WhatsApp (ex. 77 123 45 67)"
+                  placeholder="Numéro WhatsApp"
                   autoComplete="tel"
                   className="w-full text-sm outline-none"
                 />
@@ -158,7 +158,7 @@ function Formulaire() {
               type="password"
               value={motDePasse}
               onChange={(e) => setMotDePasse(e.target.value)}
-              placeholder={mode === "inscription" ? `Mot de passe (${LONGUEUR_MIN_MOT_DE_PASSE} caractères minimum)` : "Mot de passe"}
+              placeholder="Mot de passe"
               autoComplete={mode === "inscription" ? "new-password" : "current-password"}
               className="w-full text-sm outline-none"
             />

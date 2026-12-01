@@ -192,7 +192,11 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header ref={barre} className="sticky top-0 z-[60] bg-navy-dark/95 backdrop-blur-md border-b border-white/10 shadow-eleve print:hidden">
+    <header
+      ref={barre}
+      // Application installée sur iPhone : l'en-tête passe sous la barre d'état (heure, batterie) sans la recouvrir.
+      className="sticky top-0 z-[60] bg-navy-dark/95 backdrop-blur-md border-b border-white/10 shadow-eleve print:hidden pt-[env(safe-area-inset-top)]"
+    >
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
@@ -352,7 +356,7 @@ export default function Navbar() {
 
       {/* Menu mobile : rubriques en accordéon */}
       {open && (
-        <div className="lg:hidden bg-navy-dark border-t border-white/10 px-4 pt-2 pb-6 text-white h-[calc(100dvh-4rem)] overflow-y-auto">
+        <div className="lg:hidden bg-navy-dark border-t border-white/10 px-4 pt-2 pb-6 text-white h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto">
           {user && (
             <div className="flex items-center gap-3 py-3 border-b border-white/10">
               <span className="w-10 h-10 rounded-full bg-gold text-navy-dark font-bold flex items-center justify-center shrink-0">

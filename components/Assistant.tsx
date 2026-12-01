@@ -116,7 +116,7 @@ export default function Assistant() {
   if (chemin?.startsWith("/admin")) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-[70] print:hidden flex flex-col items-end gap-3">
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[70] print:hidden flex flex-col items-end gap-3">
       {ouvert && (
         <section
           aria-label="Assistant KEUR GUI"

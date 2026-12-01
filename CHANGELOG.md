@@ -5,8 +5,16 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.26.0 → **1.27.0**
-- Simple correctif : 1.26.0 → **1.26.1**
+- Nouvelle fonctionnalité : 1.26.1 → **1.27.0**
+- Simple correctif : 1.26.1 → **1.26.2**
+
+## [1.26.1] — 2026-12-01
+
+Correctifs de l'application installée sur iPhone :
+- Plus de zoom automatique bloqué après avoir touché un champ (page agrandie et coupée à droite) : champs en 16 px sur téléphone.
+- L'en-tête ne passe plus sous la barre d'état (heure, batterie) ; bandeaux du bas au-dessus de la barre d'accueil.
+- Administration → Paramètres : les onglets passent à la ligne sur téléphone au lieu de sortir de l'écran.
+- Formulaire d'inscription : textes d'aide raccourcis pour ne plus être coupés.
 
 ## [1.26.0] — 2026-12-01
 
