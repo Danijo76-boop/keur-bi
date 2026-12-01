@@ -356,7 +356,7 @@ export default function Navbar() {
 
       {/* Menu mobile : rubriques en accordéon */}
       {open && (
-        <div className="lg:hidden bg-navy-dark border-t border-white/10 px-4 pt-2 pb-6 text-white h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto">
+        <div className="lg:hidden bg-navy-dark border-t border-white/10 px-4 pt-2 pb-24 text-white h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto">
           {user && (
             <div className="flex items-center gap-3 py-3 border-b border-white/10">
               <span className="w-10 h-10 rounded-full bg-gold text-navy-dark font-bold flex items-center justify-center shrink-0">

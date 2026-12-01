@@ -12,6 +12,7 @@ import PopupHost from "@/components/PopupHost";
 import Assistant from "@/components/Assistant";
 import SiFonction from "@/components/SiFonction";
 import InstallerApplication from "@/components/InstallerApplication";
+import BarreMobile from "@/components/BarreMobile";
 import Newsletter from "@/components/Newsletter";
 import { SCRIPT_THEME } from "@/lib/theme";
 import { AuthProvider } from "@/lib/auth";
@@ -177,6 +178,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </span>
             </div>
           </footer>
+          <BarreMobile />
         </AuthProvider>
       </body>
     </html>
