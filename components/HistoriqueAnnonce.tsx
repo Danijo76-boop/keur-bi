@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { useMetaAnnonce } from "@/lib/annonces";
 import { Bien, formatFCFA } from "@/lib/mock-data";
 
@@ -6,20 +7,21 @@ type Ligne = { cle: string; date?: string; evenement: string; prix: number; vari
 
 // Historique de l'annonce : mise en ligne puis changements de prix successifs.
 export default function HistoriqueAnnonce({ bien }: { bien: Bien }) {
+  const { t } = useLangue();
   const meta = useMetaAnnonce(bien.id);
   const changements = meta.historiquePrix ?? [];
   const prixInitial = bien.ancien_prix ?? bien.prix;
 
   const lignes: Ligne[] = [];
   if (bien.publieLe || bien.ancien_prix) {
-    lignes.push({ cle: "initial", date: bien.publieLe, evenement: "Mise en ligne", prix: prixInitial });
+    lignes.push({ cle: "initial", date: bien.publieLe, evenement: t("Mise en ligne"), prix: prixInitial });
   }
   let precedent = prixInitial;
   for (const c of changements) {
     lignes.push({
       cle: c.date,
       date: c.date,
-      evenement: c.prix < precedent ? "Baisse de prix" : "Hausse de prix",
+      evenement: c.prix < precedent ? t("Baisse de prix") : t("Hausse de prix"),
       prix: c.prix,
       variation: ((c.prix - precedent) / precedent) * 100,
     });
@@ -29,7 +31,7 @@ export default function HistoriqueAnnonce({ bien }: { bien: Bien }) {
   if (changements.length === 0 && bien.ancien_prix && bien.ancien_prix !== bien.prix) {
     lignes.push({
       cle: "actuel",
-      evenement: bien.prix < bien.ancien_prix ? "Baisse de prix" : "Hausse de prix",
+      evenement: bien.prix < bien.ancien_prix ? t("Baisse de prix") : t("Hausse de prix"),
       prix: bien.prix,
       variation: ((bien.prix - bien.ancien_prix) / bien.ancien_prix) * 100,
     });
@@ -43,9 +45,17 @@ export default function HistoriqueAnnonce({ bien }: { bien: Bien }) {
   return (
     <div className="card p-5 mb-6">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
-        <h2 className="font-bold text-gray-900">Historique de l&apos;annonce</h2>
+        <h2 className="font-bold text-gray-900">{t("Historique de l'annonce")}</h2>
         <p className="text-xs text-gray-500">
-          {jours !== null && <>En ligne depuis {jours === 0 ? "aujourd'hui" : `${jours} jour${jours > 1 ? "s" : ""}`}</>}
+          {jours !== null && (
+            <>
+              {jours === 0
+                ? t("En ligne depuis aujourd'hui")
+                : jours > 1
+                  ? t("En ligne depuis {n} jours", { n: jours })
+                  : t("En ligne depuis {n} jour", { n: 1 })}
+            </>
+          )}
           {jours !== null && total !== 0 && " · "}
           {total !== 0 && <span className={total < 0 ? "text-green font-semibold" : "text-red font-semibold"}>{pct(total)} depuis la mise en ligne</span>}
         </p>
@@ -54,13 +64,13 @@ export default function HistoriqueAnnonce({ bien }: { bien: Bien }) {
         <thead>
           <tr className="text-left text-xs text-gray-400 border-b border-gray-100">
             <th scope="col" className="py-2 font-semibold">
-              Date
+              {t("Date")}
             </th>
             <th scope="col" className="py-2 font-semibold">
-              Événement
+              {t("Événement")}
             </th>
             <th scope="col" className="py-2 font-semibold text-right">
-              Prix
+              {t("Prix")}
             </th>
           </tr>
         </thead>

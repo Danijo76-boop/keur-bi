@@ -29,11 +29,13 @@ import { GrilleRevelee, HaloSouris, HalosCartes, MotTournant, Revelation } from 
 import Pastille from "@/components/Pastille";
 import VitrineAccueil from "@/components/VitrineAccueil";
 import SiFonction from "@/components/SiFonction";
+import { tServeur } from "@/lib/i18n/serveur";
 
 // L'accueil lit les annonces en vedette dans la base à chaque visite.
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  const t = await tServeur();
   const biens = await listerAnnonces().catch((e) => {
     log.erreur("Accueil : base de données injoignable", e);
     return BIENS;
@@ -61,20 +63,20 @@ export default async function HomePage() {
           <div>
             <div className="entree inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-sm mb-6 backdrop-blur-sm">
               <CheckCircle size={14} className="text-green-light" />
-              <span>Notaires partenaires · Dossiers suivis en ligne</span>
+              <span>{t("Notaires partenaires · Dossiers suivis en ligne")}</span>
             </div>
             <h1 className="entree text-4xl md:text-5xl xl:text-6xl font-extrabold mb-5 leading-[1.08]" style={{ "--d": "120ms" } as React.CSSProperties}>
-              <span className="sr-only">L&apos;immobilier au Sénégal en toute confiance : terrains, villas, appartements et bureaux.</span>
+              <span className="sr-only">{t("L'immobilier au Sénégal en toute confiance : terrains, villas, appartements et bureaux.")}</span>
               <span aria-hidden>
-                Votre <MotTournant mots={["villa", "terrain", "appartement", "maison", "bureau"]} />
+                {t("Votre")} <MotTournant mots={[t("villa"), t("terrain"), t("appartement"), t("maison"), t("bureau")]} />
                 <br />
                 <span className="text-balance">
-                  au Sénégal, <span className="text-white/90 whitespace-nowrap">en toute confiance</span>
+                  {t("au Sénégal,")} <span className="text-white/90 whitespace-nowrap">{t("en toute confiance")}</span>
                 </span>
               </span>
             </h1>
             <p className="entree text-white/75 text-lg mb-8 max-w-xl leading-relaxed" style={{ "--d": "240ms" } as React.CSSProperties}>
-              Achetez, vendez et louez des terrains, villas et appartements, accompagnés par nos notaires partenaires.
+              {t("Achetez, vendez et louez des terrains, villas et appartements, accompagnés par nos notaires partenaires.")}
             </p>
 
             {/* Recherche : au premier plan pour que la liste de suggestions ne passe pas sous la suite de la page */}
@@ -82,8 +84,8 @@ export default async function HomePage() {
               <HeroSearch />
             </div>
             <div className="entree flex flex-wrap items-center gap-2 mt-5 text-sm max-w-xl" style={{ "--d": "480ms" } as React.CSSProperties}>
-              <Link href="/bienvenue" className="text-gold font-semibold hover:underline ml-auto">
-                Nouveau ? Commencer →
+              <Link href="/bienvenue" className="text-gold font-semibold hover:underline ms-auto">
+                {t("Nouveau ? Commencer →")}
               </Link>
             </div>
           </div>
@@ -103,26 +105,26 @@ export default async function HomePage() {
       {/* ── POURQUOI KEUR GUI ── */}
       <section className="max-w-7xl mx-auto px-4 py-20">
         <Revelation>
-          <p className="eyebrow block text-center mb-2">Nos garanties</p>
-          <h2 className="section-title mb-2 text-center">Pourquoi choisir KEUR GUI ?</h2>
-          <p className="text-gray-500 text-center mb-10">Pour acheter et vendre plus sereinement au Sénégal</p>
+          <p className="eyebrow block text-center mb-2">{t("Nos garanties")}</p>
+          <h2 className="section-title mb-2 text-center">{t("Pourquoi choisir KEUR GUI ?")}</h2>
+          <p className="text-gray-500 text-center mb-10">{t("Pour acheter et vendre plus sereinement au Sénégal")}</p>
         </Revelation>
         <GrilleRevelee className="grid md:grid-cols-3 gap-6">
           {[
             {
               icon: <Shield className="text-green-light" size={28} />,
-              titre: "Accompagnement notarial",
-              desc: "Nos notaires partenaires vous accompagnent. Faites vérifier le Titre Foncier avant de vous engager.",
+              titre: t("Accompagnement notarial"),
+              desc: t("Nos notaires partenaires vous accompagnent. Faites vérifier le Titre Foncier avant de vous engager."),
             },
             {
               icon: <FileCheck className="text-blue" size={28} />,
-              titre: "Dossier 100% numérique",
-              desc: "Suivez la transaction en ligne : offre, compromis, rendez-vous chez le notaire.",
+              titre: t("Dossier 100% numérique"),
+              desc: t("Suivez la transaction en ligne : offre, compromis, rendez-vous chez le notaire."),
             },
             {
               icon: <TrendingUp className="text-gold" size={28} />,
-              titre: "Statistiques du marché",
-              desc: "Accédez aux prix médians par quartier, tendances et comparatifs pour mieux décider.",
+              titre: t("Statistiques du marché"),
+              desc: t("Accédez aux prix médians par quartier, tendances et comparatifs pour mieux décider."),
             },
           ].map((f) => (
             <div key={f.titre} className="card card-hover carte-halo group p-7 flex flex-col gap-3">
@@ -138,15 +140,15 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-4 pb-20">
         <div className="flex items-end justify-between mb-8 gap-4">
           <div>
-            <p className="eyebrow mb-2">Sélection</p>
-            <h2 className="section-title">Annonces en vedette</h2>
-            <p className="text-gray-500 text-sm mt-1">Sélectionnées par nos experts</p>
+            <p className="eyebrow mb-2">{t("Sélection")}</p>
+            <h2 className="section-title">{t("Annonces en vedette")}</h2>
+            <p className="text-gray-500 text-sm mt-1">{t("Sélectionnées par nos experts")}</p>
           </div>
           <Link
             href="/annonces"
             className="flex items-center gap-1 text-sm text-navy font-semibold border border-navy/20 rounded-full px-4 py-2 hover:bg-navy hover:text-white transition-colors shrink-0"
           >
-            Voir tout <ArrowRight size={16} />
+            {t("Voir tout")} <ArrowRight size={16} />
           </Link>
         </div>
         <GrilleRevelee className="grid md:grid-cols-3 gap-6" pas={130}>
@@ -161,9 +163,9 @@ export default async function HomePage() {
       {/* ── OUTILS ── */}
       <section className="max-w-7xl mx-auto px-4 pb-20">
         <Revelation>
-          <p className="eyebrow block text-center mb-2">Outils et services</p>
-          <h2 className="section-title mb-2 text-center">Décidez avec les bons chiffres</h2>
-          <p className="text-gray-500 text-center mb-10">Estimez et comparez avant de vous engager</p>
+          <p className="eyebrow block text-center mb-2">{t("Outils et services")}</p>
+          <h2 className="section-title mb-2 text-center">{t("Décidez avec les bons chiffres")}</h2>
+          <p className="text-gray-500 text-center mb-10">{t("Estimez et comparez avant de vous engager")}</p>
         </Revelation>
         <GrilleRevelee className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5" pas={70}>
           {[
@@ -171,61 +173,61 @@ export default async function HomePage() {
               href: "/estimer",
               icone: Home,
               couleur: "or" as const,
-              titre: "Estimer mon bien",
-              desc: "La valeur de votre terrain ou villa, d'après les annonces comparables.",
+              titre: t("Estimer mon bien"),
+              desc: t("La valeur de votre terrain ou villa, d'après les annonces comparables."),
             },
             {
               href: "/budget",
               flag: "simulateursCredit" as const,
               icone: Wallet,
               couleur: "vert" as const,
-              titre: "Calculer mon budget",
-              desc: "Le prix maximum à viser selon vos revenus et votre apport.",
+              titre: t("Calculer mon budget"),
+              desc: t("Le prix maximum à viser selon vos revenus et votre apport."),
             },
             {
               href: "/frais",
               flag: "fraisAchat" as const,
               icone: Calculator,
               couleur: "navy" as const,
-              titre: "Simuler les frais",
-              desc: "Notaire, droits d'enregistrement et crédit, poste par poste.",
+              titre: t("Simuler les frais"),
+              desc: t("Notaire, droits d'enregistrement et crédit, poste par poste."),
             },
             {
               href: "/statistiques",
               icone: TrendingUp,
               couleur: "bleu" as const,
-              titre: "Suivre le marché",
-              desc: "Prix médians par région et par type de bien.",
+              titre: t("Suivre le marché"),
+              desc: t("Prix médians par région et par type de bien."),
             },
             {
               href: "/quartiers",
               icone: MapPin,
               couleur: "rouge" as const,
-              titre: "Guide des quartiers",
-              desc: "Prix au m² et annonces, quartier par quartier.",
+              titre: t("Guide des quartiers"),
+              desc: t("Prix au m² et annonces, quartier par quartier."),
             },
             {
               href: "/financement",
               flag: "simulateursCredit" as const,
               icone: Landmark,
               couleur: "vert" as const,
-              titre: "Comparer les crédits",
-              desc: "Les mensualités de plusieurs banques, et un rappel sans engagement.",
+              titre: t("Comparer les crédits"),
+              desc: t("Les mensualités de plusieurs banques, et un rappel sans engagement."),
             },
             {
               href: "/services",
               flag: "servicesCarte" as const,
               icone: BadgeCheck,
               couleur: "navy" as const,
-              titre: "Services d'experts",
-              desc: "Rapport de titre, visite accompagnée, photos pro, bornage.",
+              titre: t("Services d'experts"),
+              desc: t("Rapport de titre, visite accompagnée, photos pro, bornage."),
             },
             {
               href: "/diaspora",
               icone: Globe2,
               couleur: "bleu" as const,
-              titre: "Acheter depuis l'étranger",
-              desc: "Visite vidéo, procuration et conseiller dédié pour la diaspora.",
+              titre: t("Acheter depuis l'étranger"),
+              desc: t("Visite vidéo, procuration et conseiller dédié pour la diaspora."),
             },
           ].map(
             (o: {
@@ -242,7 +244,7 @@ export default async function HomePage() {
                   <h3 className="font-bold text-gray-900 mb-1">{o.titre}</h3>
                   <p className="text-gray-500 text-sm leading-relaxed flex-1">{o.desc}</p>
                   <span className="text-sm text-navy font-semibold mt-4 flex items-center gap-1 group-hover:gap-2 transition-all">
-                    Ouvrir <ArrowRight size={15} />
+                    {t("Ouvrir")} <ArrowRight size={15} />
                   </span>
                 </Link>
               );
@@ -262,28 +264,31 @@ export default async function HomePage() {
       {/* ── COMMENT ÇA MARCHE ── */}
       <section className="max-w-7xl mx-auto px-4 pb-20">
         <Revelation>
-          <p className="eyebrow block text-center mb-2">Le parcours</p>
-          <h2 className="section-title mb-2 text-center">Comment ça marche ?</h2>
-          <p className="text-gray-500 text-center mb-10">En 4 étapes simples, de la recherche à la remise des clés</p>
+          <p className="eyebrow block text-center mb-2">{t("Le parcours")}</p>
+          <h2 className="section-title mb-2 text-center">{t("Comment ça marche ?")}</h2>
+          <p className="text-gray-500 text-center mb-10">{t("En 4 étapes simples, de la recherche à la remise des clés")}</p>
         </Revelation>
         <GrilleRevelee as="ol" className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5" pas={150}>
           {[
             {
-              titre: "Parcourez les annonces",
-              desc: "Filtrez par région, superficie, prix et type. Chaque annonce affiche le badge TF de son statut de vérification.",
+              titre: t("Parcourez les annonces"),
+              desc: t("Filtrez par région, superficie, prix et type. Chaque annonce affiche le badge TF de son statut de vérification."),
             },
             {
-              titre: "Vérifiez le Titre Foncier",
-              desc: "Le résultat de la vérification apparaît directement sur la fiche : vérifié, en cours, non vérifié ou invalide.",
+              titre: t("Vérifiez le Titre Foncier"),
+              desc: t("Le résultat de la vérification apparaît directement sur la fiche : vérifié, en cours, non vérifié ou invalide."),
             },
-            { titre: "Soumettez une offre", desc: "Faites votre proposition en ligne. Le vendeur peut accepter, refuser ou contre-proposer. Tout est tracé." },
             {
-              titre: "Signez avec un notaire",
-              desc: "Un notaire partenaire prend en charge le compromis, l'acte de vente et l'enregistrement. Vous suivez tout en ligne.",
+              titre: t("Soumettez une offre"),
+              desc: t("Faites votre proposition en ligne. Le vendeur peut accepter, refuser ou contre-proposer. Tout est tracé."),
+            },
+            {
+              titre: t("Signez avec un notaire"),
+              desc: t("Un notaire partenaire prend en charge le compromis, l'acte de vente et l'enregistrement. Vous suivez tout en ligne."),
             },
           ].map((e, i) => (
             <li key={e.titre} className="card p-6 relative">
-              <div className="font-display absolute right-4 top-2 text-6xl font-extrabold text-navy/[0.06] select-none" aria-hidden>
+              <div className="font-display absolute end-4 top-2 text-6xl font-extrabold text-navy/[0.06] select-none" aria-hidden>
                 {i + 1}
               </div>
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-navy to-navy-dark text-gold font-bold flex items-center justify-center mb-4">
@@ -296,7 +301,7 @@ export default async function HomePage() {
         </GrilleRevelee>
         <p className="text-center mt-6 text-sm">
           <Link href="/guides" className="text-blue font-medium hover:underline">
-            Lire le guide d&apos;achat complet →
+            {t("Lire le guide d'achat complet →")}
           </Link>
         </p>
       </section>
@@ -307,23 +312,32 @@ export default async function HomePage() {
         <div className="lueur lueur-1 -left-24 -bottom-32 w-80 h-80 bg-gold/15" aria-hidden />
         <div className="relative max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-10 items-center">
           <div>
-            <p className="eyebrow mb-2">Sécurité</p>
-            <h2 className="text-2xl md:text-3xl font-extrabold mb-4">Le badge TF, votre bouclier</h2>
+            <p className="eyebrow mb-2">{t("Sécurité")}</p>
+            <h2 className="text-2xl md:text-3xl font-extrabold mb-4">{t("Le badge TF, votre bouclier")}</h2>
             <p className="text-white/70 text-sm leading-relaxed">
-              Le Titre Foncier est le document qui sécurise une propriété. Avant toute offre, le badge affiché sur chaque annonce vous indique où en est sa
-              vérification : authenticité du titre, hypothèques, concordance du propriétaire et litiges en cours.
+              {t(
+                "Le Titre Foncier est le document qui sécurise une propriété. Avant toute offre, le badge affiché sur chaque annonce vous indique où en est sa vérification : authenticité du titre, hypothèques, concordance du propriétaire et litiges en cours.",
+              )}
             </p>
           </div>
           <GrilleRevelee as="ul" className="grid sm:grid-cols-2 gap-3" pas={120}>
             {[
-              { icone: <CheckCircle2 size={16} className="text-green-light" />, titre: "TF Vérifié", desc: "Titre authentifié, aucun litige ni hypothèque" },
-              { icone: <Clock size={16} className="text-gold" />, titre: "En vérification", desc: "Dossier soumis, réponse sous 3 à 7 jours ouvrés" },
+              {
+                icone: <CheckCircle2 size={16} className="text-green-light" />,
+                titre: t("TF Vérifié"),
+                desc: t("Titre authentifié, aucun litige ni hypothèque"),
+              },
+              { icone: <Clock size={16} className="text-gold" />, titre: t("En vérification"), desc: t("Dossier soumis, réponse sous 3 à 7 jours ouvrés") },
               {
                 icone: <Circle size={16} className="text-white/60" />,
-                titre: "Non vérifié",
-                desc: "Document non encore soumis : renseignez-vous avant toute offre",
+                titre: t("Non vérifié"),
+                desc: t("Document non encore soumis : renseignez-vous avant toute offre"),
               },
-              { icone: <XCircle size={16} className="text-[#F08A80]" />, titre: "Invalide", desc: "Anomalie détectée : hypothèque, litige ou non-concordance" },
+              {
+                icone: <XCircle size={16} className="text-[#F08A80]" />,
+                titre: t("Invalide"),
+                desc: t("Anomalie détectée : hypothèque, litige ou non-concordance"),
+              },
             ].map((b) => (
               <li key={b.titre} className="bg-white/[0.06] border border-white/10 rounded-2xl p-5 backdrop-blur-sm hover:bg-white/10 transition-colors">
                 <div className="font-semibold text-sm mb-1 flex items-center gap-1.5">
@@ -340,9 +354,9 @@ export default async function HomePage() {
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4">
           <Revelation>
-            <p className="eyebrow block text-center mb-2">Destinations</p>
-            <h2 className="section-title mb-2 text-center">Explorer par région</h2>
-            <p className="text-gray-500 text-center mb-10">Trouvez votre terrain ou villa partout au Sénégal</p>
+            <p className="eyebrow block text-center mb-2">{t("Destinations")}</p>
+            <h2 className="section-title mb-2 text-center">{t("Explorer par région")}</h2>
+            <p className="text-gray-500 text-center mb-10">{t("Trouvez votre terrain ou villa partout au Sénégal")}</p>
           </Revelation>
           <GrilleRevelee className="grid grid-cols-2 md:grid-cols-4 gap-5" pas={100}>
             {REGIONS.map((r) => (
@@ -356,7 +370,7 @@ export default async function HomePage() {
                     className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/90 via-navy-dark/20 to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4 text-white flex items-end justify-between gap-2">
+                  <div className="absolute bottom-4 start-4 end-4 text-white flex items-end justify-between gap-2">
                     <div>
                       <div className="font-display font-bold text-lg">{r.nom}</div>
                       <div className="text-xs text-white/75">
@@ -381,19 +395,19 @@ export default async function HomePage() {
           style={{ background: "linear-gradient(135deg, #1B2A4A 0%, #1B4F72 55%, #2E86AB 100%)" }}
         >
           <div className="lueur lueur-3 -right-16 -bottom-24 w-80 h-80 bg-gold/25" aria-hidden />
-          <h2 className="relative text-2xl md:text-4xl font-extrabold mb-3">Vous êtes une agence ou un vendeur ?</h2>
+          <h2 className="relative text-2xl md:text-4xl font-extrabold mb-3">{t("Vous êtes une agence ou un vendeur ?")}</h2>
           <p className="relative text-white/75 mb-8 max-w-lg mx-auto">
-            Publiez vos annonces, gérez vos dossiers et bénéficiez d&apos;une visibilité maximale sur toute la plateforme.
+            {t("Publiez vos annonces, gérez vos dossiers et bénéficiez d'une visibilité maximale sur toute la plateforme.")}
           </p>
           <div className="relative flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/publier" className="btn-primary">
-              Publier une annonce
+              {t("Publier une annonce")}
             </Link>
             <Link
               href="/tarifs"
               className="bg-white/10 border border-white/30 text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-white/20 transition-colors"
             >
-              Voir les tarifs agence
+              {t("Voir les tarifs agence")}
             </Link>
           </div>
         </div>

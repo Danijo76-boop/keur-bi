@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "@/components/icones";
 
@@ -35,9 +36,17 @@ export default function ThemeToggle({ className = "", avecLibelle = false }: { c
     window.dispatchEvent(new Event("keurbi:theme"));
   }
 
-  const libelle = sombre ? "Mode jour" : "Mode nuit";
+  const { t } = useLangue();
+  const libelle = sombre ? t("Mode jour") : t("Mode nuit");
   return (
-    <button type="button" onClick={basculer} aria-label={`Passer en ${libelle.toLowerCase()}`} aria-pressed={sombre} title={libelle} className={className}>
+    <button
+      type="button"
+      onClick={basculer}
+      aria-label={sombre ? t("Passer en mode jour") : t("Passer en mode nuit")}
+      aria-pressed={sombre}
+      title={libelle}
+      className={className}
+    >
       {sombre ? <Sun size={20} /> : <Moon size={20} />}
       {avecLibelle && <span>{libelle}</span>}
     </button>

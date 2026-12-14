@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { useEffect, useState } from "react";
 import { StickyNote } from "@/components/icones";
 import { enregistrerNote, lireNotes } from "@/lib/preferences";
@@ -6,6 +7,7 @@ import { useStocke } from "@/lib/stockage";
 
 // Note privée sur un bien, visible de son auteur seulement (stockée dans ce navigateur).
 export default function NoteBien({ id, className = "" }: { id: string; className?: string }) {
+  const { t } = useLangue();
   const enregistree = useStocke(() => lireNotes()[id] ?? "", "", [id]);
   const [texte, setTexte] = useState("");
   const [edition, setEdition] = useState(false);
@@ -41,12 +43,12 @@ export default function NoteBien({ id, className = "" }: { id: string; className
         maxLength={300}
         value={texte}
         onChange={(e) => setTexte(e.target.value)}
-        placeholder="Ex. : proche de l'école, à revisiter le matin…"
+        placeholder={t("Ex. : proche de l'école, à revisiter le matin…")}
         className="border border-gray-200 rounded-lg px-2.5 py-2 text-xs outline-none focus:border-navy resize-none bg-white"
       />
       <div className="flex gap-2 text-xs">
         <button type="submit" className="font-semibold text-white bg-navy rounded-lg px-3 py-1">
-          Enregistrer
+          {t("Enregistrer")}
         </button>
         <button
           type="button"
@@ -56,7 +58,7 @@ export default function NoteBien({ id, className = "" }: { id: string; className
           }}
           className="text-gray-500 px-2 py-1"
         >
-          Annuler
+          {t("Annuler")}
         </button>
       </div>
     </form>

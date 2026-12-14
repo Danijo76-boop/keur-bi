@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { X } from "@/components/icones";
@@ -26,6 +27,7 @@ function refuseeRecemment(): boolean {
 }
 
 export default function InstallerApplication() {
+  const { t } = useLangue();
   const [invite, setInvite] = useState<InviteInstallation | null>(null);
   const [iphone, setIphone] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -83,26 +85,27 @@ export default function InstallerApplication() {
   return (
     <div
       role="dialog"
-      aria-label="Installer l'application KEUR GUI"
-      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:left-4 sm:right-auto sm:w-96 z-[65] bg-white rounded-2xl shadow-flottant border border-gray-100 p-4 flex gap-3 items-start print:hidden"
+      aria-label={t("Installer l'application KEUR GUI")}
+      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:start-4 sm:end-auto sm:w-96 z-[65] bg-white rounded-2xl shadow-flottant border border-gray-100 p-4 flex gap-3 items-start print:hidden"
     >
       <Image src="/icones/icone-192.png" alt="" width={48} height={48} className="w-12 h-12 rounded-xl shrink-0" />
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-gray-900 text-sm">Installer l&apos;application KEUR GUI</p>
+        <p className="font-semibold text-gray-900 text-sm">{t("Installer l'application KEUR GUI")}</p>
         {iphone ? (
           <p className="text-xs text-gray-600 mt-0.5">
-            Dans Safari, touchez <strong>Partager</strong> (le carré avec une flèche vers le haut), puis <strong>« Sur l&apos;écran d&apos;accueil »</strong>.
+            {t("Dans Safari, touchez")} <strong>{t("Partager")}</strong> {t("(le carré avec une flèche vers le haut), puis")}{" "}
+            <strong>{t("« Sur l'écran d'accueil »")}</strong>.
           </p>
         ) : (
           <>
-            <p className="text-xs text-gray-600 mt-0.5">Accès direct depuis votre écran d&apos;accueil, en plein écran, même avec un réseau faible.</p>
+            <p className="text-xs text-gray-600 mt-0.5">{t("Accès direct depuis votre écran d'accueil, en plein écran, même avec un réseau faible.")}</p>
             <button type="button" onClick={installer} className="btn-primary text-sm px-4 py-1.5 mt-2">
-              Installer
+              {t("Installer")}
             </button>
           </>
         )}
       </div>
-      <button type="button" onClick={fermer} aria-label="Plus tard" className="text-gray-400 hover:text-gray-600 p-1 -m-1">
+      <button type="button" onClick={fermer} aria-label={t("Plus tard")} className="text-gray-400 hover:text-gray-600 p-1 -m-1">
         <X size={18} />
       </button>
     </div>

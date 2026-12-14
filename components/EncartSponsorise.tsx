@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Megaphone } from "@/components/icones";
@@ -7,6 +8,7 @@ import { Campagne, choisirCampagne, Emplacement, enregistrerClicPublicite, enreg
 
 // Encart publicitaire d'un partenaire, toujours signalé comme tel au visiteur.
 export default function EncartSponsorise({ emplacement, className = "" }: { emplacement: Emplacement; className?: string }) {
+  const { t } = useLangue();
   const { flags } = useParametres();
   const [campagne, setCampagne] = useState<Campagne>();
 
@@ -21,10 +23,10 @@ export default function EncartSponsorise({ emplacement, className = "" }: { empl
   if (!campagne) return null;
 
   return (
-    <aside aria-label="Contenu sponsorisé" className={`card p-5 flex flex-col border-dashed ${className}`}>
+    <aside aria-label={t("Contenu sponsorisé")} className={`card p-5 flex flex-col border-dashed ${className}`}>
       <div className="flex items-center justify-between gap-2 mb-3">
         <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1">
-          <Megaphone size={12} /> Sponsorisé
+          <Megaphone size={12} /> {t("Sponsorisé")}
         </span>
         <span className="text-xs text-gray-400 truncate">{campagne.annonceur}</span>
       </div>
