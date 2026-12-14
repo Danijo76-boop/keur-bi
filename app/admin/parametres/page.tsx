@@ -67,6 +67,18 @@ const SECTIONS: Section[] = [
       { cle: "decoteMax", label: "Décote déclenchant une alerte", desc: "Au-delà, un avertissement est montré au vendeur", unite: "%" },
     ],
   },
+  {
+    id: "securite",
+    titre: "Sécurité des connexions",
+    champs: [
+      {
+        cle: "delaiInactivite",
+        label: "Déconnexion après inactivité",
+        desc: "Sans activité pendant ce délai, la personne est déconnectée (prévenue une minute avant). Entre 5 et 1440 minutes ; 0 = jamais.",
+        unite: "minutes",
+      },
+    ],
+  },
 ];
 
 const FLAGS: { cle: keyof Flags; label: string; desc: string }[] = [
