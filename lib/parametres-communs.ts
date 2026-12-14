@@ -51,6 +51,7 @@ export type Parametres = {
   acompteMin: number;
   maxContreOffres: number;
   decoteMax: number;
+  delaiInactivite: number; // minutes sans activité avant la déconnexion automatique ; 0 = jamais
   flags: Flags;
   services: Record<IdService, boolean>;
 };
@@ -79,6 +80,7 @@ export const PARAMETRES_DEFAUT: Parametres = {
   acompteMin: 10,
   maxContreOffres: 3,
   decoteMax: 20,
+  delaiInactivite: 30,
   flags: {
     comparateur: true,
     carte: true,

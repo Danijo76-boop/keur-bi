@@ -14,6 +14,7 @@ import SiFonction from "@/components/SiFonction";
 import InstallerApplication from "@/components/InstallerApplication";
 import BarreMobile from "@/components/BarreMobile";
 import Newsletter from "@/components/Newsletter";
+import DeconnexionInactivite from "@/components/DeconnexionInactivite";
 import { SCRIPT_THEME } from "@/lib/theme";
 import { AuthProvider } from "@/lib/auth";
 
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </MaintenanceGate>
           </main>
           <PopupHost />
+          <DeconnexionInactivite />
           {/* Assistant affiché seulement quand la clé Anthropic est configurée (sinon il ne pourrait pas répondre). */}
           {process.env.ANTHROPIC_API_KEY && <Assistant />}
           <InstallerApplication />

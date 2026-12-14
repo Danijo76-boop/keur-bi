@@ -3,8 +3,11 @@ import { createHash, randomBytes } from "crypto";
 import { cookies, headers } from "next/headers";
 import bcrypt from "bcryptjs";
 import type { Role, Utilisateur } from "@prisma/client";
+import { PARAMETRES_DEFAUT } from "@/lib/parametres-communs";
+import { sessionInactive } from "@/lib/inactivite";
 import { db } from "./db";
 import { noterUtilisateur } from "./journal";
+import { parametresEnCache } from "./parametres";
 
 /* ── Comptes et sessions ──
    Le mot de passe n'est jamais stocké : seule son empreinte bcrypt l'est.
@@ -67,12 +70,22 @@ export async function fermerSession() {
   pot.delete(COOKIE_SESSION);
 }
 
-// Compte de la personne connectée, ou null. Une session expirée ou un compte suspendu ne donnent accès à rien.
+// Compte de la personne connectée, ou null. Une session expirée, restée inactive trop longtemps
+// ou un compte suspendu ne donnent accès à rien.
 export async function compteCourant(): Promise<Utilisateur | null> {
   const jeton = (await cookies()).get(COOKIE_SESSION)?.value;
   if (!jeton) return null;
   const session = await db.session.findUnique({ where: { jetonHash: empreinteJeton(jeton) }, include: { utilisateur: true } });
-  if (!session || session.expireLe < new Date() || session.utilisateur.suspendu) return null;
+  const maintenant = new Date();
+  if (!session || session.expireLe < maintenant || session.utilisateur.suspendu) return null;
+  const { delaiInactivite } = await parametresEnCache().catch(() => PARAMETRES_DEFAUT);
+  if (sessionInactive(session.derniereActivite, maintenant, delaiInactivite)) {
+    await db.session.deleteMany({ where: { id: session.id } });
+    return null;
+  }
+  // Activité notée au plus une fois par minute, pour ne pas écrire en base à chaque requête.
+  if (maintenant.getTime() - session.derniereActivite.getTime() > 60_000)
+    await db.session.updateMany({ where: { id: session.id }, data: { derniereActivite: maintenant } });
   noterUtilisateur(session.utilisateur.id);
   return session.utilisateur;
 }

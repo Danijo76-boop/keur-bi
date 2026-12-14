@@ -100,10 +100,16 @@ function Formulaire() {
           {mode === "connexion" ? "Accédez à votre espace KEUR GUI" : "Rejoignez KEUR GUI en quelques secondes"}
         </p>
 
-        {suite && (
-          <p className="text-sm bg-gold/10 border border-gold/30 text-navy-dark rounded-lg px-3 py-2.5 mb-5 text-center">
-            Cette page est réservée aux membres. Connectez-vous ou créez un compte gratuit pour y accéder.
+        {params.get("raison") === "inactivite" ? (
+          <p role="status" className="text-sm bg-gold/10 border border-gold/30 text-navy-dark rounded-lg px-3 py-2.5 mb-5 text-center">
+            Vous avez été déconnecté après une période sans activité, pour protéger votre compte. Reconnectez-vous pour reprendre où vous en étiez.
           </p>
+        ) : (
+          suite && (
+            <p className="text-sm bg-gold/10 border border-gold/30 text-navy-dark rounded-lg px-3 py-2.5 mb-5 text-center">
+              Cette page est réservée aux membres. Connectez-vous ou créez un compte gratuit pour y accéder.
+            </p>
+          )
         )}
 
         <form onSubmit={soumettre} className="flex flex-col gap-3">

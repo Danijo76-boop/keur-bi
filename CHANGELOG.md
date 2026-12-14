@@ -5,8 +5,17 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.27.0 → **1.28.0**
-- Simple correctif : 1.27.0 → **1.27.1**
+- Nouvelle fonctionnalité : 1.28.0 → **1.29.0**
+- Simple correctif : 1.28.0 → **1.28.1**
+
+## [1.28.0] — 2026-12-14
+
+Déconnexion automatique après une période sans activité, pour protéger les comptes (ordinateur partagé, téléphone oublié) :
+- Après 30 minutes sans activité (souris, clavier, toucher, défilement), la session se ferme. Une minute avant, une fenêtre « Toujours là ? » propose de rester connecté, avec le compte à rebours.
+- Plusieurs onglets ouverts : l'activité dans l'un garde la session ouverte dans tous.
+- Après la déconnexion, la page de connexion l'explique et ramène à la page où l'on était.
+- Le serveur ferme aussi lui-même toute session restée inactive, même navigateur fermé : une session abandonnée ne peut plus être réutilisée.
+- Délai réglable dans Administration → Paramètres → Sécurité des connexions (5 minutes à 24 heures, 0 = jamais).
 
 ## [1.27.0] — 2026-12-01
 
