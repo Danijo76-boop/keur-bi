@@ -6,7 +6,7 @@ import { chargerBiensBase } from "./annonces";
 import { chargerAlertes, viderAlertes } from "./preferences";
 
 export type Role = "acheteur" | "vendeur" | "agence" | "agent" | "notaire" | "clerc" | "moderateur" | "admin";
-export type User = { nom: string; email: string; role: Role };
+export type User = { nom: string; email: string; role: Role; photo?: string | null };
 
 export const ROLES: Role[] = ["acheteur", "vendeur", "agence", "agent", "notaire", "clerc", "moderateur", "admin"];
 
@@ -99,6 +99,8 @@ type AuthContextValue = {
   verifierCode: (defi: string, code: string) => Promise<ResultatAuth & { expire?: boolean }>;
   reinitialiser: (email: string, defi: string, code: string, motDePasse: string) => Promise<ResultatAuth & { expire?: boolean }>;
   majProfil: (patch: { nom?: string; telephone?: string; ville?: string }) => Promise<ResultatAuth>;
+  // Image encodée (« data:image/jpeg;base64,… ») pour ajouter ou remplacer la photo, null pour la retirer.
+  majPhoto: (dataUrl: string | null) => Promise<ResultatAuth>;
   logout: () => Promise<void>;
 };
 
@@ -109,7 +111,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 async function appeler(
   url: string,
-  methode: "POST" | "PATCH",
+  methode: "POST" | "PATCH" | "DELETE",
   corps?: unknown,
 ): Promise<{ ok: boolean; statut?: number; donnees: { utilisateur?: User; erreur?: string; otp?: EtapeOTP } }> {
   try {
@@ -133,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       /* stockage indisponible : sans conséquence sur la session */
     }
-    setUser(u ? { nom: u.nom, email: u.email, role: u.role } : null);
+    setUser(u ? { nom: u.nom, email: u.email, role: u.role, photo: u.photo ?? null } : null);
     if (u) {
       chargerUtilisateurs();
       chargerAlertes();
@@ -181,13 +183,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   }
 
+  async function majPhoto(dataUrl: string | null): Promise<ResultatAuth> {
+    const { ok, donnees } = await appeler("/api/auth/moi/photo", dataUrl ? "POST" : "DELETE", dataUrl ? { dataUrl } : undefined);
+    if (!ok || !donnees.utilisateur) return { ok: false, erreur: donnees.erreur ?? "Une erreur est survenue. Réessayez." };
+    appliquer(donnees.utilisateur);
+    return { ok: true };
+  }
+
   async function logout() {
     await appeler("/api/auth/deconnexion", "POST");
     appliquer(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, pret, connexion, inscription, envoyerCode, verifierCode, reinitialiser, majProfil, logout }}>
+    <AuthContext.Provider value={{ user, pret, connexion, inscription, envoyerCode, verifierCode, reinitialiser, majProfil, majPhoto, logout }}>
       {children}
     </AuthContext.Provider>
   );

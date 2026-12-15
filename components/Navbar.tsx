@@ -44,6 +44,7 @@ import type { Flags } from "@/lib/parametres";
 import Pastille, { type CouleurPastille } from "@/components/Pastille";
 import ChoixLangue from "@/components/ChoixLangue";
 import { useLangue } from "@/lib/i18n/client";
+import Avatar from "@/components/Avatar";
 import { tx } from "@/lib/i18n";
 
 const LIENS_COMPTE: { href: string; label: string; roles?: Role[]; flag?: "cadastre" | "comparateur" }[] = [
@@ -304,9 +305,7 @@ export default function Navbar() {
                 }}
                 className="flex items-center gap-2 text-white/80 hover:text-white p-1 pe-2 rounded-full hover:bg-white/10"
               >
-                <span className="w-7 h-7 rounded-full bg-gold text-navy-dark font-bold text-xs flex items-center justify-center">
-                  {user.nom[0]?.toUpperCase()}
-                </span>
+                <Avatar nom={user.nom} photo={user.photo} className="w-7 h-7 text-xs" />
                 <span className="text-sm max-w-[7rem] truncate hidden xl:block">{user.nom}</span>
                 <ChevronDown size={14} className={`transition-transform ${menuCompte ? "rotate-180" : ""}`} />
               </button>
@@ -370,9 +369,7 @@ export default function Navbar() {
         <div className="lg:hidden bg-navy-dark border-t border-white/10 px-4 pt-2 pb-24 text-white h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto">
           {user && (
             <div className="flex items-center gap-3 py-3 border-b border-white/10">
-              <span className="w-10 h-10 rounded-full bg-gold text-navy-dark font-bold flex items-center justify-center shrink-0">
-                {user.nom[0]?.toUpperCase()}
-              </span>
+              <Avatar nom={user.nom} photo={user.photo} className="w-10 h-10" />
               <span className="min-w-0">
                 <span className="block font-semibold truncate">{user.nom}</span>
                 <span className="block text-xs text-white/50 truncate">{user.email}</span>
