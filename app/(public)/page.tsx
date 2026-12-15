@@ -48,15 +48,17 @@ export default async function HomePage() {
   return (
     <div>
       {/* ── HERO ── */}
-      <section className="relative overflow-hidden" style={{ background: "radial-gradient(120% 90% at 85% 10%, #2E86AB 0%, #1B4F72 38%, #1B2A4A 78%)" }}>
-        {/* Trame et halo décoratifs */}
-        <div
-          className="absolute inset-0 opacity-[0.07]"
-          style={{ backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)", backgroundSize: "28px 28px" }}
-        />
-        <div className="lueur lueur-1 -left-32 -bottom-40 w-[32rem] h-[32rem] bg-gold/25" aria-hidden />
-        <div className="lueur lueur-2 right-[-10rem] top-[-8rem] w-[30rem] h-[30rem] bg-blue/40" aria-hidden />
-        <div className="lueur lueur-3 left-[35%] top-[20%] w-[22rem] h-[22rem] bg-green-light/15" aria-hidden />
+      <section className="relative" style={{ background: "radial-gradient(120% 90% at 85% 10%, #2E86AB 0%, #1B4F72 38%, #1B2A4A 78%)" }}>
+        {/* Trame et halo décoratifs, rognés au cadre du bandeau (le bandeau lui-même ne rogne pas, pour laisser déborder les panneaux de recherche) */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
+          <div
+            className="absolute inset-0 opacity-[0.07]"
+            style={{ backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)", backgroundSize: "28px 28px" }}
+          />
+          <div className="lueur lueur-1 -left-32 -bottom-40 w-[32rem] h-[32rem] bg-gold/25" aria-hidden />
+          <div className="lueur lueur-2 right-[-10rem] top-[-8rem] w-[30rem] h-[30rem] bg-blue/40" aria-hidden />
+          <div className="lueur lueur-3 left-[35%] top-[20%] w-[22rem] h-[22rem] bg-green-light/15" aria-hidden />
+        </div>
         <HaloSouris />
 
         <div className="relative max-w-7xl mx-auto px-4 pt-16 pb-36 md:pt-20 text-white grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
@@ -80,7 +82,7 @@ export default async function HomePage() {
             </p>
 
             {/* Recherche : au premier plan pour que la liste de suggestions ne passe pas sous la suite de la page */}
-            <div className="entree relative z-30 max-w-xl" style={{ "--d": "360ms" } as React.CSSProperties}>
+            <div className="entree relative z-30 max-w-2xl" style={{ "--d": "360ms" } as React.CSSProperties}>
               <HeroSearch />
             </div>
             <div className="entree flex flex-wrap items-center gap-2 mt-5 text-sm max-w-xl" style={{ "--d": "480ms" } as React.CSSProperties}>
