@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useParametres } from "@/lib/parametres";
@@ -21,6 +22,7 @@ function lireStockee(): number {
 
 export default function DeconnexionInactivite() {
   const { user, logout } = useAuth();
+  const { t } = useLangue();
   const minutes = delaiInactivite(useParametres().delaiInactivite);
   const [restant, setRestant] = useState<number | null>(null);
   const derniere = useRef(0);
@@ -120,21 +122,21 @@ export default function DeconnexionInactivite() {
     >
       <div className="bg-white rounded-xl shadow-xl w-full max-w-sm p-6 text-center">
         <h3 id="inactivite-titre" className="font-bold text-gray-900 text-lg">
-          Toujours là ?
+          {t("Toujours là ?")}
         </h3>
         <p className="text-sm text-gray-600 mt-2">
-          Sans activité depuis un moment, vous serez déconnecté dans <strong className="text-navy">{restant} s</strong> pour protéger votre compte.
+          {t("Sans activité depuis un moment, vous serez déconnecté dans {n} s pour protéger votre compte.", { n: restant })}
         </p>
         <div className="flex flex-col gap-2 mt-5">
           <button type="button" onClick={rester} className="btn-navy w-full" autoFocus>
-            Rester connecté
+            {t("Rester connecté")}
           </button>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("keurbi:deconnecter"))}
             className="text-sm text-gray-500 hover:text-gray-700 py-1"
           >
-            Me déconnecter
+            {t("Me déconnecter")}
           </button>
         </div>
       </div>

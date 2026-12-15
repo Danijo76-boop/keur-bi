@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { ReactNode, useEffect, useState } from "react";
 import Modal from "./Modal";
 import { useAuth } from "@/lib/auth";
@@ -24,6 +25,7 @@ export default function CommanderService({
   className?: string;
   children: ReactNode;
 }) {
+  const { t } = useLangue();
   const { user } = useAuth();
   const exigeCompte = useExigeCompte();
   const profil = useStocke(() => (user ? trouverUtilisateur(user.email) : undefined), undefined, [user?.email]);
@@ -37,7 +39,7 @@ export default function CommanderService({
   useEffect(() => {
     if (!ouvert) return;
     setNom((n) => n || user?.nom || "");
-    setTelephone((t) => t || profil?.telephone || "");
+    setTelephone((tel) => tel || profil?.telephone || "");
   }, [ouvert, user, profil]);
 
   // Service suspendu dans Administration → Paramètres : pas de bouton « Commander ».
@@ -58,25 +60,25 @@ export default function CommanderService({
       {ouvert && (
         <Modal titre={service.titre} sousTitre={`${formatFCFA(service.prix)} · paiement à la confirmation`} onClose={() => setOuvert(false)}>
           <form onSubmit={envoyer} className="flex flex-col gap-3">
-            <input required placeholder="Votre nom" value={nom} onChange={(e) => setNom(e.target.value)} className={champ} />
+            <input required placeholder={t("Votre nom")} value={nom} onChange={(e) => setNom(e.target.value)} className={champ} />
             <input
               required
               type="tel"
-              placeholder="Téléphone (WhatsApp de préférence)"
+              placeholder={t("Téléphone (WhatsApp de préférence)")}
               value={telephone}
               onChange={(e) => setTelephone(e.target.value)}
               className={champ}
             />
             <textarea
               rows={3}
-              placeholder="Précisions : bien concerné, disponibilités… (optionnel)"
+              placeholder={t("Précisions : bien concerné, disponibilités… (optionnel)")}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               className={`${champ} resize-none`}
             />
-            <p className="text-xs text-gray-400">Aucun paiement en ligne à cette étape : un conseiller vous rappelle pour confirmer la prestation.</p>
+            <p className="text-xs text-gray-400">{t("Aucun paiement en ligne à cette étape : un conseiller vous rappelle pour confirmer la prestation.")}</p>
             <button type="submit" className="btn-navy w-full">
-              Commander
+              {t("Commander")}
             </button>
           </form>
         </Modal>

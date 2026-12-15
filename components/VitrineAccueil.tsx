@@ -1,10 +1,12 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
+import { usePrixAffiche } from "@/components/Prix";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FileCheck, MapPin, Shield } from "@/components/icones";
 import { Inclinaison } from "@/components/Dynamique";
-import { Bien, estLocation, prixAffiche } from "@/lib/mock-data";
+import { Bien, estLocation } from "@/lib/mock-data";
 import { useParametres } from "@/lib/parametres";
 
 const DUREE_MS = 5500;
@@ -14,6 +16,8 @@ const DUREE_MS = 5500;
    Le défilement s'arrête quand la souris est dessus ou que la personne a demandé à limiter les animations.
    Les étiquettes suivent l'annonce affichée : « Titre Foncier vérifié » n'apparaît que si c'est vrai. */
 export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; depart?: number }) {
+  const { t } = useLangue();
+  const prix = usePrixAffiche();
   const [actif, setActif] = useState(depart % Math.max(biens.length, 1));
   const [pause, setPause] = useState(false);
   const { flags } = useParametres();
@@ -37,7 +41,7 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
       onFocus={() => setPause(true)}
       onBlur={() => setPause(false)}
     >
-      <Link href={`/annonces/${bien.id}`} className="block group" aria-label={`${bien.titre}, ${prixAffiche(bien)}`}>
+      <Link href={`/annonces/${bien.id}`} className="block group" aria-label={`${bien.titre}, ${prix(bien)}`}>
         <Inclinaison className="relative rounded-[2rem]">
           <div className="relative h-[26rem] rounded-[2rem] overflow-hidden ring-1 ring-white/20 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] bg-navy-dark">
             {biens.map((b, i) => (
@@ -58,7 +62,9 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
                 <MapPin size={12} className="text-gold" /> {bien.quartier}, {bien.ville}
               </div>
               <div className="font-display font-bold text-lg leading-snug">{bien.titre}</div>
-              <div className="font-display font-extrabold text-2xl text-gold mt-1">{prixAffiche(bien)}</div>
+              <div className="font-display font-extrabold text-2xl text-gold mt-1">
+                <bdi>{prix(bien)}</bdi>
+              </div>
             </div>
           </div>
         </Inclinaison>
@@ -69,8 +75,8 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
               <Shield size={20} className="text-green-light" />
             </span>
             <span>
-              <span className="block text-sm font-bold text-navy-dark">Titre Foncier vérifié</span>
-              <span className="block text-xs text-gray-500">Contrôlé par un notaire</span>
+              <span className="block text-sm font-bold text-navy-dark">{t("Titre Foncier vérifié")}</span>
+              <span className="block text-xs text-gray-500">{t("Contrôlé par un notaire")}</span>
             </span>
           </div>
         )}
@@ -79,14 +85,14 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
             <FileCheck size={20} className="text-gold" />
           </span>
           <span>
-            <span className="block text-sm font-bold text-navy-dark">{location ? "Visite en un clic" : "Dossier 100 % en ligne"}</span>
-            <span className="block text-xs text-gray-500">{location ? "Demandez un rendez-vous" : "De l'offre à l'acte"}</span>
+            <span className="block text-sm font-bold text-navy-dark">{location ? t("Visite en un clic") : t("Dossier 100 % en ligne")}</span>
+            <span className="block text-xs text-gray-500">{location ? t("Demandez un rendez-vous") : t("De l'offre à l'acte")}</span>
           </span>
         </div>
       </Link>
 
       {biens.length > 1 && (
-        <div className="flex justify-center gap-2 mt-4" role="tablist" aria-label="Annonces en vitrine">
+        <div className="flex justify-center gap-2 mt-4" role="tablist" aria-label={t("Annonces en vitrine")}>
           {biens.map((b, i) => (
             <button
               key={b.id}

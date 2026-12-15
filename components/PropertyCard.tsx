@@ -1,7 +1,10 @@
+"use client";
+import { useLangue } from "@/lib/i18n/client";
+import Prix from "@/components/Prix";
 import Link from "next/link";
 import Image from "next/image";
 import { Eye, MapPin, Maximize2, TrendingDown } from "@/components/icones";
-import { Bien, estLocation, formatPrix, prixAffiche } from "@/lib/mock-data";
+import { Bien, estLocation, formatPrix } from "@/lib/mock-data";
 import clsx from "clsx";
 import FavoriButton from "@/components/FavoriButton";
 import BoutonComparer from "@/components/BoutonComparer";
@@ -11,6 +14,7 @@ import BadgeDemande from "@/components/BadgeDemande";
 import { IconeStatut } from "@/components/Statut";
 
 export default function PropertyCard({ bien, className }: { bien: Bien; className?: string }) {
+  const { t } = useLangue();
   return (
     <Link href={`/annonces/${bien.id}`}>
       <div className={clsx("card card-hover group cursor-pointer", className)}>
@@ -39,12 +43,12 @@ export default function PropertyCard({ bien, className }: { bien: Bien; classNam
             {bien.is_featured && (
               <span className="bg-gold text-navy-dark text-xs font-semibold px-2 py-0.5 rounded-full">
                 <IconeStatut type="vedette" taille={12} />
-                En vedette
+                {t("En vedette")}
               </span>
             )}
             {bien.prix_baisser && (
               <span className="bg-red text-white text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
-                <TrendingDown size={11} /> Prix baissé
+                <TrendingDown size={11} /> {t("Prix baissé")}
               </span>
             )}
           </div>
@@ -53,7 +57,7 @@ export default function PropertyCard({ bien, className }: { bien: Bien; classNam
             <Eye size={12} /> {bien.nb_vues}
           </div>
           <span className="absolute bottom-2.5 left-3 text-white text-[10px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm border border-white/30 px-2 py-0.5 rounded-full">
-            {bien.type}
+            {t(bien.type)}
           </span>
           {/* Favori */}
           <FavoriButton
@@ -76,8 +80,14 @@ export default function PropertyCard({ bien, className }: { bien: Bien; classNam
 
           <div className="flex items-end justify-between gap-3">
             <div>
-              <div className="font-display text-navy-dark font-extrabold text-lg leading-none">{prixAffiche(bien)}</div>
-              {bien.prix_baisser && bien.ancien_prix && <div className="text-xs text-gray-400 line-through mt-1">{formatPrix(bien.ancien_prix)}</div>}
+              <div className="font-display text-navy-dark font-extrabold text-lg leading-none">
+                <Prix bien={bien} />
+              </div>
+              {bien.prix_baisser && bien.ancien_prix && (
+                <div className="text-xs text-gray-400 line-through mt-1">
+                  <bdi>{formatPrix(bien.ancien_prix)}</bdi>
+                </div>
+              )}
             </div>
             <span className="text-xs font-medium text-gray-600 bg-gray-100 rounded-full px-2.5 py-1 flex items-center gap-1 shrink-0">
               <Maximize2 size={11} /> {bien.superficie.toLocaleString("fr-FR")} m²

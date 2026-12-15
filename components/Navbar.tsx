@@ -42,15 +42,18 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { sectionsAdminOuvertes, useMatrice } from "@/lib/permissions";
 import type { Flags } from "@/lib/parametres";
 import Pastille, { type CouleurPastille } from "@/components/Pastille";
+import ChoixLangue from "@/components/ChoixLangue";
+import { useLangue } from "@/lib/i18n/client";
+import { tx } from "@/lib/i18n";
 
 const LIENS_COMPTE: { href: string; label: string; roles?: Role[]; flag?: "cadastre" | "comparateur" }[] = [
-  { href: "/tableau-de-bord", label: "Tableau de bord" },
-  { href: "/profil", label: "Mon profil" },
-  { href: "/messages", label: "Messagerie" },
-  { href: "/favoris", label: "Mes favoris" },
-  { href: "/calendrier", label: "Calendrier" },
-  { href: "/verification-tf", label: "Suivi des TF", flag: "cadastre" },
-  { href: "/comparer", label: "Comparateur", flag: "comparateur" },
+  { href: "/tableau-de-bord", label: tx("Tableau de bord") },
+  { href: "/profil", label: tx("Mon profil") },
+  { href: "/messages", label: tx("Messagerie") },
+  { href: "/favoris", label: tx("Mes favoris") },
+  { href: "/calendrier", label: tx("Calendrier") },
+  { href: "/verification-tf", label: tx("Suivi des TF"), flag: "cadastre" },
+  { href: "/comparer", label: tx("Comparateur"), flag: "comparateur" },
 ];
 
 type Entree = { href: string; label: string; desc: string; icone: TypeIcone; flag?: keyof Flags };
@@ -60,70 +63,75 @@ type Rubrique = { id: string; label: string; couleur: CouleurPastille; entrees: 
 const RUBRIQUES: Rubrique[] = [
   {
     id: "acheter",
-    label: "Acheter",
+    label: tx("Acheter"),
     couleur: "navy",
     entrees: [
-      { href: "/annonces", label: "Toutes les annonces", desc: "Recherche avec filtres", icone: LayoutGrid },
-      { href: "/annonces?type=terrain", label: "Terrains", desc: "Parcelles et terrains agricoles", icone: Trees },
-      { href: "/annonces?type=villa", label: "Villas", desc: "Maisons individuelles", icone: Home },
-      { href: "/annonces?type=appartement", label: "Appartements", desc: "En immeuble ou résidence", icone: Building },
-      { href: "/annonces?type=bureau", label: "Bureaux", desc: "Locaux professionnels", icone: Briefcase },
-      { href: "/neuf", label: "Programmes neufs", desc: "Sur plan et en construction", icone: Building2 },
-      { href: "/carte", label: "Recherche sur la carte", desc: "Les biens autour de vous", icone: Map, flag: "carte" },
-      { href: "/quartiers", label: "Guide des quartiers", desc: "Prix au m² par quartier", icone: MapPinned },
-      { href: "/comparer", label: "Comparateur", desc: "Jusqu'à trois biens côte à côte", icone: Scale, flag: "comparateur" },
+      { href: "/annonces", label: tx("Toutes les annonces"), desc: tx("Recherche avec filtres"), icone: LayoutGrid },
+      { href: "/annonces?type=terrain", label: tx("Terrains"), desc: tx("Parcelles et terrains agricoles"), icone: Trees },
+      { href: "/annonces?type=villa", label: tx("Villas"), desc: tx("Maisons individuelles"), icone: Home },
+      { href: "/annonces?type=appartement", label: tx("Appartements"), desc: tx("En immeuble ou résidence"), icone: Building },
+      { href: "/annonces?type=bureau", label: tx("Bureaux"), desc: tx("Locaux professionnels"), icone: Briefcase },
+      { href: "/neuf", label: tx("Programmes neufs"), desc: tx("Sur plan et en construction"), icone: Building2 },
+      { href: "/carte", label: tx("Recherche sur la carte"), desc: tx("Les biens autour de vous"), icone: Map, flag: "carte" },
+      { href: "/quartiers", label: tx("Guide des quartiers"), desc: tx("Prix au m² par quartier"), icone: MapPinned },
+      { href: "/comparer", label: tx("Comparateur"), desc: tx("Jusqu'à trois biens côte à côte"), icone: Scale, flag: "comparateur" },
     ],
   },
   {
     id: "louer",
-    label: "Louer",
+    label: tx("Louer"),
     couleur: "bleu",
     entrees: [
-      { href: "/annonces?transaction=location", label: "Toutes les locations", desc: "Loyers mensuels, meublé ou vide", icone: LayoutGrid },
-      { href: "/annonces?transaction=location&type=appartement", label: "Appartements à louer", desc: "Studios et grands appartements", icone: Building },
-      { href: "/annonces?transaction=location&type=villa", label: "Villas à louer", desc: "Maisons avec jardin ou piscine", icone: Home },
-      { href: "/annonces?transaction=location&type=bureau", label: "Bureaux à louer", desc: "Locaux professionnels", icone: Briefcase },
+      { href: "/annonces?transaction=location", label: tx("Toutes les locations"), desc: tx("Loyers mensuels, meublé ou vide"), icone: LayoutGrid },
+      {
+        href: "/annonces?transaction=location&type=appartement",
+        label: tx("Appartements à louer"),
+        desc: tx("Studios et grands appartements"),
+        icone: Building,
+      },
+      { href: "/annonces?transaction=location&type=villa", label: tx("Villas à louer"), desc: tx("Maisons avec jardin ou piscine"), icone: Home },
+      { href: "/annonces?transaction=location&type=bureau", label: tx("Bureaux à louer"), desc: tx("Locaux professionnels"), icone: Briefcase },
     ],
   },
   {
     id: "vendre",
-    label: "Vendre",
+    label: tx("Vendre"),
     couleur: "or",
     entrees: [
-      { href: "/publier", label: "Publier une annonce", desc: "À vendre ou à louer", icone: PlusCircle },
-      { href: "/estimer", label: "Estimer mon bien", desc: "Sa valeur en quelques secondes", icone: Calculator },
-      { href: "/tarifs", label: "Tarifs et abonnements", desc: "Plans vendeur", icone: Tag },
+      { href: "/publier", label: tx("Publier une annonce"), desc: tx("À vendre ou à louer"), icone: PlusCircle },
+      { href: "/estimer", label: tx("Estimer mon bien"), desc: tx("Sa valeur en quelques secondes"), icone: Calculator },
+      { href: "/tarifs", label: tx("Tarifs et abonnements"), desc: tx("Plans vendeur"), icone: Tag },
     ],
   },
   {
     id: "financer",
-    label: "Financer",
+    label: tx("Financer"),
     couleur: "vert",
     entrees: [
-      { href: "/budget", label: "Calculer mon budget", desc: "Le prix maximum à viser", icone: Wallet, flag: "simulateursCredit" },
-      { href: "/financement", label: "Comparer les crédits", desc: "Mensualités de plusieurs banques", icone: Landmark, flag: "simulateursCredit" },
-      { href: "/frais", label: "Simulateur de frais", desc: "Notaire, droits et crédit", icone: Calculator, flag: "fraisAchat" },
+      { href: "/budget", label: tx("Calculer mon budget"), desc: tx("Le prix maximum à viser"), icone: Wallet, flag: "simulateursCredit" },
+      { href: "/financement", label: tx("Comparer les crédits"), desc: tx("Mensualités de plusieurs banques"), icone: Landmark, flag: "simulateursCredit" },
+      { href: "/frais", label: tx("Simulateur de frais"), desc: tx("Notaire, droits et crédit"), icone: Calculator, flag: "fraisAchat" },
     ],
   },
   {
     id: "services",
-    label: "Services",
+    label: tx("Services"),
     couleur: "rouge",
     entrees: [
-      { href: "/services", label: "Services à la carte", desc: "Rapport de titre, visite, photos", icone: BadgeCheck, flag: "servicesCarte" },
-      { href: "/notaires", label: "Notaires partenaires", desc: "Annuaire et prise de rendez-vous", icone: Building2 },
-      { href: "/diaspora", label: "Espace diaspora", desc: "Acheter depuis l'étranger", icone: Globe2 },
+      { href: "/services", label: tx("Services à la carte"), desc: tx("Rapport de titre, visite, photos"), icone: BadgeCheck, flag: "servicesCarte" },
+      { href: "/notaires", label: tx("Notaires partenaires"), desc: tx("Annuaire et prise de rendez-vous"), icone: Building2 },
+      { href: "/diaspora", label: tx("Espace diaspora"), desc: tx("Acheter depuis l'étranger"), icone: Globe2 },
     ],
   },
   {
     id: "ressources",
-    label: "Ressources",
+    label: tx("Ressources"),
     couleur: "gris",
     entrees: [
-      { href: "/statistiques", label: "Marché immobilier", desc: "Prix et tendances", icone: BarChart3 },
-      { href: "/guides", label: "Guide d'achat", desc: "Les étapes, pas à pas", icone: BookOpen },
-      { href: "/faq", label: "Questions fréquentes", desc: "Les réponses aux doutes courants", icone: CircleHelp },
-      { href: "/contact", label: "Contact", desc: "Écrire à l'équipe", icone: Mail },
+      { href: "/statistiques", label: tx("Marché immobilier"), desc: tx("Prix et tendances"), icone: BarChart3 },
+      { href: "/guides", label: tx("Guide d'achat"), desc: tx("Les étapes, pas à pas"), icone: BookOpen },
+      { href: "/faq", label: tx("Questions fréquentes"), desc: tx("Les réponses aux doutes courants"), icone: CircleHelp },
+      { href: "/contact", label: tx("Contact"), desc: tx("Écrire à l'équipe"), icone: Mail },
     ],
   },
 ];
@@ -138,6 +146,7 @@ export default function Navbar() {
   const [menuCompte, setMenuCompte] = useState(false);
   const barre = useRef<HTMLElement>(null);
   const { user, logout } = useAuth();
+  const { t } = useLangue();
   const { flags } = useParametres();
   const notifs = useNotifications(user);
   const nonLuesNotifs = notifs.filter((n) => !n.lue).length;
@@ -148,7 +157,7 @@ export default function Navbar() {
   const sectionsAdmin = sectionsAdminOuvertes(useMatrice(), user?.role);
   const liensCompte = [
     ...LIENS_COMPTE.filter((l) => (!l.roles || (user && l.roles.includes(user.role))) && (!l.flag || flags[l.flag])),
-    ...(sectionsAdmin.length > 0 ? [{ href: sectionsAdmin[0], label: "Administration" }] : []),
+    ...(sectionsAdmin.length > 0 ? [{ href: sectionsAdmin[0], label: tx("Administration") }] : []),
   ];
 
   function toutFermer() {
@@ -227,7 +236,7 @@ export default function Navbar() {
                   onClick={() => setRubriqueOuverte(ouverte ? null : r.id)}
                   className={`flex items-center gap-1 px-3 py-1.5 rounded-full transition-colors ${ouverte || active ? "bg-white/10 text-white" : "hover:text-white hover:bg-white/5"}`}
                 >
-                  {r.label}
+                  {t(r.label)}
                   <ChevronDown size={14} className={`transition-transform ${ouverte ? "rotate-180" : ""}`} />
                 </button>
                 {ouverte && (
@@ -245,8 +254,8 @@ export default function Navbar() {
                         >
                           <Pastille icone={e.icone} couleur={r.couleur} taille={38} className="transition-transform group-hover:scale-110" />
                           <span className="min-w-0">
-                            <span className="block text-sm font-semibold text-gray-900">{e.label}</span>
-                            <span className="block text-xs font-normal text-gray-500">{e.desc}</span>
+                            <span className="block text-sm font-semibold text-gray-900">{t(e.label)}</span>
+                            <span className="block text-xs font-normal text-gray-500">{t(e.desc)}</span>
                           </span>
                         </Link>
                       ))}
@@ -260,9 +269,10 @@ export default function Navbar() {
 
         {/* Actions */}
         <div className="hidden lg:flex items-center gap-1 shrink-0">
+          <ChoixLangue />
           <ThemeToggle className="text-white/70 hover:text-white p-2" />
           {user && (
-            <Link href="/messages" aria-label={`Messagerie, ${messagesNonLus} non lus`} className="relative text-white/70 hover:text-white p-2">
+            <Link href="/messages" aria-label={t("Messagerie, {n} non lus", { n: messagesNonLus })} className="relative text-white/70 hover:text-white p-2">
               <MessageSquare size={20} />
               {messagesNonLus > 0 && (
                 <span className="absolute top-0 right-0 min-w-4 h-4 px-1 bg-gold text-navy-dark text-[10px] font-bold rounded-full flex items-center justify-center">
@@ -273,7 +283,7 @@ export default function Navbar() {
           )}
           <Link
             href={user ? "/notifications" : "/connexion"}
-            aria-label={`Notifications, ${nonLuesNotifs} non lues`}
+            aria-label={t("Notifications, {n} non lues", { n: nonLuesNotifs })}
             className="relative text-white/70 hover:text-white p-2"
           >
             <Bell size={20} />
@@ -292,7 +302,7 @@ export default function Navbar() {
                   setRubriqueOuverte(null);
                   setMenuCompte((o) => !o);
                 }}
-                className="flex items-center gap-2 text-white/80 hover:text-white p-1 pr-2 rounded-full hover:bg-white/10"
+                className="flex items-center gap-2 text-white/80 hover:text-white p-1 pe-2 rounded-full hover:bg-white/10"
               >
                 <span className="w-7 h-7 rounded-full bg-gold text-navy-dark font-bold text-xs flex items-center justify-center">
                   {user.nom[0]?.toUpperCase()}
@@ -301,14 +311,14 @@ export default function Navbar() {
                 <ChevronDown size={14} className={`transition-transform ${menuCompte ? "rotate-180" : ""}`} />
               </button>
               {menuCompte && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-[0_20px_40px_-16px_rgba(27,42,74,0.35)] border border-gray-100 py-1.5 text-sm text-gray-700 z-50 overflow-hidden animate-[apparition_0.15s_ease-out]">
+                <div className="absolute end-0 mt-2 w-56 bg-white rounded-2xl shadow-[0_20px_40px_-16px_rgba(27,42,74,0.35)] border border-gray-100 py-1.5 text-sm text-gray-700 z-50 overflow-hidden animate-[apparition_0.15s_ease-out]">
                   <div className="px-4 py-2 border-b border-gray-100">
                     <div className="font-semibold text-gray-900 truncate">{user.nom}</div>
                     <div className="text-xs text-gray-400 truncate">{user.email}</div>
                   </div>
                   {liensCompte.map((l) => (
                     <Link key={l.href} href={l.href} onClick={() => setMenuCompte(false)} className="block px-4 py-2 hover:bg-gray-50">
-                      {l.label}
+                      {t(l.label)}
                     </Link>
                   ))}
                   <button
@@ -316,9 +326,9 @@ export default function Navbar() {
                       logout();
                       setMenuCompte(false);
                     }}
-                    className="w-full flex items-center gap-2 text-left px-4 py-2 hover:bg-gray-50 border-t border-gray-100"
+                    className="w-full flex items-center gap-2 text-start px-4 py-2 hover:bg-gray-50 border-t border-gray-100"
                   >
-                    <LogOut size={14} /> Déconnexion
+                    <LogOut size={14} /> {t("Déconnexion")}
                   </button>
                 </div>
               )}
@@ -328,18 +338,19 @@ export default function Navbar() {
               href="/connexion"
               className="flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white px-3 py-1.5 rounded-full hover:bg-white/10"
             >
-              <User size={18} /> Connexion
+              <User size={18} /> {t("Connexion")}
             </Link>
           )}
-          <Link href="/publier" className="btn-primary text-sm py-2 px-4 ml-1 whitespace-nowrap">
-            Publier <span className="hidden xl:inline">une annonce</span>
+          <Link href="/publier" className="btn-primary text-sm py-2 px-4 ms-1 whitespace-nowrap">
+            <span className="xl:hidden">{t("Publier")}</span>
+            <span className="hidden xl:inline">{t("Publier une annonce")}</span>
           </Link>
         </div>
 
         {/* Raccourcis et bouton du menu, mobile et tablette */}
         <div className="lg:hidden flex items-center gap-1">
           {user && (
-            <Link href="/notifications" aria-label={`Notifications, ${nonLuesNotifs} non lues`} className="relative text-white/80 p-2">
+            <Link href="/notifications" aria-label={t("Notifications, {n} non lues", { n: nonLuesNotifs })} className="relative text-white/80 p-2">
               <Bell size={22} />
               {nonLuesNotifs > 0 && (
                 <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 bg-gold text-navy-dark text-[10px] font-bold rounded-full flex items-center justify-center">
@@ -348,7 +359,7 @@ export default function Navbar() {
               )}
             </Link>
           )}
-          <button className="text-white p-2" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button className="text-white p-2" aria-label={open ? t("Fermer le menu") : t("Ouvrir le menu")} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X size={26} /> : <Menu size={26} />}
           </button>
         </div>
@@ -377,9 +388,9 @@ export default function Navbar() {
                   type="button"
                   aria-expanded={ouverte}
                   onClick={() => setRubriqueMobile(ouverte ? null : r.id)}
-                  className="w-full flex items-center justify-between py-3.5 font-semibold text-left"
+                  className="w-full flex items-center justify-between py-3.5 font-semibold text-start"
                 >
-                  {r.label}
+                  {t(r.label)}
                   <ChevronDown size={18} className={`text-white/60 transition-transform ${ouverte ? "rotate-180" : ""}`} />
                 </button>
                 {ouverte && (
@@ -389,10 +400,10 @@ export default function Navbar() {
                         key={e.href}
                         href={e.href}
                         onClick={() => setOpen(false)}
-                        className="flex items-center gap-3 py-2.5 pl-1 text-white/85 hover:text-gold"
+                        className="flex items-center gap-3 py-2.5 ps-1 text-white/85 hover:text-gold"
                       >
                         <Pastille icone={e.icone} couleur={r.couleur} taille={32} />
-                        <span>{e.label}</span>
+                        <span>{t(e.label)}</span>
                       </Link>
                     ))}
                   </div>
@@ -407,19 +418,19 @@ export default function Navbar() {
                 type="button"
                 aria-expanded={rubriqueMobile === "compte"}
                 onClick={() => setRubriqueMobile(rubriqueMobile === "compte" ? null : "compte")}
-                className="w-full flex items-center justify-between py-3.5 font-semibold text-left"
+                className="w-full flex items-center justify-between py-3.5 font-semibold text-start"
               >
                 <span>
-                  Mon espace
-                  {messagesNonLus > 0 && <span className="ml-2 bg-gold text-navy-dark text-xs font-bold rounded-full px-1.5 py-0.5">{messagesNonLus}</span>}
+                  {t("Mon espace")}
+                  {messagesNonLus > 0 && <span className="ms-2 bg-gold text-navy-dark text-xs font-bold rounded-full px-1.5 py-0.5">{messagesNonLus}</span>}
                 </span>
                 <ChevronDown size={18} className={`text-white/60 transition-transform ${rubriqueMobile === "compte" ? "rotate-180" : ""}`} />
               </button>
               {rubriqueMobile === "compte" && (
                 <div className="flex flex-col pb-3">
                   {liensCompte.map((l) => (
-                    <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-2.5 pl-1 text-white/85 hover:text-gold">
-                      {l.label}
+                    <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-2.5 ps-1 text-white/85 hover:text-gold">
+                      {t(l.label)}
                       {l.href === "/messages" && messagesNonLus > 0 && ` (${messagesNonLus})`}
                     </Link>
                   ))}
@@ -429,16 +440,17 @@ export default function Navbar() {
           )}
 
           <div className="flex flex-col gap-3 pt-4">
-            <ThemeToggle avecLibelle className="flex items-center gap-3 py-1 text-white/85 hover:text-gold text-left" />
+            <ChoixLangue mobile />
+            <ThemeToggle avecLibelle className="flex items-center gap-3 py-1 text-white/85 hover:text-gold text-start" />
             {user ? (
               <button
                 onClick={() => {
                   logout();
                   setOpen(false);
                 }}
-                className="flex items-center gap-3 py-1 text-white/85 hover:text-gold text-left"
+                className="flex items-center gap-3 py-1 text-white/85 hover:text-gold text-start"
               >
-                <LogOut size={20} /> Déconnexion
+                <LogOut size={20} /> {t("Déconnexion")}
               </button>
             ) : (
               <Link
@@ -446,11 +458,11 @@ export default function Navbar() {
                 onClick={() => setOpen(false)}
                 className="border border-white/30 rounded-xl text-center font-semibold py-2.5 hover:bg-white/10"
               >
-                Connexion
+                {t("Connexion")}
               </Link>
             )}
             <Link href="/publier" className="btn-primary text-center" onClick={() => setOpen(false)}>
-              Publier une annonce
+              {t("Publier une annonce")}
             </Link>
           </div>
         </div>

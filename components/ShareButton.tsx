@@ -1,9 +1,11 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { popup } from "@/lib/popup";
 import { useState } from "react";
 import { Share2, Check } from "@/components/icones";
 
 export default function ShareButton({ titre, className }: { titre: string; className?: string }) {
+  const { t } = useLangue();
   const [copie, setCopie] = useState(false);
 
   async function partager(e: React.MouseEvent) {
@@ -20,12 +22,12 @@ export default function ShareButton({ titre, className }: { titre: string; class
     }
     await navigator.clipboard.writeText(url);
     setCopie(true);
-    popup.succes("Lien copié", "Vous pouvez le coller où vous voulez.");
+    popup.succes(t("Lien copié"), t("Vous pouvez le coller où vous voulez."));
     setTimeout(() => setCopie(false), 2000);
   }
 
   return (
-    <button onClick={partager} className={className} aria-label="Partager">
+    <button onClick={partager} className={className} aria-label={t("Partager")}>
       {copie ? <Check size={18} className="text-green-light" /> : <Share2 size={18} className="text-gray-500" />}
     </button>
   );

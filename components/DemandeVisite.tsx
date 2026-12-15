@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { useState } from "react";
 import { useExigeCompte } from "@/lib/exige-compte";
 import { CalendarCheck } from "@/components/icones";
@@ -12,6 +13,7 @@ const CRENEAUX = ["09:00", "11:00", "15:00", "17:00"];
 const champ = "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy mt-1 font-normal";
 
 export default function DemandeVisite({ bienId, bienTitre }: { bienId: string; bienTitre: string }) {
+  const { t } = useLangue();
   const { user } = useAuth();
   const exigeCompte = useExigeCompte();
   const visites = useStocke(lireVisites, []);
@@ -45,8 +47,8 @@ export default function DemandeVisite({ bienId, bienTitre }: { bienId: string; b
     e.preventDefault();
     if (!user) return;
     const date = new Date(`${jour}T${heure}:00`);
-    if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) return setErreur("Choisissez une date à venir.");
-    if (date.getDay() === 0) return setErreur("Pas de visite le dimanche : choisissez un autre jour.");
+    if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) return setErreur(t("Choisissez une date à venir."));
+    if (date.getDay() === 0) return setErreur(t("Pas de visite le dimanche : choisissez un autre jour."));
     demanderVisite({
       bienId,
       bienTitre,
@@ -63,18 +65,18 @@ export default function DemandeVisite({ bienId, bienTitre }: { bienId: string; b
   return (
     <>
       <button type="button" onClick={ouvrir} className={classe}>
-        <CalendarCheck size={16} /> Demander une visite
+        <CalendarCheck size={16} /> {t("Demander une visite")}
       </button>
       {ouvert && (
-        <Modal titre="Demander une visite" sousTitre={bienTitre} onClose={() => setOuvert(false)}>
+        <Modal titre={t("Demander une visite")} sousTitre={bienTitre} onClose={() => setOuvert(false)}>
           <form onSubmit={envoyer} className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
               <label className="text-sm font-semibold text-gray-700">
-                Date
+                {t("Date")}
                 <input type="date" required value={jour} onChange={(e) => setJour(e.target.value)} className={champ} />
               </label>
               <label className="text-sm font-semibold text-gray-700">
-                Heure
+                {t("Heure")}
                 <select value={heure} onChange={(e) => setHeure(e.target.value)} className={champ}>
                   {CRENEAUX.map((c) => (
                     <option key={c}>{c}</option>
@@ -83,12 +85,12 @@ export default function DemandeVisite({ bienId, bienTitre }: { bienId: string; b
               </label>
             </div>
             <label className="text-sm font-semibold text-gray-700">
-              Message (optionnel)
+              {t("Message (optionnel)")}
               <textarea rows={2} value={message} onChange={(e) => setMessage(e.target.value)} className={`${champ} resize-none`} />
             </label>
             {erreur && <p className="text-red text-xs">{erreur}</p>}
             <button type="submit" className="btn-navy text-sm">
-              Envoyer la demande
+              {t("Envoyer la demande")}
             </button>
           </form>
         </Modal>

@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { ReactNode, useEffect, useState } from "react";
 import Modal from "./Modal";
 import { useAuth } from "@/lib/auth";
@@ -26,6 +27,7 @@ export default function ContactLauncher({
   bienTitre?: string;
   agence?: string;
 }) {
+  const { t } = useLangue();
   const { user } = useAuth();
   const exigeCompte = useExigeCompte();
   const [open, setOpen] = useState(false);
@@ -89,25 +91,25 @@ export default function ContactLauncher({
             <div className="text-center py-6">
               <p className="text-green font-semibold mb-1">
                 <IconeStatut type="ok" />
-                Envoyé avec succès
+                {t("Envoyé avec succès")}
               </p>
-              <p className="text-sm text-gray-500">Vous serez recontacté(e) rapidement.</p>
+              <p className="text-sm text-gray-500">{t("Vous serez recontacté(e) rapidement.")}</p>
               <button onClick={fermer} className="btn-navy mt-4 w-full">
-                Fermer
+                {t("Fermer")}
               </button>
             </div>
           ) : (
             <form onSubmit={envoyer} className="flex flex-col gap-3">
               <input
                 required
-                placeholder="Votre nom"
+                placeholder={t("Votre nom")}
                 value={nom}
                 onChange={(e) => setNom(e.target.value)}
                 className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy"
               />
               <input
                 required
-                placeholder="Téléphone ou email"
+                placeholder={t("Téléphone ou email")}
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
                 className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy"
@@ -116,7 +118,7 @@ export default function ContactLauncher({
                 <input
                   required
                   type="number"
-                  placeholder="Montant proposé (FCFA)"
+                  placeholder={t("Montant proposé (FCFA)")}
                   value={montant}
                   onChange={(e) => setMontant(e.target.value)}
                   className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy"
@@ -124,14 +126,14 @@ export default function ContactLauncher({
               )}
               <textarea
                 required
-                placeholder="Votre message"
+                placeholder={t("Votre message")}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 rows={3}
                 className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy resize-none"
               />
               <button type="submit" className="btn-navy w-full">
-                Envoyer
+                {t("Envoyer")}
               </button>
             </form>
           )}

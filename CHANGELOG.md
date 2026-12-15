@@ -5,8 +5,18 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.28.0 → **1.29.0**
-- Simple correctif : 1.28.0 → **1.28.1**
+- Nouvelle fonctionnalité : 1.29.0 → **1.30.0**
+- Simple correctif : 1.29.0 → **1.29.1**
+
+## [1.29.0] — 2026-12-14
+
+Le site parle cinq langues : français, anglais, wolof, arabe et espagnol.
+- Un sélecteur de langue (globe) dans le menu, et dans le menu mobile. Le choix est gardé d'une visite à l'autre ; sans choix, la langue du navigateur est utilisée.
+- Traduits dans cette version : menu, barre mobile, pied de page, accueil, liste des annonces et filtres, fiche d'un bien (caractéristiques, simulateurs, historique, Titre Foncier), connexion et inscription, fenêtre d'inactivité.
+- L'arabe s'affiche de droite à gauche ; les prix restent lisibles (« 300 000 FCFA » ne s'inverse pas).
+- Le wolof est une première version, à faire relire par un locuteur natif.
+- Espaces membres et administration : restent en français pour l'instant (prochaines versions).
+- Un test vérifie que chaque texte traduisible a sa traduction dans les quatre langues.
 
 ## [1.28.0] — 2026-12-14
 

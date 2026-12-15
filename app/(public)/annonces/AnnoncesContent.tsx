@@ -1,4 +1,6 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
+import { tx } from "@/lib/i18n";
 import { popup } from "@/lib/popup";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -23,18 +25,23 @@ import { IconeStatut } from "@/components/Statut";
 // Leaflet a besoin de window : la carte n'est rendue que côté navigateur.
 const CarteLeaflet = dynamic(() => import("@/components/CarteLeaflet"), {
   ssr: false,
-  loading: () => <div className="h-full flex items-center justify-center text-gray-400 text-sm">Chargement de la carte…</div>,
+  loading: () => <ChargementCarte />,
 });
 
 const TYPES = ["Tous", "Terrain", "Villa", "Appartement", "Bureau"];
 const REGIONS_OPTIONS = ["Toutes les régions", ...REGIONS_SENEGAL];
 const TRIS = [
-  { value: "recent", label: "Trier : Plus récents" },
-  { value: "prix-asc", label: "Prix croissant" },
-  { value: "prix-desc", label: "Prix décroissant" },
-  { value: "superficie", label: "Superficie" },
-  { value: "prix-m2", label: "Prix / m²" },
+  { value: "recent", label: tx("Trier : Plus récents") },
+  { value: "prix-asc", label: tx("Prix croissant") },
+  { value: "prix-desc", label: tx("Prix décroissant") },
+  { value: "superficie", label: tx("Superficie") },
+  { value: "prix-m2", label: tx("Prix / m²") },
 ];
+
+function ChargementCarte() {
+  const { t } = useLangue();
+  return <div className="h-full flex items-center justify-center text-gray-400 text-sm">{t("Chargement de la carte…")}</div>;
+}
 const STATUTS_TF: StatutTF[] = ["verifie", "en_verification", "non_verifie", "invalide"];
 const PAR_PAGE = 6;
 
@@ -62,6 +69,7 @@ function filtresDepuis(sp: URLSearchParams) {
 }
 
 export default function AnnoncesContent() {
+  const { t } = useLangue();
   const searchParams = useSearchParams();
   const [init] = useState(() => filtresDepuis(searchParams));
   const urlConnue = useRef(searchParams.toString());
@@ -136,7 +144,7 @@ export default function AnnoncesContent() {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setLienCopie(true);
-      popup.succes("Lien copié", "Vous pouvez le coller où vous voulez.");
+      popup.succes(t("Lien copié"), t("Vous pouvez le coller où vous voulez."));
     } catch {
       /* presse-papiers indisponible : l'URL reste dans la barre d'adresse */
     }
@@ -253,21 +261,21 @@ export default function AnnoncesContent() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
         <div>
-          <h1 className="titre-page">Annonces immobilières</h1>
-          <p className="text-gray-500 text-sm">{resultats.length} résultats trouvés</p>
+          <h1 className="titre-page">{t("Annonces immobilières")}</h1>
+          <p className="text-gray-500 text-sm">{t("{n} résultats trouvés", { n: resultats.length })}</p>
         </div>
         <div className="flex gap-2">
           <ChampRecherche
             valeur={recherche}
             onChange={setRecherche}
             transaction={transaction}
-            ariaLabel="Rechercher une annonce"
-            placeholder="Ville, quartier…"
+            ariaLabel={t("Rechercher une annonce")}
+            placeholder={t("Ville, quartier…")}
             className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy w-56"
           />
           {flags.carte && (
             <Link href="/carte" className="flex items-center gap-2 border border-gray-200 bg-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-gray-50">
-              <Map size={16} /> Carte
+              <Map size={16} /> {t("Carte")}
             </Link>
           )}
           {flags.carte && (
@@ -277,7 +285,7 @@ export default function AnnoncesContent() {
               onClick={() => setAvecCarte((v) => !v)}
               className={`hidden lg:flex items-center gap-2 border rounded-lg px-4 py-2 text-sm font-medium ${avecCarte ? "bg-navy text-white border-navy" : "border-gray-200 bg-white hover:bg-gray-50"}`}
             >
-              <Columns2 size={16} /> Liste + carte
+              <Columns2 size={16} /> {t("Liste + carte")}
             </button>
           )}
         </div>
@@ -295,7 +303,7 @@ export default function AnnoncesContent() {
               className="w-full flex items-center justify-between lg:pointer-events-none"
             >
               <h3 className="font-bold text-gray-900 flex items-center gap-2">
-                <SlidersHorizontal size={16} /> Filtres
+                <SlidersHorizontal size={16} /> {t("Filtres")}
                 {nbFiltresActifs > 0 && <span className="bg-gold text-navy-dark text-xs font-bold rounded-full px-2 py-0.5">{nbFiltresActifs}</span>}
               </h3>
               <ChevronDown size={18} className={`text-gray-400 lg:hidden transition-transform ${filtresOuverts ? "rotate-180" : ""}`} />
@@ -303,7 +311,7 @@ export default function AnnoncesContent() {
             <div className={`mt-4 ${filtresOuverts ? "" : "hidden"} lg:block`}>
               {/* Acheter ou louer */}
               <div className="mb-5">
-                <span className="text-sm font-semibold text-gray-700 block mb-2">Je souhaite</span>
+                <span className="text-sm font-semibold text-gray-700 block mb-2">{t("Je souhaite")}</span>
                 <div className="flex flex-wrap gap-2">
                   {(
                     [
@@ -322,7 +330,7 @@ export default function AnnoncesContent() {
                         transaction === val ? "bg-navy text-white border-navy" : "bg-white text-gray-600 border-gray-200 hover:border-navy hover:text-navy"
                       }`}
                     >
-                      {label}
+                      {t(label)}
                     </button>
                   ))}
                 </div>
@@ -330,17 +338,17 @@ export default function AnnoncesContent() {
 
               {/* Type de bien */}
               <div className="mb-5">
-                <label className="text-sm font-semibold text-gray-700 block mb-2">Type de bien</label>
+                <label className="text-sm font-semibold text-gray-700 block mb-2">{t("Type de bien")}</label>
                 <div className="flex flex-wrap gap-2">
-                  {TYPES.map((t) => (
+                  {TYPES.map((ty) => (
                     <button
-                      key={t}
-                      onClick={() => setType(t)}
+                      key={ty}
+                      onClick={() => setType(ty)}
                       className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-colors ${
-                        t === type ? "bg-navy text-white border-navy" : "bg-white text-gray-600 border-gray-200 hover:border-navy hover:text-navy"
+                        ty === type ? "bg-navy text-white border-navy" : "bg-white text-gray-600 border-gray-200 hover:border-navy hover:text-navy"
                       }`}
                     >
-                      {t}
+                      {t(ty)}
                     </button>
                   ))}
                 </div>
@@ -348,7 +356,7 @@ export default function AnnoncesContent() {
 
               {/* Région */}
               <div className="mb-5">
-                <label className="text-sm font-semibold text-gray-700 block mb-2">Région</label>
+                <label className="text-sm font-semibold text-gray-700 block mb-2">{t("Région")}</label>
                 <select
                   value={region}
                   onChange={(e) => {
@@ -358,7 +366,9 @@ export default function AnnoncesContent() {
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 outline-none focus:border-navy"
                 >
                   {REGIONS_OPTIONS.map((r) => (
-                    <option key={r}>{r}</option>
+                    <option key={r} value={r}>
+                      {r === "Toutes les régions" ? t(r) : r}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -366,7 +376,7 @@ export default function AnnoncesContent() {
               {/* Quartier */}
               <div className="mb-5">
                 <label htmlFor="filtre-quartier" className="text-sm font-semibold text-gray-700 block mb-2">
-                  Quartier
+                  {t("Quartier")}
                 </label>
                 <select
                   id="filtre-quartier"
@@ -374,7 +384,7 @@ export default function AnnoncesContent() {
                   onChange={(e) => setQuartier(e.target.value)}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 outline-none focus:border-navy"
                 >
-                  <option value="">Tous les quartiers</option>
+                  <option value="">{t("Tous les quartiers")}</option>
                   {quartiers.map((q) => (
                     <option key={q}>{q}</option>
                   ))}
@@ -384,19 +394,19 @@ export default function AnnoncesContent() {
               {/* Prix */}
               <div className="mb-5">
                 <label className="text-sm font-semibold text-gray-700 block mb-2">
-                  {transaction === "location" ? "Loyer mensuel (FCFA)" : "Budget (FCFA)"}
+                  {transaction === "location" ? t("Loyer mensuel (FCFA)") : t("Budget (FCFA)")}
                 </label>
                 <div className="flex gap-2">
                   <input
                     type="number"
-                    placeholder="Min"
+                    placeholder={t("Min")}
                     value={prixMin}
                     onChange={(e) => setPrixMin(e.target.value)}
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy"
                   />
                   <input
                     type="number"
-                    placeholder="Max"
+                    placeholder={t("Max")}
                     value={prixMax}
                     onChange={(e) => setPrixMax(e.target.value)}
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy"
@@ -406,18 +416,18 @@ export default function AnnoncesContent() {
 
               {/* Superficie */}
               <div className="mb-5">
-                <label className="text-sm font-semibold text-gray-700 block mb-2">Superficie (m²)</label>
+                <label className="text-sm font-semibold text-gray-700 block mb-2">{t("Superficie (m²)")}</label>
                 <div className="flex gap-2">
                   <input
                     type="number"
-                    placeholder="Min"
+                    placeholder={t("Min")}
                     value={superficieMin}
                     onChange={(e) => setSuperficieMin(e.target.value)}
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy"
                   />
                   <input
                     type="number"
-                    placeholder="Max"
+                    placeholder={t("Max")}
                     value={superficieMax}
                     onChange={(e) => setSuperficieMax(e.target.value)}
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy"
@@ -428,28 +438,28 @@ export default function AnnoncesContent() {
               {/* Options */}
               <div className="mb-5 flex flex-col gap-2">
                 {/* Le Titre Foncier ne concerne que les ventes. */}
-                {transaction === "vente" && flags.badgeTF && <span className="text-sm font-semibold text-gray-700">Statut du Titre Foncier</span>}
+                {transaction === "vente" && flags.badgeTF && <span className="text-sm font-semibold text-gray-700">{t("Statut du Titre Foncier")}</span>}
                 {transaction === "vente" &&
                   flags.badgeTF &&
                   STATUTS_TF.map((s) => (
                     <label key={s} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                       <input type="checkbox" className="rounded accent-navy" checked={statutsTF.includes(s)} onChange={() => basculerStatut(s)} />
-                      <IconeTF statut={s} /> {LABELS_TF[s]}
+                      <IconeTF statut={s} /> {t(LABELS_TF[s])}
                     </label>
                   ))}
-                <span className="text-sm font-semibold text-gray-700 mt-2">Options</span>
+                <span className="text-sm font-semibold text-gray-700 mt-2">{t("Options")}</span>
                 <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                   <input type="checkbox" className="rounded accent-navy" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
-                  Annonces en vedette
+                  {t("Annonces en vedette")}
                 </label>
                 <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                   <input type="checkbox" className="rounded accent-navy" checked={baisse} onChange={(e) => setBaisse(e.target.checked)} />
-                  Prix en baisse
+                  {t("Prix en baisse")}
                 </label>
               </div>
 
               <button onClick={reinitialiser} className="w-full btn-navy text-sm">
-                Réinitialiser les filtres
+                {t("Réinitialiser les filtres")}
               </button>
             </div>
           </div>
@@ -460,23 +470,23 @@ export default function AnnoncesContent() {
           {/* Tri */}
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-sm text-gray-500">{resultats.length} annonces</span>
+              <span className="text-sm text-gray-500">{t("{n} annonces", { n: resultats.length })}</span>
               {alerteCreee ? (
                 <Link href="/notifications" className="text-sm text-green font-medium hover:underline">
                   <IconeStatut type="ok" />
-                  Alerte créée, voir mes alertes
+                  {t("Alerte créée, voir mes alertes")}
                 </Link>
               ) : user ? (
                 <button onClick={enregistrerRecherche} className="flex items-center gap-1 text-sm text-blue font-medium hover:underline">
-                  <BellPlus size={14} /> Enregistrer cette recherche
+                  <BellPlus size={14} /> {t("Enregistrer cette recherche")}
                 </button>
               ) : (
                 <button onClick={() => exigeCompte()} className="flex items-center gap-1 text-sm text-blue font-medium hover:underline">
-                  <BellPlus size={14} /> Connectez-vous pour créer une alerte
+                  <BellPlus size={14} /> {t("Connectez-vous pour créer une alerte")}
                 </button>
               )}
               <button onClick={copierLien} className="flex items-center gap-1 text-sm text-blue font-medium hover:underline">
-                <Link2 size={14} /> {lienCopie ? "Lien copié" : "Copier le lien de la recherche"}
+                <Link2 size={14} /> {lienCopie ? t("Lien copié") : t("Copier le lien de la recherche")}
               </button>
             </div>
             <select
@@ -486,7 +496,7 @@ export default function AnnoncesContent() {
             >
               {TRIS.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {t(o.label)}
                 </option>
               ))}
             </select>
@@ -494,9 +504,9 @@ export default function AnnoncesContent() {
 
           {resultats.length === 0 ? (
             <div className="card p-12 text-center text-gray-400">
-              <p>Aucune annonce ne correspond à ces critères.</p>
+              <p>{t("Aucune annonce ne correspond à ces critères.")}</p>
               <button onClick={reinitialiser} className="text-blue text-sm mt-2 hover:underline">
-                Réinitialiser les filtres
+                {t("Réinitialiser les filtres")}
               </button>
             </div>
           ) : (
@@ -513,7 +523,7 @@ export default function AnnoncesContent() {
                 ))}
               </div>
               {nbPages > 1 && (
-                <nav className="flex justify-center gap-1 mt-6" aria-label="Pagination">
+                <nav className="flex justify-center gap-1 mt-6" aria-label={t("Pagination")}>
                   {Array.from({ length: nbPages }, (_, i) => i + 1).map((n) => (
                     <button
                       key={n}

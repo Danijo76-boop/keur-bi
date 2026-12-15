@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { Flame } from "@/components/icones";
 import { lireDossiers } from "@/lib/dossiers";
 import { niveauDemande } from "@/lib/marche";
@@ -8,6 +9,7 @@ import { lireVisites } from "@/lib/visites";
 
 // Signal d'intérêt sur un bien : compact sur les cartes, détaillé sur la fiche.
 export default function BadgeDemande({ bien, detail = false }: { bien: Bien; detail?: boolean }) {
+  const { t } = useLangue();
   const visites = useStocke(lireVisites, []);
   const dossiers = useStocke(lireDossiers, []);
   const nbVisites = visites.filter((v) => v.bienId === bien.id && (v.statut === "demandee" || v.statut === "confirmee")).length;
@@ -17,7 +19,12 @@ export default function BadgeDemande({ bien, detail = false }: { bien: Bien; det
   const demande = niveauDemande(bien, nbVisites, nbOffres);
   if (!demande) return null;
   const forte = demande.niveau === "forte";
-  const libelle = forte ? "Très demandé" : "Demande soutenue";
+  const libelle = forte ? t("Très demandé") : t("Demande soutenue");
+  const raisons = [
+    t("{n} vues", { n: bien.nb_vues }),
+    nbVisites > 1 ? t("{n} demandes de visite", { n: nbVisites }) : nbVisites === 1 ? t("{n} demande de visite", { n: 1 }) : "",
+    nbOffres > 1 ? t("{n} offres en cours", { n: nbOffres }) : nbOffres === 1 ? t("{n} offre en cours", { n: 1 }) : "",
+  ].filter(Boolean);
 
   if (!detail) {
     if (!forte) return null;
@@ -34,7 +41,7 @@ export default function BadgeDemande({ bien, detail = false }: { bien: Bien; det
       <div>
         <div className="font-semibold text-sm">{libelle}</div>
         <p className="text-xs opacity-80 mt-0.5">
-          {demande.raisons.join(" · ")}. {forte ? "Ce bien pourrait partir vite : planifiez une visite sans tarder." : "Ce bien suscite un intérêt régulier."}
+          {raisons.join(" · ")}. {forte ? t("Ce bien pourrait partir vite : planifiez une visite sans tarder.") : t("Ce bien suscite un intérêt régulier.")}
         </p>
       </div>
     </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { CheckCircle } from "@/components/icones";
 import { Bien } from "@/lib/mock-data";
 import { LABELS_TF, useVerificationTF } from "@/lib/tf";
@@ -22,6 +23,7 @@ export default function TFBadge({
   texte?: string;
   className?: string;
 }) {
+  const { t } = useLangue();
   const { statut } = useVerificationTF(bien);
   // Badge suspendu tant que la vérification n'est pas reliée à la Conservation foncière (Administration → Paramètres).
   const actif = useParametres().flags.badgeTF;
@@ -29,14 +31,14 @@ export default function TFBadge({
   if (statut === "verifie") {
     return (
       <span className={className}>
-        <CheckCircle size={size} /> {texte}
+        <CheckCircle size={size} /> {t(texte)}
       </span>
     );
   }
   return (
     <span className={`${COULEURS[statut]} text-xs font-semibold px-2 py-0.5 rounded-full`}>
       <IconeTF statut={statut} herite taille={13} />
-      {LABELS_TF[statut]}
+      {t(LABELS_TF[statut])}
     </span>
   );
 }

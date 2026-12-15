@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { useState } from "react";
 import { useExigeCompte } from "@/lib/exige-compte";
 import { Flag } from "@/components/icones";
@@ -8,6 +9,7 @@ import { useStocke } from "@/lib/stockage";
 import Modal from "./Modal";
 
 export default function SignalerAnnonce({ bienId }: { bienId: string }) {
+  const { t } = useLangue();
   const { user } = useAuth();
   const exigeCompte = useExigeCompte();
   const deja = useStocke(() => lireSignalements().some((s) => s.bienId === bienId && s.auteurEmail === user?.email), false, [bienId, user?.email]);
@@ -15,7 +17,7 @@ export default function SignalerAnnonce({ bienId }: { bienId: string }) {
   const [motif, setMotif] = useState(MOTIFS_SIGNALEMENT[0]);
   const [detail, setDetail] = useState("");
 
-  if (deja) return <p className="text-xs text-gray-400 text-center mt-3">Signalement transmis à la modération.</p>;
+  if (deja) return <p className="text-xs text-gray-400 text-center mt-3">{t("Signalement transmis à la modération.")}</p>;
 
   return (
     <>
@@ -24,10 +26,10 @@ export default function SignalerAnnonce({ bienId }: { bienId: string }) {
         onClick={() => exigeCompte() && setOuvert(true)}
         className="flex items-center justify-center gap-1 text-xs text-gray-400 hover:text-red w-full mt-3"
       >
-        <Flag size={12} /> Signaler cette annonce
+        <Flag size={12} /> {t("Signaler cette annonce")}
       </button>
       {ouvert && (
-        <Modal titre="Signaler cette annonce" sousTitre="Votre signalement sera examiné par la modération" onClose={() => setOuvert(false)}>
+        <Modal titre={t("Signaler cette annonce")} sousTitre={t("Votre signalement sera examiné par la modération")} onClose={() => setOuvert(false)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -38,7 +40,7 @@ export default function SignalerAnnonce({ bienId }: { bienId: string }) {
             className="flex flex-col gap-3"
           >
             <label className="text-sm font-semibold text-gray-700">
-              Motif
+              {t("Motif")}
               <select
                 value={motif}
                 onChange={(e) => setMotif(e.target.value)}
@@ -50,7 +52,7 @@ export default function SignalerAnnonce({ bienId }: { bienId: string }) {
               </select>
             </label>
             <label className="text-sm font-semibold text-gray-700">
-              Précisions (optionnel)
+              {t("Précisions (optionnel)")}
               <textarea
                 rows={3}
                 value={detail}
@@ -59,7 +61,7 @@ export default function SignalerAnnonce({ bienId }: { bienId: string }) {
               />
             </label>
             <button type="submit" className="btn-navy text-sm">
-              Envoyer le signalement
+              {t("Envoyer le signalement")}
             </button>
           </form>
         </Modal>

@@ -1,4 +1,5 @@
 "use client";
+import { useLangue } from "@/lib/i18n/client";
 import { useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Home, MapPin } from "@/components/icones";
@@ -28,6 +29,7 @@ export default function ChampRecherche({
   conteneur?: string;
   ariaLabel?: string;
 }) {
+  const { t } = useLangue();
   const router = useRouter();
   const biens = useBiens();
   const id = useId();
@@ -97,7 +99,9 @@ export default function ChampRecherche({
           {liste.map((s, i) => (
             <li key={s.genre === "lieu" ? `l-${s.libelle}-${s.detail}` : `a-${s.id}`} role="presentation">
               {i === premiereAnnonce && (
-                <div className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400 border-t border-gray-100 mt-1">Annonces</div>
+                <div className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400 border-t border-gray-100 mt-1">
+                  {t("Annonces")}
+                </div>
               )}
               <div
                 id={`${id}-${i}`}
