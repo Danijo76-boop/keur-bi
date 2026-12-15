@@ -19,6 +19,7 @@ import {
   Landmark,
   LayoutGrid,
   LogOut,
+  TriangleAlert,
   Mail,
   Map,
   MapPinned,
@@ -45,6 +46,7 @@ import Pastille, { type CouleurPastille } from "@/components/Pastille";
 import ChoixLangue from "@/components/ChoixLangue";
 import { useLangue } from "@/lib/i18n/client";
 import Avatar from "@/components/Avatar";
+import { ouvrirDeclarationIncident } from "@/components/DeclarerIncident";
 import { tx } from "@/lib/i18n";
 
 const LIENS_COMPTE: { href: string; label: string; roles?: Role[]; flag?: "cadastre" | "comparateur" }[] = [
@@ -322,6 +324,15 @@ export default function Navbar() {
                   ))}
                   <button
                     onClick={() => {
+                      setMenuCompte(false);
+                      ouvrirDeclarationIncident();
+                    }}
+                    className="w-full flex items-center gap-2 text-start px-4 py-2 hover:bg-gray-50 border-t border-gray-100"
+                  >
+                    <TriangleAlert size={14} /> {t("Signaler un problème")}
+                  </button>
+                  <button
+                    onClick={() => {
                       logout();
                       setMenuCompte(false);
                     }}
@@ -439,6 +450,15 @@ export default function Navbar() {
           <div className="flex flex-col gap-3 pt-4">
             <ChoixLangue mobile />
             <ThemeToggle avecLibelle className="flex items-center gap-3 py-1 text-white/85 hover:text-gold text-start" />
+            <button
+              onClick={() => {
+                setOpen(false);
+                ouvrirDeclarationIncident();
+              }}
+              className="flex items-center gap-3 py-1 text-white/85 hover:text-gold text-start"
+            >
+              <TriangleAlert size={20} /> {t("Signaler un problème")}
+            </button>
             {user ? (
               <button
                 onClick={() => {

@@ -15,6 +15,7 @@ import InstallerApplication from "@/components/InstallerApplication";
 import BarreMobile from "@/components/BarreMobile";
 import Newsletter from "@/components/Newsletter";
 import DeconnexionInactivite from "@/components/DeconnexionInactivite";
+import DeclarerIncident, { LienIncident } from "@/components/DeclarerIncident";
 import { SCRIPT_THEME } from "@/lib/theme";
 import { AuthProvider } from "@/lib/auth";
 import { FournisseurLangue } from "@/lib/i18n/client";
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </main>
             <PopupHost />
             <DeconnexionInactivite />
+            <DeclarerIncident />
             {/* Assistant affiché seulement quand la clé Anthropic est configurée (sinon il ne pourrait pas répondre). */}
             {process.env.ANTHROPIC_API_KEY && <Assistant />}
             <InstallerApplication />
@@ -174,6 +176,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                       <Link href="/contact" className="hover:text-gold">
                         {t("Contact")}
                       </Link>
+                      <LienIncident />
                     </div>
                   </div>
                 </div>
