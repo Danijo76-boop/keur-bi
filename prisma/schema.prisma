@@ -50,6 +50,8 @@ model Utilisateur {
   // Numéro WhatsApp vérifié (format international, ex. +221771234567) : reçoit le code de connexion.
   whatsapp          String?
   ville             String?
+  // Photo de profil : adresse d'un fichier de notre stockage (/api/fichiers/…), ou vide (initiale affichée).
+  photo             String?
   suspendu          Boolean   @default(false)
   statutKYC         StatutKYC @default(non_soumis)
   plan              Plan?

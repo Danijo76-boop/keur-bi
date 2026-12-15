@@ -22,7 +22,7 @@ export { LONGUEUR_MIN_MOT_DE_PASSE } from "./securite";
 // Profil donné à toute personne qui s'inscrit seule. Tous les autres profils sont attribués par un administrateur.
 export const PROFIL_INSCRIPTION: Role = "acheteur";
 
-export type UtilisateurSession = { id: string; nom: string; email: string; role: Role };
+export type UtilisateurSession = { id: string; nom: string; email: string; role: Role; photo: string | null };
 
 export const normaliserEmail = (email: string) => email.trim().toLowerCase();
 export const emailValide = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
@@ -39,11 +39,12 @@ export async function verifierMotDePasse(motDePasse: string, empreinte: string |
 
 const empreinteJeton = (jeton: string) => createHash("sha256").update(jeton).digest("hex");
 
-export const versSession = (u: Pick<Utilisateur, "id" | "nom" | "email" | "role">): UtilisateurSession => ({
+export const versSession = (u: Pick<Utilisateur, "id" | "nom" | "email" | "role"> & { photo?: string | null }): UtilisateurSession => ({
   id: u.id,
   nom: u.nom,
   email: u.email,
   role: u.role,
+  photo: u.photo ?? null,
 });
 
 export async function ouvrirSession(utilisateurId: string) {

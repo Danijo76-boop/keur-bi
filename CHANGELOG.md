@@ -5,8 +5,17 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.29.0 → **1.30.0**
-- Simple correctif : 1.29.0 → **1.29.1**
+- Nouvelle fonctionnalité : 1.30.0 → **1.31.0**
+- Simple correctif : 1.30.0 → **1.30.1**
+
+## [1.30.0] — 2026-12-15
+
+Photo de profil et nouvel en-tête « À propos de moi » sur la page Mon profil :
+- Une carte avec la photo de la personne (ou son initiale dans un rond de couleur), son nom et son profil (Acheteur, Agence…).
+- Bouton « Ajouter » (appareil photo) sous la photo, « Modifier » une fois la photo en place, et « Retirer la photo ».
+- La photo est recadrée en carré et réduite dans le navigateur avant l'envoi (rapide même sur un réseau faible), puis contrôlée comme les photos d'annonces (format réel, taille, contenu inapproprié). L'ancienne photo est supprimée quand on la remplace.
+- Le bouton « Modifier » en haut amène au formulaire des informations personnelles.
+- La photo apparaît aussi dans le menu du compte, sur ordinateur et sur mobile.
 
 ## [1.29.0] — 2026-12-14
 

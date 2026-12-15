@@ -1,8 +1,8 @@
 "use client";
 import { popup } from "@/lib/popup";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ROLE_LABELS, useAuth, User } from "@/lib/auth";
+import { useAuth, User } from "@/lib/auth";
 import { useBiens } from "@/lib/annonces";
 import { LABELS_ETAPE, lireDossiers, prixRetenu } from "@/lib/dossiers";
 import { formatFCFA } from "@/lib/mock-data";
@@ -10,6 +10,7 @@ import { useStocke } from "@/lib/stockage";
 import { chargerUtilisateurs, detailScore, LABELS_KYC, majUtilisateur, scoreConfiance, trouverUtilisateur } from "@/lib/utilisateurs";
 import Protege from "@/components/Protege";
 import Rattachement from "@/components/Rattachement";
+import AProposDeMoi from "@/components/AProposDeMoi";
 
 const champ = "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy mt-1 font-normal";
 
@@ -22,6 +23,7 @@ function Contenu({ user }: { user: User }) {
   const [telephone, setTelephone] = useState("");
   const [ville, setVille] = useState("");
   const [ok, setOk] = useState(false);
+  const formulaire = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     setTelephone(profil?.telephone ?? "");
@@ -50,8 +52,13 @@ function Contenu({ user }: { user: User }) {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="titre-page">Mon profil</h1>
-      <p className="text-gray-500 text-sm mb-6">{ROLE_LABELS[user.role]} · Gérez vos informations et vos documents KYC</p>
+      <AProposDeMoi
+        user={user}
+        onModifier={() => {
+          formulaire.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          formulaire.current?.querySelector("input")?.focus({ preventScroll: true });
+        }}
+      />
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 flex flex-col gap-4">
@@ -72,7 +79,7 @@ function Contenu({ user }: { user: User }) {
             </div>
           </div>
 
-          <form onSubmit={enregistrer} className="card p-5">
+          <form ref={formulaire} onSubmit={enregistrer} className="card p-5 scroll-mt-24">
             <h2 className="font-bold text-gray-900 mb-3">Informations personnelles</h2>
             <div className="grid sm:grid-cols-2 gap-4 mb-4">
               <label className="text-sm font-semibold text-gray-700">
