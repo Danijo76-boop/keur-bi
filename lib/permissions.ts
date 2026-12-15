@@ -196,6 +196,8 @@ export const SECTIONS_ADMIN: { href: string; permissions: string[] }[] = [
   { href: "/admin", permissions: ["admin_rapports"] },
   { href: "/admin/utilisateurs", permissions: ["admin_utilisateurs", "admin_kyc"] },
   { href: "/admin/moderation", permissions: ["admin_moderation"] },
+  // Incidents déclarés par les clients : administrateurs seulement (le serveur le vérifie aussi).
+  { href: "/admin/incidents", permissions: ["admin_parametres"] },
   { href: "/admin/roles", permissions: ["admin_roles"] },
   { href: "/admin/parametres", permissions: ["admin_parametres"] },
   { href: "/admin/reporting", permissions: ["admin_rapports"] },

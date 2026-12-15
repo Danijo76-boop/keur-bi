@@ -6,7 +6,8 @@ import { log } from "./journal";
    Sans elle, l'email n'est pas envoyé : il est seulement noté dans le journal, ce qui permet de tester en local.
    EMAIL_EXPEDITEUR doit être une adresse d'un domaine vérifié chez Resend (ex. « KEUR GUI <alertes@keurgui.sn> »). */
 
-export type Email = { a: string; sujet: string; html: string; texte: string };
+// repondreA : adresse utilisée quand le destinataire clique sur « Répondre » (ex. la personne qui signale un incident).
+export type Email = { a: string | string[]; sujet: string; html: string; texte: string; repondreA?: string };
 export type ResultatEmail = { ok: true } | { ok: false; raison: string };
 
 export const adresseSite = () => (process.env.APP_URL || "https://keur-gui.vercel.app").replace(/\/$/, "");
@@ -27,7 +28,8 @@ export async function envoyerEmail(e: Email): Promise<ResultatEmail> {
       headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.EMAIL_EXPEDITEUR || "KEUR GUI <onboarding@resend.dev>",
-        to: [e.a],
+        to: Array.isArray(e.a) ? e.a : [e.a],
+        ...(e.repondreA && { reply_to: e.repondreA }),
         subject: e.sujet,
         html: e.html,
         text: e.texte,

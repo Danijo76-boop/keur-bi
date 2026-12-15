@@ -2,7 +2,7 @@
 import { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Bug, Coins, FileSpreadsheet, Flag, ScrollText, Settings, ShieldCheck, Users } from "@/components/icones";
+import { BarChart3, Bug, Coins, FileSpreadsheet, Flag, ScrollText, Settings, ShieldCheck, TriangleAlert, Users } from "@/components/icones";
 import Protege from "@/components/Protege";
 import { Role } from "@/lib/auth";
 import { sectionsAdminOuvertes, useMatrice } from "@/lib/permissions";
@@ -11,6 +11,7 @@ const LIENS = [
   { href: "/admin", label: "Vue d'ensemble", icone: BarChart3 },
   { href: "/admin/utilisateurs", label: "Utilisateurs & KYC", icone: Users },
   { href: "/admin/moderation", label: "Modération", icone: Flag },
+  { href: "/admin/incidents", label: "Incidents", icone: TriangleAlert },
   { href: "/admin/roles", label: "Rôles & habilitations", icone: ShieldCheck },
   { href: "/admin/parametres", label: "Paramètres", icone: Settings },
   { href: "/admin/reporting", label: "Reporting & export", icone: FileSpreadsheet },

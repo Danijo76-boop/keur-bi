@@ -62,6 +62,7 @@ model Utilisateur {
   derniereConnexion DateTime?
 
   kyc               DossierKYC?
+  incidents         Incident[]
   demandeProfil     DemandeProfil?
   planJusquau       DateTime?
   paiementsEnLigne  PaiementEnLigne[]
@@ -863,4 +864,30 @@ model JournalTechnique {
 
   @@index([date])
   @@index([niveau, date])
+}
+
+enum StatutIncident {
+  nouveau
+  en_cours
+  resolu
+}
+
+// Incident déclaré par un client ou un visiteur (bug, paiement, fraude…). Envoyé par email à l'équipe et gardé ici,
+// pour qu'aucun signalement ne se perde si l'envoi d'emails n'est pas configuré.
+model Incident {
+  id            String         @id @default(cuid())
+  reference     String         @unique
+  categorie     String
+  description   String
+  page          String?
+  appareil      String?
+  nom           String
+  email         String
+  utilisateurId String?
+  utilisateur   Utilisateur?   @relation(fields: [utilisateurId], references: [id], onDelete: SetNull)
+  statut        StatutIncident @default(nouveau)
+  creeLe        DateTime       @default(now())
+  traiteLe      DateTime?
+
+  @@index([statut, creeLe])
 }

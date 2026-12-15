@@ -5,8 +5,19 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.30.0 → **1.31.0**
-- Simple correctif : 1.30.0 → **1.30.1**
+- Nouvelle fonctionnalité : 1.31.0 → **1.32.0**
+- Simple correctif : 1.31.0 → **1.31.1**
+
+## [1.31.0] — 2026-12-15
+
+Déclaration d'incident par les clients, envoyée par email à l'équipe :
+- Lien « Signaler un problème » dans le pied de page, le menu du compte et le menu mobile, sur toutes les pages.
+- Le client choisit le type de problème (technique, connexion, paiement, annonce suspecte, comportement d'un utilisateur, dossier, autre) et décrit ce qui s'est passé. La page où il se trouvait et son appareil sont joints automatiquement.
+- Un client connecté est reconnu ; un visiteur indique son nom et son email.
+- L'équipe reçoit un email avec tous les détails (« Répondre » écrit directement au client) ; le client reçoit un accusé de réception avec une référence (ex. INC-7K2Q9F).
+- Destinataires : la variable EMAIL_INCIDENTS (adresses séparées par des virgules), sinon les comptes administrateurs. L'envoi passe par Resend (RESEND_API_KEY).
+- Chaque incident est aussi gardé dans Administration → Incidents (nouveau, en cours, résolu) : rien n'est perdu si l'email ne part pas.
+- 5 signalements par heure au maximum par compte ou par adresse, contre les abus. Formulaire traduit dans les 5 langues.
 
 ## [1.30.0] — 2026-12-15
 
