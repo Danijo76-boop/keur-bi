@@ -5,8 +5,19 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.31.0 → **1.32.0**
-- Simple correctif : 1.31.0 → **1.31.1**
+- Nouvelle fonctionnalité : 1.32.0 → **1.33.0**
+- Simple correctif : 1.32.0 → **1.32.1**
+
+## [1.32.0] — 2026-12-15
+
+Nouvelle barre de recherche de l'accueil, en segments :
+- Une seule pilule avec trois parties : « Où ? », « Type de bien » et « Budget », puis le bouton Rechercher.
+- La partie ouverte ressort en blanc sur la barre grisée ; le fond blanc glisse d'une partie à l'autre.
+- « Où ? » propose des lieux populaires, puis les suggestions habituelles dès deux lettres.
+- « Type de bien » : bascule Acheter / Louer et choix du type ; « Budget » : fourchettes de prix (achat) ou de loyer mensuel (location), envoyées en `prixMin` / `prixMax`.
+- Clic à l'extérieur ou Échap pour refermer ; sur téléphone, les parties s'empilent dans une carte.
+- Les panneaux passent désormais par-dessus la suite de la page (le bandeau d'accueil ne les coupe plus).
+- Textes traduits dans les cinq langues.
 
 ## [1.31.0] — 2026-12-15
 
