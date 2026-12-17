@@ -1,5 +1,15 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { compterEssai, essaiConnexionParAdresse, essaisRestants, freiner, limiteAtteinte, minutesAvantDeblocage, oublierEssais } from "@/lib/serveur/securite";
+import {
+  clesConnexion,
+  compterEssai,
+  essaiConnexionParAdresse,
+  essaisRestants,
+  freiner,
+  limiteAtteinte,
+  minutesAvantDeblocage,
+  oublierEssais,
+  oublierEssaisConnexion,
+} from "@/lib/serveur/securite";
 import { baseDisponible, nettoyer } from "../outils/base";
 
 describe.skipIf(!baseDisponible)("limitation des essais en série (connexions, envois…)", () => {
@@ -44,5 +54,24 @@ describe.skipIf(!baseDisponible)("limitation des essais en série (connexions, e
     expect(await essaiConnexionParAdresse(ip)).toBeGreaterThanOrEqual(14); // et le reste, même plus tard dans la minute
     expect(await essaiConnexionParAdresse(`${ip}-autre`)).toBe(0); // une autre adresse n'est pas touchée
     expect(await essaiConnexionParAdresse(undefined)).toBe(0); // sans adresse (local) : pas de limite par IP
+  });
+
+  it("mots de passe erronés : le blocage vise l'adresse qui se trompe, pas le compte entier", async () => {
+    const email = `a_b-${Date.now()}@exemple.sn`;
+    const pirate = clesConnexion(email, "1.1.1.1");
+    const titulaire = clesConnexion(email, "2.2.2.2");
+    for (let i = 0; i < 3; i++) await compterEssai(pirate.adresse, limite);
+    expect(await limiteAtteinte(pirate.adresse, limite)).toBe(true);
+    expect(await limiteAtteinte(titulaire.adresse, limite)).toBe(false);
+    expect(pirate.total).toBe(titulaire.total); // plafond global partagé
+
+    // Un compte voisin dont l'adresse ressemble (« _ » est un joker pour la base) n'est pas remis à zéro.
+    const voisin = clesConnexion(email.replace("a_b", "axb"), "1.1.1.1");
+    for (let i = 0; i < 3; i++) await compterEssai(voisin.adresse, limite);
+    await compterEssai(pirate.total, limite);
+    await oublierEssaisConnexion(email);
+    expect(await essaisRestants(pirate.adresse, limite)).toBe(3);
+    expect(await essaisRestants(pirate.total, limite)).toBe(3);
+    expect(await limiteAtteinte(voisin.adresse, limite)).toBe(true);
   });
 });

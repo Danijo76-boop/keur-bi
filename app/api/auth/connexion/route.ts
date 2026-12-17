@@ -5,6 +5,7 @@ import { alerterSecurite } from "@/lib/serveur/alertes-securite";
 import { avecJournal, log } from "@/lib/serveur/journal";
 import { otpActif, ouvrirDefi } from "@/lib/serveur/otp";
 import {
+  clesConnexion,
   compterEssai,
   essaiConnexionParAdresse,
   essaisRestants,
@@ -26,19 +27,30 @@ async function post(requete: Request) {
   if (!email || !motDePasse) return refus("Indiquez votre adresse email et votre mot de passe.");
 
   // 5 essais par minute et par adresse IP, puis 15 minutes de blocage : vérifié avant même de lire le compte.
-  const bloqueMinutes = await essaiConnexionParAdresse(await adresseClient());
+  const ip = await adresseClient();
+  const bloqueMinutes = await essaiConnexionParAdresse(ip);
   if (bloqueMinutes) {
     return refus(
       `Trop de tentatives de connexion depuis votre réseau. Par sécurité, la connexion est bloquée pendant ${bloqueMinutes} minute${bloqueMinutes > 1 ? "s" : ""}.`,
       429,
     );
   }
-  const cleCompte = `connexion:${email}`;
+  // Mots de passe erronés comptés par compte ET par adresse : le blocage ne vise que l'adresse qui se trompe.
+  const cles = clesConnexion(email, ip);
+  const cleCompte = cles.adresse;
   if (await limiteAtteinte(cleCompte, LIMITES.connexionCompte)) {
     const minutes = await minutesAvantDeblocage(cleCompte, LIMITES.connexionCompte);
-    log.warn("Connexion bloquée : trop d'essais sur le compte", { email });
+    log.warn("Connexion bloquée : trop d'essais sur le compte depuis cette adresse", { email });
     return refus(
       `Trop de mots de passe erronés pour ce compte : par sécurité, la connexion est bloquée pendant encore ${minutes} minute${minutes > 1 ? "s" : ""}. Si vous avez oublié votre mot de passe, utilisez « Mot de passe oublié ».`,
+      429,
+    );
+  }
+  if (await limiteAtteinte(cles.total, LIMITES.connexionCompteTotal)) {
+    const minutes = await minutesAvantDeblocage(cles.total, LIMITES.connexionCompteTotal);
+    log.warn("Connexion bloquée : attaque répartie sur le compte", { email });
+    return refus(
+      `Ce compte reçoit trop de tentatives de connexion : par sécurité, elle est suspendue pendant encore ${minutes} minute${minutes > 1 ? "s" : ""}. Vous pouvez la débloquer avec « Mot de passe oublié ».`,
       429,
     );
   }
@@ -48,6 +60,7 @@ async function post(requete: Request) {
     // Même message que le compte existe ou non : on ne révèle pas quelles adresses sont inscrites.
     if (!(await verifierMotDePasse(motDePasse, compte?.motDePasseHash)) || !compte) {
       await compterEssai(cleCompte, LIMITES.connexionCompte);
+      await compterEssai(cles.total, LIMITES.connexionCompteTotal);
       log.info("Connexion refusée : identifiants incorrects", { email });
       const reste = await essaisRestants(cleCompte, LIMITES.connexionCompte);
       const minutes = Math.round(LIMITES.connexionCompte.fenetreMs / 60_000);

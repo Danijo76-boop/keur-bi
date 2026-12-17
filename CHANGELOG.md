@@ -5,8 +5,15 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.32.0 → **1.33.0**
-- Simple correctif : 1.32.0 → **1.32.1**
+- Nouvelle fonctionnalité : 1.32.1 → **1.33.0**
+- Simple correctif : 1.32.1 → **1.32.2**
+
+## [1.32.1] — 2026-12-17
+
+Renforcements de sécurité (revue de code) :
+- Signalement d'incident : l'accusé de réception envoyé à un visiteur non connecté ne recopie plus son nom ni son message. Le formulaire ne peut plus servir à envoyer un texte trompeur à n'importe quelle adresse au nom de KEUR GUI.
+- Connexion : les mots de passe erronés sont comptés par compte et par adresse IP. Un inconnu qui tape votre email ne bloque plus que sa propre adresse. Un plafond global (60 essais par heure et par compte) arrête les attaques réparties ; « Mot de passe oublié » le débloque.
+- Assistant : plafond de 500 questions par jour pour tout le site (réglable avec `ASSISTANT_MAX_PAR_JOUR`), en plus des 40 par heure et par adresse, pour maîtriser la facture.
 
 ## [1.32.0] — 2026-12-15
 
