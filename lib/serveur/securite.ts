@@ -10,7 +10,12 @@ import { log } from "./journal";
 export type Limite = { max: number; fenetreMs: number };
 
 export const LIMITES = {
+  // Mots de passe erronés sur un compte, comptés par adresse IP : un inconnu qui tape votre email depuis chez lui
+  // ne bloque que sa propre adresse, pas votre connexion.
   connexionCompte: { max: 8, fenetreMs: 15 * 60_000 },
+  // Plafond global d'un compte, toutes adresses confondues : arrête une attaque répartie sur de nombreuses adresses.
+  // Assez haut pour qu'il soit difficile de s'en servir pour bloquer quelqu'un exprès.
+  connexionCompteTotal: { max: 60, fenetreMs: 60 * 60_000 },
   // Par adresse IP : 5 essais de connexion par minute ; au-delà, l'adresse est bloquée 15 minutes.
   connexionAdresse: { max: 5, fenetreMs: 60_000 },
   blocageConnexionAdresse: { max: 1, fenetreMs: 15 * 60_000 },
@@ -22,6 +27,9 @@ export const LIMITES = {
   oubliCompte: { max: 5, fenetreMs: 60 * 60_000 },
   oubliAdresse: { max: 20, fenetreMs: 60 * 60_000 },
   assistant: { max: 40, fenetreMs: 60 * 60_000 },
+  // Plafond de tout le site, toutes adresses confondues : un robot qui change d'adresse ne peut pas faire
+  // exploser la facture de l'assistant. Réglable avec ASSISTANT_MAX_PAR_JOUR.
+  assistantTotal: { max: Number(process.env.ASSISTANT_MAX_PAR_JOUR) || 500, fenetreMs: 24 * 60 * 60_000 },
   incident: { max: 5, fenetreMs: 60 * 60_000 },
 } satisfies Record<string, Limite>;
 
@@ -51,6 +59,25 @@ export async function compterEssai(cle: string, limite: Limite) {
     if (Math.random() < 0.02) await db.tentative.deleteMany({ where: { debut: { lt: new Date(Date.now() - 24 * 60 * 60_000) } } });
   } catch (e) {
     log.warn("Limitation : compteur indisponible", e);
+  }
+}
+
+// Clés des compteurs de mots de passe erronés d'un compte (par adresse, et toutes adresses confondues).
+export const clesConnexion = (email: string, ip: string | undefined) => ({
+  adresse: `connexion:${email}:${ip ?? "locale"}`,
+  total: `connexion-total:${email}`,
+});
+
+// Efface les compteurs d'un compte (mot de passe réinitialisé) : les clés commencent toutes par « connexion:<email>: ».
+// « _ » et « % » d'une adresse sont des jokers pour la base : on refiltre exactement avant d'effacer.
+export async function oublierEssaisConnexion(email: string) {
+  const prefixe = `connexion:${email}:`;
+  try {
+    const lignes = await db.tentative.findMany({ where: { cle: { startsWith: prefixe } }, select: { cle: true } });
+    const cles = [...lignes.map((l) => l.cle).filter((c) => c.startsWith(prefixe)), `connexion-total:${email}`];
+    await db.tentative.deleteMany({ where: { cle: { in: cles } } });
+  } catch (e) {
+    log.warn("Limitation : remise à zéro impossible", e);
   }
 }
 

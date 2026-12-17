@@ -44,6 +44,14 @@ describe("déclaration d'incident", () => {
     expect(e.html).not.toContain("<script>");
   });
 
+  it("accusé à un visiteur non connecté : ne recopie ni son nom ni son message", () => {
+    const e = emailAccuse({ ...incident, connecte: false, nom: "Cliquez ici", description: "Votre compte est bloqué : http://piege.example" });
+    expect(e.texte).toContain("INC-ABC234");
+    expect(e.texte).not.toContain("Cliquez ici");
+    expect(e.texte).not.toContain("piege.example");
+    expect(e.html).not.toContain("piege.example");
+  });
+
   it("destinataires : EMAIL_INCIDENTS en priorité, adresses invalides ignorées", async () => {
     process.env.EMAIL_INCIDENTS = "support@exemple.sn, pas-une-adresse , equipe@exemple.sn";
     expect(await destinatairesIncidents()).toEqual(["support@exemple.sn", "equipe@exemple.sn"]);

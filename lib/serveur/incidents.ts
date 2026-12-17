@@ -58,9 +58,14 @@ export function emailEquipe(i: IncidentEmail) {
 }
 
 // Accusé de réception envoyé à la personne qui a déclaré l'incident.
-export function emailAccuse(i: Pick<IncidentEmail, "reference" | "categorie" | "description" | "nom">) {
+// Accusé de réception. Pour un visiteur non connecté, l'adresse n'est pas vérifiée : l'email ne reprend alors
+// ni son nom ni son message, sinon le formulaire servirait à envoyer un texte choisi par n'importe qui
+// (« votre compte est bloqué, cliquez ici… ») à n'importe quelle adresse, au nom de KEUR GUI.
+export function emailAccuse(i: Pick<IncidentEmail, "reference" | "categorie" | "description" | "nom" | "connecte">) {
   const sujet = `Votre signalement ${i.reference} a bien été reçu`;
-  const corps = `Bonjour ${i.nom},\n\nNous avons bien reçu votre signalement (${libelleCategorie(i.categorie)}). Notre équipe l'examine et revient vers vous rapidement.\nRéférence à rappeler si vous nous contactez : ${i.reference}\n\nVotre message :\n${i.description}\n\nL'équipe KEUR GUI`;
+  const salutation = i.connecte ? `Bonjour ${i.nom},` : "Bonjour,";
+  const message = i.connecte ? `\n\nVotre message :\n${i.description}` : "";
+  const corps = `${salutation}\n\nNous avons bien reçu votre signalement (${libelleCategorie(i.categorie)}). Notre équipe l'examine et revient vers vous rapidement.\nRéférence à rappeler si vous nous contactez : ${i.reference}${message}\n\nSi vous n'avez rien signalé sur KEUR GUI, ignorez simplement cet email.\n\nL'équipe KEUR GUI`;
   return {
     sujet,
     texte: corps,

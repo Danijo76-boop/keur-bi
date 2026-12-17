@@ -44,7 +44,12 @@ export async function POST(requete: Request) {
   const ip = await adresseClient();
   const cle = `assistant:${ip ?? "inconnue"}`;
   if (await limiteAtteinte(cle, LIMITES.assistant)) return refus("Vous avez posé beaucoup de questions : réessayez dans une heure.", 429);
+  if (await limiteAtteinte("assistant:site", LIMITES.assistantTotal)) {
+    log.warn("Assistant : plafond quotidien du site atteint", { max: LIMITES.assistantTotal.max });
+    return refus("L'assistant a reçu beaucoup de questions aujourd'hui : réessayez demain.", 429);
+  }
   await compterEssai(cle, LIMITES.assistant);
+  await compterEssai("assistant:site", LIMITES.assistantTotal);
 
   const biens = await listerAnnonces().catch((e) => {
     log.erreur("Assistant : annonces illisibles", e);

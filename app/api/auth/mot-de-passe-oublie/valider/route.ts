@@ -4,7 +4,7 @@ import { hacherMotDePasse, memeOrigine, normaliserEmail, ouvrirSession, versSess
 import { alerterSecurite } from "@/lib/serveur/alertes-securite";
 import { avecJournal, log } from "@/lib/serveur/journal";
 import { verifierCode } from "@/lib/serveur/otp";
-import { lireJson, oublierEssais, refusMotDePasse } from "@/lib/serveur/securite";
+import { lireJson, oublierEssaisConnexion, refusMotDePasse } from "@/lib/serveur/securite";
 
 const refus = (erreur: string, status = 400) => NextResponse.json({ erreur }, { status });
 
@@ -32,7 +32,7 @@ async function post(requete: Request) {
       db.utilisateur.update({ where: { id: compte.id }, data: { motDePasseHash: await hacherMotDePasse(motDePasse) } }),
       db.session.deleteMany({ where: { utilisateurId: compte.id } }),
     ]);
-    await oublierEssais(`connexion:${compte.email}`);
+    await oublierEssaisConnexion(compte.email);
     await ouvrirSession(compte.id);
     await alerterSecurite(compte, "mot_de_passe");
     log.audit("Mot de passe réinitialisé", { utilisateurId: compte.id });
