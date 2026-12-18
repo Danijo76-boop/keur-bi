@@ -1,6 +1,6 @@
 {
   "name": "keur-bi",
-  "version": "1.32.1",
+  "version": "1.32.2",
   "private": true,
   "scripts": {
     "predev": "node scripts/base-locale.mjs",
@@ -21,6 +21,7 @@
     "types": "tsc --noEmit",
     "test": "vitest run",
     "test:surveiller": "vitest",
+    "test:securite": "node tests/securite/attaques.mjs",
     "verifier": "npm run types && npm run lint && npm run format:verifier && npm test"
   },
   "dependencies": {

@@ -1,0 +1,375 @@
+/* Tests de sécurité : un « pirate » essaie de tricher sur les paiements et de lire les données des autres.
+   Ils visent un serveur de DÉVELOPPEMENT local (jamais la production) et sa base de test :
+     1. démarrer le serveur : OTP_WHATSAPP=off MODERATION_IMAGES=off npx next dev -p 3600
+     2. lancer : npm run test:securite
+   Le script crée ses propres comptes et annonces (adresses …@tests.keurbi), puis les supprime.
+   Les vérifications automatiques de GitHub le lancent à chaque pull request. */
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcryptjs";
+import { PrismaClient } from "@prisma/client";
+
+const BASE = process.env.SECURITE_URL || "http://localhost:3600";
+if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) {
+  console.error(`Refusé : ces tests créent et suppriment des données. Ils ne visent qu'un serveur local, pas ${BASE}.`);
+  process.exit(2);
+}
+
+const db = new PrismaClient();
+const DOMAINE = "@tests.keurbi";
+const jeton = randomBytes(4).toString("hex");
+const MDP = `Securite-${randomBytes(8).toString("hex")}-7`;
+
+const resultats = [];
+const verifier = (groupe, nom, ok, detail = "") => {
+  resultats.push({ groupe, nom, ok, detail });
+  console.log(`${ok ? "OK   " : "ÉCHEC"} [${groupe}] ${nom}${detail ? " — " + detail : ""}`);
+};
+
+async function appel(chemin, { methode = "GET", corps, cookie, origine = BASE, entetes = {} } = {}) {
+  const h = { ...entetes };
+  if (origine) h.origin = origine;
+  if (cookie) h.cookie = cookie;
+  if (corps !== undefined) h["content-type"] = "application/json";
+  const r = await fetch(BASE + chemin, {
+    method: methode,
+    headers: h,
+    body: corps === undefined ? undefined : typeof corps === "string" ? corps : JSON.stringify(corps),
+    redirect: "manual",
+  });
+  const texte = await r.text();
+  let json = null;
+  try {
+    json = JSON.parse(texte);
+  } catch {
+    // réponse non JSON (page HTML)
+  }
+  return { status: r.status, json, texte, entetes: r.headers };
+}
+
+let ipSuivante = 1;
+async function connexion(email) {
+  const r = await fetch(BASE + "/api/auth/connexion", {
+    method: "POST",
+    headers: { origin: BASE, "content-type": "application/json", "x-forwarded-for": `10.77.0.${ipSuivante++}` },
+    body: JSON.stringify({ email, motDePasse: MDP }),
+  });
+  const setCookie = r.headers.get("set-cookie") ?? "";
+  const m = setCookie.match(/keurbi_session=([^;]+)/);
+  if (!m) throw new Error(`Connexion impossible pour ${email} : ${r.status} ${await r.text()}`);
+  return { cookie: `keurbi_session=${m[1]}`, setCookie };
+}
+
+const boostDe = async (id) => (await db.bien.findUnique({ where: { id }, select: { boostJusquau: true } }))?.boostJusquau?.getTime() ?? null;
+
+// ───────────── Préparation : comptes et annonces de test ─────────────
+const hash = await bcrypt.hash(MDP, 10);
+const C = {};
+for (const [cle, role] of [
+  ["acheteur", "acheteur"],
+  ["acheteur2", "acheteur"],
+  ["agence", "agence"],
+  ["agent", "agent"],
+  ["notaire", "notaire"],
+  ["moderateur", "moderateur"],
+  ["admin", "admin"],
+]) {
+  C[cle] = await db.utilisateur.create({
+    data: { email: `securite-${cle}-${jeton}${DOMAINE}`, nom: `Test ${cle}`, role, motDePasseHash: hash, telephone: "770000000", ville: "Dakar" },
+  });
+}
+const annonce = (auteur, n) =>
+  db.bien.create({
+    data: {
+      reference: `KB-TEST-${jeton}-${n}`,
+      titre: "Villa de test sécurité",
+      type: "villa",
+      superficie: 200,
+      prix: 50_000_000n,
+      region: "Dakar",
+      ville: "Dakar",
+      quartier: "Almadies",
+      description: "Annonce créée par les tests de sécurité.",
+      photo: "/api/fichiers/test",
+      telephone: "770000000",
+      agenceNom: auteur.nom,
+      auteurId: auteur.id,
+    },
+  });
+const BIEN_AGENCE = (await annonce(C.agence, 1)).id;
+const BIEN_AGENT = (await annonce(C.agent, 2)).id;
+
+const acheteur = await connexion(C.acheteur.email);
+const agence = await connexion(C.agence.email);
+const agent = await connexion(C.agent.email);
+const notaire = await connexion(C.notaire.email);
+const moderateur = await connexion(C.moderateur.email);
+const admin = await connexion(C.admin.email);
+
+try {
+  const sansHash = (t) => !/motDePasseHash|\$2[aby]\$/.test(t);
+
+  // ───────────── 1. Session et connexion ─────────────
+  const G1 = "Connexion";
+  verifier(G1, "Cookie de session HttpOnly (illisible par un script)", /HttpOnly/i.test(acheteur.setCookie));
+  verifier(G1, "Cookie de session SameSite", /SameSite=Lax|SameSite=Strict/i.test(acheteur.setCookie));
+  {
+    const inconnu = await appel("/api/auth/connexion", {
+      methode: "POST",
+      corps: { email: `inconnu-${jeton}${DOMAINE}`, motDePasse: "Faux-12345678" },
+      entetes: { "x-forwarded-for": "10.9.9.1" },
+    });
+    const faux = await appel("/api/auth/connexion", {
+      methode: "POST",
+      corps: { email: C.moderateur.email, motDePasse: "Faux-12345678" },
+      entetes: { "x-forwarded-for": "10.9.9.2" },
+    });
+    verifier(
+      G1,
+      "Même message pour un compte inconnu et un mauvais mot de passe",
+      inconnu.json?.erreur === faux.json?.erreur && inconnu.status === 401,
+      inconnu.json?.erreur,
+    );
+  }
+  {
+    const r = await appel("/api/auth/moi", { cookie: "keurbi_session=" + "a".repeat(64) });
+    verifier(G1, "Faux cookie de session refusé", !r.json?.utilisateur, `statut ${r.status}`);
+  }
+  {
+    const r = await appel("/api/auth/moi", { cookie: acheteur.cookie });
+    verifier(G1, "Session valide reconnue", r.json?.utilisateur?.email === C.acheteur.email);
+    verifier(G1, "Aucune empreinte de mot de passe renvoyée", sansHash(r.texte));
+  }
+  {
+    // Injection dans l'email de connexion
+    const r = await appel("/api/auth/connexion", {
+      methode: "POST",
+      corps: { email: { $ne: null }, motDePasse: { $ne: null } },
+      entetes: { "x-forwarded-for": "10.9.9.3" },
+    });
+    verifier(G1, "Injection d'objet dans la connexion refusée", r.status === 400 || r.status === 401, `statut ${r.status}`);
+    const r2 = await appel("/api/auth/connexion", {
+      methode: "POST",
+      corps: { email: "' OR 1=1 --@x.sn", motDePasse: "' OR '1'='1" },
+      entetes: { "x-forwarded-for": "10.9.9.4" },
+    });
+    verifier(G1, "Injection SQL dans la connexion sans effet", r2.status === 401, `statut ${r2.status}`);
+  }
+
+  // ───────────── 2. Protection contre les requêtes d'un autre site (CSRF) ─────────────
+  const G2 = "Autre site (CSRF)";
+  {
+    const r = await appel("/api/utilisateurs", {
+      methode: "PATCH",
+      cookie: acheteur.cookie,
+      origine: "https://pirate.example",
+      corps: { email: C.acheteur.email, patch: { ville: "Piratée" } },
+    });
+    verifier(G2, "Requête venant d'un autre site refusée", r.status === 403, `statut ${r.status}`);
+    const r2 = await appel("/api/paiements", {
+      methode: "POST",
+      cookie: agence.cookie,
+      origine: null,
+      entetes: { "sec-fetch-site": "cross-site" },
+      corps: { objet: "boost", bienId: BIEN_AGENCE, jours: 7 },
+    });
+    verifier(G2, "Paiement déclenché depuis un autre site refusé", r2.status === 403, `statut ${r2.status}`);
+  }
+
+  // ───────────── 3. Informations personnelles ─────────────
+  const G3 = "Données personnelles";
+  {
+    const r = await appel("/api/utilisateurs");
+    verifier(G3, "Liste des comptes interdite sans connexion", r.status === 401, `statut ${r.status}`);
+    const a = await appel("/api/utilisateurs", { cookie: acheteur.cookie });
+    verifier(
+      G3,
+      "Un acheteur ne voit que son propre compte",
+      a.json?.utilisateurs?.length === 1 && a.json.utilisateurs[0].email === C.acheteur.email,
+      `${a.json?.utilisateurs?.length} compte(s)`,
+    );
+    verifier(G3, "Pas d'empreinte de mot de passe dans la liste", sansHash(a.texte));
+    const n = await appel("/api/utilisateurs", { cookie: notaire.cookie });
+    const autres = (n.json?.utilisateurs ?? []).filter((u) => u.email !== C.notaire.email);
+    const fuite = autres.some((u) => u.telephone || u.whatsapp || u.kyc || u.releveBancaire || u.ville);
+    verifier(G3, "Le notaire voit les acheteurs sans téléphone, identité ni banque", autres.length > 0 && !fuite, `${autres.length} acheteur(s)`);
+    const m = await appel("/api/utilisateurs", { cookie: moderateur.cookie });
+    verifier(G3, "Liste complète pour la modération, sans mot de passe", (m.json?.utilisateurs?.length ?? 0) > 5 && sansHash(m.texte));
+  }
+  {
+    const r = await appel("/api/utilisateurs", {
+      methode: "PATCH",
+      cookie: acheteur.cookie,
+      corps: { email: C.acheteur2.email, patch: { telephone: "770000000" } },
+    });
+    verifier(G3, "Modifier le profil d'un autre : refusé", r.status === 403, `statut ${r.status}`);
+    const r2 = await appel("/api/utilisateurs", { methode: "PATCH", cookie: acheteur.cookie, corps: { email: C.acheteur.email, patch: { role: "admin" } } });
+    verifier(G3, "Se donner le rôle administrateur : refusé", r2.status === 403, `statut ${r2.status}`);
+    const r3 = await appel("/api/utilisateurs", {
+      methode: "PATCH",
+      cookie: acheteur.cookie,
+      corps: { email: C.acheteur.email, patch: { statutKYC: "verifie" } },
+    });
+    verifier(G3, "Valider soi-même son identité : refusé", r3.status === 403 || r3.status === 400, `statut ${r3.status}`);
+    const r4 = await appel("/api/utilisateurs", { methode: "PATCH", cookie: moderateur.cookie, corps: { email: C.acheteur.email, patch: { role: "admin" } } });
+    verifier(G3, "Un modérateur ne peut pas changer un rôle", r4.status === 403, `statut ${r4.status}`);
+    const r5 = await appel("/api/utilisateurs", {
+      methode: "PATCH",
+      cookie: acheteur.cookie,
+      corps: { email: C.acheteur.email, patch: { suspendu: false, whatsapp: null } },
+    });
+    verifier(G3, "Toucher à la suspension ou au numéro WhatsApp : refusé", r5.status === 403, `statut ${r5.status}`);
+    const r6 = await appel("/api/utilisateurs", {
+      methode: "POST",
+      cookie: moderateur.cookie,
+      corps: { nom: "Pirate", email: `pirate-${jeton}${DOMAINE}`, role: "admin" },
+    });
+    verifier(G3, "Créer un compte admin sans être admin : refusé", r6.status === 403, `statut ${r6.status}`);
+  }
+  for (const chemin of ["/api/admin/paiements", "/api/admin/journal", "/api/admin/securite", "/api/admin/incidents", "/api/admin/demandes-profil"]) {
+    const r = await appel(chemin, { cookie: acheteur.cookie });
+    const r0 = await appel(chemin);
+    verifier(
+      G3,
+      `${chemin} fermé aux non-admins`,
+      (r.status === 401 || r.status === 403) && (r0.status === 401 || r0.status === 403),
+      `acheteur ${r.status}, visiteur ${r0.status}`,
+    );
+  }
+  {
+    const r = await appel("/api/parametres", { methode: "PUT", cookie: moderateur.cookie, corps: { parametres: { prixBoost: 1 } } });
+    verifier(G3, "Changer les tarifs sans être admin : refusé", r.status === 403, `statut ${r.status}`);
+  }
+
+  // ───────────── 4. Paiements ─────────────
+  const G4 = "Paiements";
+  // Active les paiements le temps du test (les paramètres d'origine sont remis à la fin).
+  const avant = (await appel("/api/parametres", { cookie: admin.cookie })).json?.parametres;
+  const flags = { ...avant.flags, boost: true, publicationPayante: true, abonnementsPayants: true };
+  const act = await appel("/api/parametres", { methode: "PUT", cookie: admin.cookie, corps: { parametres: { ...avant, flags }, champs: ["flags"] } });
+  verifier(G4, "(préparation) paiements activés localement", act.status === 200, `statut ${act.status}`);
+  const prix7 = act.json?.parametres?.prixBoost7;
+
+  try {
+    {
+      const r = await appel("/api/paiements", { methode: "POST", corps: { objet: "boost", bienId: BIEN_AGENCE, jours: 7 } });
+      verifier(G4, "Payer sans être connecté : refusé", r.status === 401, `statut ${r.status}`);
+    }
+    // Montant envoyé par le navigateur : doit être ignoré.
+    const p = await appel("/api/paiements", {
+      methode: "POST",
+      cookie: agence.cookie,
+      corps: { objet: "boost", bienId: BIEN_AGENCE, jours: 7, montant: 1, amount: 1, prix: 1 },
+    });
+    verifier(G4, "Ouvrir un paiement pour sa propre annonce", p.status === 201, `statut ${p.status}`);
+    const idPaiement = p.json?.id;
+    const montantBase = idPaiement && (await db.paiementEnLigne.findUnique({ where: { id: idPaiement } }))?.montant;
+    verifier(
+      G4,
+      "Le montant envoyé par le navigateur est ignoré (prix du serveur)",
+      Number(montantBase) === prix7 && Number(montantBase) !== 1,
+      `montant enregistré ${montantBase} F, tarif ${prix7} F`,
+    );
+
+    {
+      const r = await appel("/api/paiements", { methode: "POST", cookie: agence.cookie, corps: { objet: "boost", bienId: BIEN_AGENT, jours: 7 } });
+      verifier(G4, "Booster l'annonce d'un autre : refusé", r.status === 404, `statut ${r.status}`);
+      const r2 = await appel("/api/paiements", { methode: "POST", cookie: agence.cookie, corps: { objet: "boost", bienId: BIEN_AGENCE, jours: 365 } });
+      verifier(G4, "Durée inventée (365 jours) : refusée", r2.status === 400, `statut ${r2.status}`);
+      const r3 = await appel("/api/paiements", { methode: "POST", cookie: agence.cookie, corps: { objet: "boost", bienId: BIEN_AGENCE, jours: -7 } });
+      verifier(G4, "Durée négative : refusée", r3.status === 400, `statut ${r3.status}`);
+      const r4 = await appel("/api/paiements", { methode: "POST", cookie: agence.cookie, corps: { objet: "abonnement", plan: "pro_notaire", mois: 1 } });
+      verifier(G4, "Abonnement réservé à un autre métier : refusé", r4.status === 403, `statut ${r4.status}`);
+      const r5 = await appel("/api/paiements", { methode: "POST", cookie: agence.cookie, corps: { objet: "abonnement", plan: "pro", mois: 6 } });
+      verifier(G4, "Durée d'abonnement inventée (6 mois) : refusée", r5.status === 400, `statut ${r5.status}`);
+      const r6 = await appel("/api/paiements", { methode: "POST", cookie: agence.cookie, corps: { objet: "publication", bienId: BIEN_AGENCE } });
+      verifier(G4, "Payer la publication d'une annonce déjà en ligne : refusé", r6.status === 400, `statut ${r6.status}`);
+    }
+    {
+      const r = await appel("/api/utilisateurs", { methode: "PATCH", cookie: agence.cookie, corps: { email: C.agence.email, patch: { plan: "promoteur" } } });
+      verifier(G4, "S'offrir un abonnement payant sans payer : refusé", r.status === 403, `statut ${r.status}`);
+      const r2 = await appel(`/api/annonces/${BIEN_AGENCE}`, { methode: "PATCH", cookie: agence.cookie, corps: { boost: true } });
+      verifier(G4, "Se mettre en avant sans payer : refusé", r2.status === 403, `statut ${r2.status}`);
+    }
+    {
+      const r = await appel(`/api/paiements/${idPaiement}`, { cookie: acheteur.cookie });
+      verifier(G4, "Voir le paiement d'un autre : refusé", r.status === 404, `statut ${r.status}`);
+      const r2 = await appel(`/api/paiements/${idPaiement}`);
+      verifier(G4, "Voir un paiement sans être connecté : refusé", r2.status === 401, `statut ${r2.status}`);
+      const r3 = await appel("/api/paiements/simulation", { methode: "POST", cookie: acheteur.cookie, corps: { id: idPaiement } });
+      verifier(G4, "Valider le paiement d'un autre : refusé", r3.status === 404, `statut ${r3.status}`);
+    }
+    {
+      // Fausse notification Wave : « ce paiement est réglé ».
+      const faux = {
+        type: "checkout.session.completed",
+        data: { id: `simule_${idPaiement}`, client_reference: idPaiement, payment_status: "succeeded", amount: "1" },
+      };
+      const r = await appel("/api/paiements/wave", { methode: "POST", origine: null, corps: faux, entetes: { "wave-signature": "t=1,v1=" + "0".repeat(64) } });
+      const statut = (await db.paiementEnLigne.findUnique({ where: { id: idPaiement } }))?.statut;
+      verifier(G4, "Fausse notification Wave : le paiement n'est PAS validé", statut === "en_attente", `réponse ${r.status}, statut du paiement « ${statut} »`);
+      const boost = (await boostDe(BIEN_AGENCE)) ?? "aucun";
+      verifier(G4, "Fausse notification Wave : aucune mise en avant accordée", boost === "aucun", boost);
+    }
+    {
+      // Paiement réglé (simulation locale) puis rejoué : l'effet ne doit s'appliquer qu'une fois.
+      const r1 = await appel("/api/paiements/simulation", { methode: "POST", cookie: agence.cookie, corps: { id: idPaiement } });
+      const b1 = await boostDe(BIEN_AGENCE);
+      const r2 = await appel("/api/paiements/simulation", { methode: "POST", cookie: agence.cookie, corps: { id: idPaiement } });
+      await Promise.all(
+        [1, 2, 3].map(() => appel("/api/paiements/wave", { methode: "POST", origine: null, corps: { data: { client_reference: idPaiement } } })),
+      );
+      const b2 = await boostDe(BIEN_AGENCE);
+      const jours = Math.round((b1 - Date.now()) / 86_400_000);
+      verifier(G4, "Paiement réglé : mise en avant accordée une fois", r1.status === 200 && jours === 7, `${jours} jours`);
+      verifier(G4, "Paiement rejoué : rien n'est accordé une 2e fois", r2.status === 404 && b1 === b2, `2e essai ${r2.status}`);
+    }
+    {
+      const r = await appel("/api/paiements", { methode: "POST", cookie: agence.cookie, corps: "x".repeat(60_000) });
+      verifier(G4, "Requête énorme refusée", r.status === 400, `statut ${r.status}`);
+      const r2 = await appel("/api/paiements/wave", { methode: "POST", origine: null, corps: "{" + " ".repeat(120_000) + "}" });
+      verifier(G4, "Notification Wave énorme refusée", r2.status === 413, `statut ${r2.status}`);
+    }
+  } finally {
+    const remis = await appel("/api/parametres", { methode: "PUT", cookie: admin.cookie, corps: { parametres: avant, champs: ["flags"] } });
+    verifier(G4, "(nettoyage) paramètres d'origine remis", remis.status === 200);
+  }
+
+  // ───────────── 5. Fichiers envoyés ─────────────
+  const G5 = "Fichiers";
+  {
+    const html = "data:image/png;base64," + Buffer.from("<html><script>alert(document.cookie)</script></html>").toString("base64");
+    const r = await appel("/api/fichiers", { methode: "POST", cookie: agence.cookie, corps: { dataUrl: html } });
+    verifier(G5, "Page piégée déguisée en image : refusée", r.status === 400, `statut ${r.status}`);
+    const svg = "data:image/svg+xml;base64," + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>').toString("base64");
+    const r2 = await appel("/api/fichiers", { methode: "POST", cookie: agence.cookie, corps: { dataUrl: svg } });
+    verifier(G5, "Image SVG (peut contenir du code) : refusée", r2.status === 400, `statut ${r2.status}`);
+    const r3 = await appel("/api/fichiers", { methode: "POST", cookie: acheteur.cookie, corps: { dataUrl: html } });
+    verifier(G5, "Envoi de fichier par un acheteur : refusé", r3.status === 403, `statut ${r3.status}`);
+    const r4 = await appel(`/api/annonces/${BIEN_AGENCE}`, { methode: "PATCH", cookie: agent.cookie, corps: { titre: "Annonce piratée par un autre" } });
+    verifier(G5, "Modifier l'annonce d'un autre : refusé", r4.status === 403, `statut ${r4.status}`);
+  }
+
+  // ───────────── 6. En-têtes de sécurité ─────────────
+  const G6 = "En-têtes";
+  {
+    const r = await appel("/");
+    const h = r.entetes;
+    verifier(G6, "Politique de contenu (CSP)", !!h.get("content-security-policy"));
+    verifier(G6, "Interdit d'afficher le site dans un cadre", h.get("x-frame-options") === "DENY");
+    verifier(G6, "nosniff", h.get("x-content-type-options") === "nosniff");
+    verifier(G6, "Technologie non annoncée", !h.get("x-powered-by"));
+  }
+} finally {
+  // ───────────── Ménage ─────────────
+  const ids = Object.values(C).map((c) => c.id);
+  await db.paiementEnLigne.deleteMany({ where: { utilisateurId: { in: ids } } });
+  await db.bien.deleteMany({ where: { auteurId: { in: ids } } });
+  await db.utilisateur.deleteMany({ where: { id: { in: ids } } });
+  await db.tentative.deleteMany({ where: { OR: [{ cle: { contains: jeton } }, { cle: { contains: "10.77.0." } }, { cle: { contains: "10.9.9." } }] } });
+  await db.$disconnect();
+}
+
+const echecs = resultats.filter((r) => !r.ok);
+console.log(`\n${resultats.length - echecs.length}/${resultats.length} vérifications de sécurité réussies`);
+for (const e of echecs) console.log(`  ÉCHEC : [${e.groupe}] ${e.nom}`);
+process.exit(echecs.length ? 1 : 0);
