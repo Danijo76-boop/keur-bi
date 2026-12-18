@@ -6,3 +6,4 @@ services
 package-lock.json
 prisma/migrations
 *.md
+.next-securite

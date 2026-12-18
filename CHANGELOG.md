@@ -5,8 +5,18 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.32.1 → **1.33.0**
-- Simple correctif : 1.32.1 → **1.32.2**
+- Nouvelle fonctionnalité : 1.33.0 → **1.34.0**
+- Simple correctif : 1.33.0 → **1.33.1**
+
+## [1.33.0] — 2026-12-18
+
+Mot de passe : un œil au bout du champ affiche ou masque ce qui a été tapé (connexion, inscription, mot de passe oublié). Le mot de passe affiché n'est ni corrigé ni mis en majuscule par le téléphone.
+
+Tests de sécurité automatiques (`npm run test:securite`), lancés à chaque pull request :
+- 57 vérifications où un « pirate » essaie de tricher : montant modifié, durée inventée, paiement d'un autre, fausse notification Wave, paiement rejoué, abonnement ou mise en avant sans payer.
+- Données personnelles : comptes des autres, rôle administrateur, identité validée soi-même, pages d'administration, requêtes venant d'un autre site.
+- Fichiers piégés, cookie de session protégé, en-têtes de sécurité.
+- Le script crée ses propres comptes de test puis les supprime ; il refuse de viser autre chose qu'un serveur local.
 
 ## [1.32.1] — 2026-12-17
 

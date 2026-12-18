@@ -76,5 +76,18 @@ jobs:
       - name: Tests
         run: npm test
 
+      # Un « pirate » essaie de tricher sur les paiements et de lire les données des autres,
+      # contre un serveur de développement branché sur la base de test jetable.
+      - name: Tests de sécurité (paiements, données personnelles)
+        env:
+          NEXT_DIST_DIR: .next-securite
+          OTP_WHATSAPP: "off"
+          MODERATION_IMAGES: "off"
+        run: |
+          npx next dev -p 3600 > serveur-securite.log 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:3600/api/auth/moi && break; sleep 2; done
+          npm run test:securite || { tail -50 serveur-securite.log; exit 1; }
+          kill %1 || true
+
       - name: Build
         run: npm run build

@@ -517,5 +517,7 @@ const en: Record<string, string> = {
   "150 000 à 300 000 FCFA / mois": "150,000 to 300,000 FCFA / month",
   "300 000 à 600 000 FCFA / mois": "300,000 to 600,000 FCFA / month",
   "Plus de 600 000 FCFA / mois": "Over 600,000 FCFA / month",
+  "Afficher le mot de passe": "Show password",
+  "Masquer le mot de passe": "Hide password",
 };
 export default en;

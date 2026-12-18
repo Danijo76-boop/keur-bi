@@ -511,5 +511,7 @@ const ar: Record<string, string> = {
   "150 000 à 300 000 FCFA / mois": "من 150 000 إلى 300 000 فرنك / شهريًا",
   "300 000 à 600 000 FCFA / mois": "من 300 000 إلى 600 000 فرنك / شهريًا",
   "Plus de 600 000 FCFA / mois": "أكثر من 600 000 فرنك / شهريًا",
+  "Afficher le mot de passe": "إظهار كلمة المرور",
+  "Masquer le mot de passe": "إخفاء كلمة المرور",
 };
 export default ar;

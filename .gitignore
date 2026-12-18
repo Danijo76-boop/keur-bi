@@ -4,6 +4,8 @@ node_modules/
 # Build Next.js
 .next/
 .next-build/
+.next-securite/
+serveur-securite.log
 out/
 *.tsbuildinfo
 next-env.d.ts
