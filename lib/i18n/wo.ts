@@ -514,5 +514,7 @@ const wo: Record<string, string> = {
   "150 000 à 300 000 FCFA / mois": "150 000 ba 300 000 FCFA / weer",
   "300 000 à 600 000 FCFA / mois": "300 000 ba 600 000 FCFA / weer",
   "Plus de 600 000 FCFA / mois": "Ëpp 600 000 FCFA / weer",
+  "Afficher le mot de passe": "Wone baatu jàll bi",
+  "Masquer le mot de passe": "Nëbb baatu jàll bi",
 };
 export default wo;

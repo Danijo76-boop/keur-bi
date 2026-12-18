@@ -5,10 +5,12 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.32.2 → **1.33.0**
-- Simple correctif : 1.32.2 → **1.32.3**
+- Nouvelle fonctionnalité : 1.33.0 → **1.34.0**
+- Simple correctif : 1.33.0 → **1.33.1**
 
-## [1.32.2] — 2026-12-18
+## [1.33.0] — 2026-12-18
+
+Mot de passe : un œil au bout du champ affiche ou masque ce qui a été tapé (connexion, inscription, mot de passe oublié). Le mot de passe affiché n'est ni corrigé ni mis en majuscule par le téléphone.
 
 Tests de sécurité automatiques (`npm run test:securite`), lancés à chaque pull request :
 - 57 vérifications où un « pirate » essaie de tricher : montant modifié, durée inventée, paiement d'un autre, fausse notification Wave, paiement rejoué, abonnement ou mise en avant sans payer.

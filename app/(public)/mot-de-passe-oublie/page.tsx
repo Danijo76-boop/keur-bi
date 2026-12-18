@@ -2,9 +2,10 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { KeyRound, Lock, Mail } from "@/components/icones";
+import { KeyRound, Mail } from "@/components/icones";
 import { useAuth, motDePasseConforme } from "@/lib/auth";
 import ReglesMotDePasse from "@/components/ReglesMotDePasse";
+import ChampMotDePasse from "@/components/ChampMotDePasse";
 
 export default function MotDePasseOubliePage() {
   return (
@@ -141,29 +142,9 @@ function Formulaire() {
               placeholder="Code à 6 chiffres"
               className="border border-gray-200 rounded-lg px-3 py-2.5 text-center text-lg font-mono tracking-[0.3em] outline-none focus:border-navy"
             />
-            <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 focus-within:border-navy">
-              <Lock size={16} className="text-gray-400 shrink-0" />
-              <input
-                type="password"
-                value={motDePasse}
-                onChange={(e) => setMotDePasse(e.target.value)}
-                placeholder="Nouveau mot de passe"
-                autoComplete="new-password"
-                className="w-full text-sm outline-none"
-              />
-            </div>
+            <ChampMotDePasse valeur={motDePasse} onChange={setMotDePasse} placeholder="Nouveau mot de passe" autoComplete="new-password" />
             <ReglesMotDePasse motDePasse={motDePasse} email={email.trim()} />
-            <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 focus-within:border-navy">
-              <Lock size={16} className="text-gray-400 shrink-0" />
-              <input
-                type="password"
-                value={confirmation}
-                onChange={(e) => setConfirmation(e.target.value)}
-                placeholder="Confirmez le nouveau mot de passe"
-                autoComplete="new-password"
-                className="w-full text-sm outline-none"
-              />
-            </div>
+            <ChampMotDePasse valeur={confirmation} onChange={setConfirmation} placeholder="Confirmez le nouveau mot de passe" autoComplete="new-password" />
             {erreur && (
               <p role="alert" className="text-red text-xs">
                 {erreur}

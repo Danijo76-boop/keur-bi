@@ -3,11 +3,12 @@ import { useLangue } from "@/lib/i18n/client";
 import { tx } from "@/lib/i18n";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Mail, Lock, User as UserIcon, Phone, MessageCircle } from "@/components/icones";
+import { Mail, User as UserIcon, Phone, MessageCircle } from "@/components/icones";
 import { suiteSure } from "@/lib/acces";
 import Link from "next/link";
 import { useAuth, motDePasseConforme, type Canal, type EtapeOTP } from "@/lib/auth";
 import ReglesMotDePasse from "@/components/ReglesMotDePasse";
+import ChampMotDePasse from "@/components/ChampMotDePasse";
 import { PROFILS, PROFILS_DEMANDABLES, verifierInfosProfil, type ProfilDemandable } from "@/lib/profils";
 
 export default function ConnexionPage() {
@@ -162,17 +163,12 @@ function Formulaire() {
               className="w-full text-sm outline-none"
             />
           </div>
-          <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 focus-within:border-navy">
-            <Lock size={16} className="text-gray-400 shrink-0" />
-            <input
-              type="password"
-              value={motDePasse}
-              onChange={(e) => setMotDePasse(e.target.value)}
-              placeholder={t("Mot de passe")}
-              autoComplete={mode === "inscription" ? "new-password" : "current-password"}
-              className="w-full text-sm outline-none"
-            />
-          </div>
+          <ChampMotDePasse
+            valeur={motDePasse}
+            onChange={setMotDePasse}
+            placeholder={t("Mot de passe")}
+            autoComplete={mode === "inscription" ? "new-password" : "current-password"}
+          />
 
           {mode === "inscription" && <ReglesMotDePasse motDePasse={motDePasse} email={email.trim()} />}
           {mode === "connexion" && (

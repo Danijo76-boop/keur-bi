@@ -37,6 +37,7 @@ import {
   DeviceMobile as PDeviceMobile,
   EnvelopeSimple as PEnvelopeSimple,
   Eye as PEye,
+  EyeSlash as PEyeSlash,
   FileMagnifyingGlass as PFileMagnifyingGlass,
   FileText as PFileText,
   FileXls as PFileXls,
@@ -149,6 +150,7 @@ export const Columns2 = icone(PColumns);
 export const Compass = icone(PCompass);
 export const CreditCard = icone(PCreditCard);
 export const Eye = icone(PEye);
+export const EyeOff = icone(PEyeSlash);
 export const FileCheck = icone(PCertificate);
 export const FileClock = icone(PHourglassMedium);
 export const FileSearch = icone(PFileMagnifyingGlass);
