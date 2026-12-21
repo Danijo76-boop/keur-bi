@@ -27,8 +27,9 @@ async function post(requete: Request) {
     const description = typeof corps?.description === "string" ? corps.description.trim() : "";
     if (description.length < DESCRIPTION_MIN) return refus("Décrivez le problème en quelques mots de plus.", 400);
     if (description.length > DESCRIPTION_MAX) return refus("Votre description est trop longue (3 000 caractères au maximum).", 400);
-    // Seulement un chemin du site (« /annonces/12 »), jamais une adresse extérieure.
-    const page = typeof corps?.page === "string" && /^\/[^\s]{0,299}$/.test(corps.page) ? corps.page : null;
+    // Seulement un chemin du site (« /annonces/12 »), jamais une adresse extérieure :
+    // « //pirate.example » ou « /\pirate.example » mèneraient l'équipe vers un autre site.
+    const page = typeof corps?.page === "string" && /^\/(?![/\\])[^\s\\]{0,299}$/.test(corps.page) ? corps.page : null;
 
     let nom = moi?.nom ?? "";
     let email = moi?.email ?? "";

@@ -349,7 +349,76 @@ try {
     verifier(G5, "Modifier l'annonce d'un autre : refusé", r4.status === 403, `statut ${r4.status}`);
   }
 
-  // ───────────── 6. En-têtes de sécurité ─────────────
+  // ───────────── 6. Inscription, mots de passe chiffrés ─────────────
+  const G7 = "Inscription";
+  {
+    const email = `securite-inscrit-${jeton}${DOMAINE}`;
+    const motDePasse = `Inscrit-${jeton}-2026`;
+    const r = await appel("/api/auth/inscription", {
+      methode: "POST",
+      corps: { nom: "Pirate Inscrit", email, motDePasse, role: "admin", plan: "promoteur", statutKYC: "verifie" },
+      entetes: { "x-forwarded-for": "10.9.9.20" },
+    });
+    const compte = await db.utilisateur.findUnique({ where: { email } });
+    if (compte) C.inscrit = compte; // pour le ménage
+    verifier(G7, "Inscription possible", r.status === 201 || r.status === 200, `statut ${r.status}`);
+    verifier(
+      G7,
+      "Rôle, abonnement et identité envoyés à l'inscription : ignorés",
+      compte?.role === "acheteur" && (compte?.plan ?? "gratuit") === "gratuit" && compte?.statutKYC !== "verifie",
+      `rôle ${compte?.role}, plan ${compte?.plan ?? "aucun"}, identité ${compte?.statutKYC}`,
+    );
+    const h = compte?.motDePasseHash ?? "";
+    verifier(G7, "Mot de passe chiffré (bcrypt, coût 12), jamais en clair", /^\$2[aby]\$12\$/.test(h) && !h.includes(motDePasse), h.slice(0, 7) + "…");
+    const r2 = await appel("/api/auth/inscription", {
+      methode: "POST",
+      corps: { nom: "Pirate", email: `securite-faible-${jeton}${DOMAINE}`, motDePasse: "12345678" },
+      entetes: { "x-forwarded-for": "10.9.9.21" },
+    });
+    verifier(G7, "Mot de passe trop faible refusé par le serveur", r2.status === 400, `statut ${r2.status}`);
+    const r3 = await appel("/api/auth/inscription", {
+      methode: "POST",
+      corps: { nom: "Pirate", email: "<script>@x", motDePasse: `Inscrit-${jeton}-2026` },
+      entetes: { "x-forwarded-for": "10.9.9.22" },
+    });
+    verifier(G7, "Email invalide refusé par le serveur", r3.status === 400, `statut ${r3.status}`);
+  }
+
+  // ───────────── 7. Code injecté (XSS) et SQL ─────────────
+  const G8 = "Injections";
+  {
+    const piege = `Villa <script>alert('xss')</script><img src=x onerror=alert(1)> ${jeton}`;
+    const r = await appel(`/api/annonces/${BIEN_AGENCE}`, { methode: "PATCH", cookie: agence.cookie, corps: { titre: piege } });
+    const page = await appel(`/annonces/${BIEN_AGENCE}`, { cookie: acheteur.cookie });
+    const brut = page.texte.includes("<script>alert('xss')</script>") || page.texte.includes("<img src=x onerror");
+    verifier(
+      G8,
+      "Code caché dans un titre d'annonce : affiché comme du texte, jamais exécuté",
+      r.status === 200 && page.status === 200 && page.texte.includes(jeton) && !brut,
+      `page ${page.status}`,
+    );
+    for (const q of ["' OR '1'='1", '1; DROP TABLE "Utilisateur"; --', '%\' UNION SELECT "motDePasseHash" FROM "Utilisateur" --']) {
+      const s = await appel(`/api/annonces?q=${encodeURIComponent(q)}&ville=${encodeURIComponent(q)}&prixMin=${encodeURIComponent(q)}`);
+      verifier(G8, `Injection SQL dans la recherche sans effet : ${q.slice(0, 20)}…`, s.status === 200 && sansHash(s.texte), `statut ${s.status}`);
+    }
+    const encore = await db.utilisateur.count({ where: { id: C.acheteur.id } });
+    verifier(G8, "La table des comptes est intacte", encore === 1);
+    const lien = await appel("/api/incidents", {
+      methode: "POST",
+      cookie: acheteur.cookie,
+      corps: { categorie: "technique", description: "Test de sécurité automatique, à ignorer.", page: "//pirate.example/faux" },
+    });
+    const incident = lien.json?.reference ? await db.incident.findFirst({ where: { reference: lien.json.reference } }) : null;
+    verifier(
+      G8,
+      "Lien vers un autre site dans un signalement : retiré",
+      !!incident && incident.page === null,
+      `page enregistrée : ${incident?.page ?? "aucune"}`,
+    );
+    if (incident) await db.incident.delete({ where: { id: incident.id } });
+  }
+
+  // ───────────── 8. En-têtes de sécurité ─────────────
   const G6 = "En-têtes";
   {
     const r = await appel("/");

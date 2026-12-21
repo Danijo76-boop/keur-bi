@@ -5,8 +5,16 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.33.0 → **1.34.0**
-- Simple correctif : 1.33.0 → **1.33.1**
+- Nouvelle fonctionnalité : 1.33.1 → **1.34.0**
+- Simple correctif : 1.33.1 → **1.33.2**
+
+## [1.33.1] — 2026-12-21
+
+Audit de sécurité complet :
+- Signalement d'incident : un lien vers un autre site (« //pirate.example ») n'est plus accepté comme page du site.
+- Paquets : 2 failles corrigées dans les outils de développement (cross-spawn, minimatch) ; correctifs appliqués à Next.js 15.5.31, React 19.3.1 et au SDK Anthropic. `npm audit` : 0 faille. Aucun paquet inutile.
+- Historique Git : 108 commits analysés avec gitleaks et une recherche des clés Resend, Anthropic, Wave, GitHub, AWS et Neon : aucune clé n'a fuité.
+- Tests de sécurité : 68 vérifications (11 nouvelles) : inscription (rôle imposé ignoré, mot de passe chiffré bcrypt coût 12, mot de passe faible refusé), code caché dans un titre (XSS), injections SQL dans la recherche, lien extérieur dans un signalement.
 
 ## [1.33.0] — 2026-12-18
 
