@@ -1,6 +1,6 @@
 {
   "name": "keur-bi",
-  "version": "1.33.1",
+  "version": "1.33.2",
   "private": true,
   "scripts": {
     "predev": "node scripts/base-locale.mjs",
@@ -37,6 +37,7 @@
     "react": "^19.1.10",
     "react-dom": "^19.1.10",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

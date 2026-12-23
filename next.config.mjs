@@ -28,6 +28,9 @@ const csp = [
   ...(developpement ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
+// Fichiers envoyés (photos) : aucune ressource, aucun script, et page isolée.
+const CSP_FICHIERS = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox";
+
 const enTetesSecurite = [
   { key: "Content-Security-Policy", value: csp },
   // Interdit d'afficher le site dans un cadre d'un autre site (protection contre le « clickjacking »).
@@ -56,7 +59,14 @@ const nextConfig = {
     ],
   },
   async headers() {
-    return [{ source: "/:path*", headers: enTetesSecurite }];
+    // Les fichiers envoyés par les utilisateurs reçoivent une politique bien plus stricte que les pages :
+    // rien ne peut s'y exécuter, même ouverts seuls dans un onglet (« sandbox »). La règle générale ne doit pas
+    // l'écraser : elle s'applique donc à tout sauf à /api/fichiers/.
+    const sansCSP = enTetesSecurite.filter((e) => e.key !== "Content-Security-Policy");
+    return [
+      { source: "/((?!api/fichiers/).*)", headers: enTetesSecurite },
+      { source: "/api/fichiers/:id*", headers: [...sansCSP, { key: "Content-Security-Policy", value: CSP_FICHIERS }] },
+    ];
   },
 };
 

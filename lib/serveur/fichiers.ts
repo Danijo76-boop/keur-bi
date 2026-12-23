@@ -1,5 +1,6 @@
 import "server-only";
 import { randomBytes } from "crypto";
+import sharp from "sharp";
 import { db } from "./db";
 import { verifierImage } from "./moderation-image";
 
@@ -42,6 +43,29 @@ export function formatReel(donnees: Buffer): { type: string; extension: string }
   return FORMATS.find((f) => f.test(donnees));
 }
 
+/* ── Reconstruction de l'image ──
+   Un fichier peut être à la fois une vraie image et une cachette : du code (« <script>… ») glissé dans un bloc
+   de commentaire ou de métadonnées passe le contrôle du format. Chaque image est donc redessinée à partir de
+   ses seuls pixels : tout le reste disparaît (code caché, commentaires, position GPS, modèle du téléphone…).
+   Une image que la bibliothèque ne sait pas lire entièrement est refusée. */
+const PIXELS_MAX = 40_000_000; // 40 millions de pixels : refuse les « bombes » d'image qui épuiseraient la mémoire
+const COTE_MAX = 4000; // les photos plus grandes sont réduites : inutile de stocker davantage pour une annonce
+
+export async function reconstruireImage(donnees: Buffer, type: string): Promise<Buffer | null> {
+  try {
+    const image = sharp(donnees, { failOn: "warning", limitInputPixels: PIXELS_MAX, animated: false })
+      .rotate() // applique l'orientation du téléphone avant de jeter les métadonnées
+      .resize({ width: COTE_MAX, height: COTE_MAX, fit: "inside", withoutEnlargement: true });
+    // Sans withMetadata() ni withExif(), sharp n'écrit aucune métadonnée dans le nouveau fichier.
+    if (type === "image/jpeg") return await image.jpeg({ quality: 86, mozjpeg: true }).toBuffer();
+    if (type === "image/png") return await image.png({ compressionLevel: 9 }).toBuffer();
+    if (type === "image/webp") return await image.webp({ quality: 86 }).toBuffer();
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 // Nom donné par le serveur : 32 caractères aléatoires et l'extension du format réel. Le nom d'origine n'est jamais gardé.
 export const nomFichier = (extension: string) => `${randomBytes(16).toString("hex")}.${extension}`;
 
@@ -49,22 +73,32 @@ export type ResultatImage = { ok: true; url: string } | { ok: false; erreur: str
 
 // Reçoit une image encodée (« data:image/jpeg;base64,… ») et renvoie l'adresse où elle sera servie.
 export async function enregistrerImage(dataUrl: string, auteurId: string): Promise<ResultatImage> {
-  const m = /^data:(image\/[a-z]+);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
-  if (!m) return { ok: false, erreur: "Image illisible." };
-  const donnees = Buffer.from(m[2], "base64");
+  // L'en-tête est lu à part : une expression régulière sur plusieurs millions de caractères fait tomber le serveur.
+  const virgule = dataUrl.indexOf(",");
+  const entete = /^data:(image\/[a-z]+);base64$/.exec(dataUrl.slice(0, Math.max(0, virgule)));
+  if (virgule < 0 || !entete) return { ok: false, erreur: "Image illisible." };
+  const base64 = dataUrl.slice(virgule + 1);
+  // Taille vérifiée avant de décoder quoi que ce soit (4 caractères base64 = 3 octets).
+  if (Math.floor((base64.length * 3) / 4) > TAILLE_MAX_IMAGE + 2) return { ok: false, erreur: "Image trop lourde (5 Mo au maximum)." };
+  const donnees = Buffer.from(base64, "base64");
+  // Base64 strict : un caractère étranger est ignoré par le décodeur, on le détecte en réencodant.
+  if (donnees.toString("base64").replace(/=+$/, "") !== base64.replace(/=+$/, "")) return { ok: false, erreur: "Image illisible." };
   if (donnees.length === 0) return { ok: false, erreur: "Image vide." };
   if (donnees.length > TAILLE_MAX_IMAGE) return { ok: false, erreur: "Image trop lourde (5 Mo au maximum)." };
+  const annonce = entete[1];
   const format = formatReel(donnees);
   if (!format) return { ok: false, erreur: "Format non accepté : JPG, PNG ou WebP uniquement." };
   // Le type annoncé doit correspondre au contenu réel (un PNG annoncé comme JPEG est suspect).
-  if (m[1] !== format.type && !(m[1] === "image/jpg" && format.type === "image/jpeg"))
+  if (annonce !== format.type && !(annonce === "image/jpg" && format.type === "image/jpeg"))
     return { ok: false, erreur: "Le contenu du fichier ne correspond pas à son format." };
   const type = format.type;
+  const propre = await reconstruireImage(donnees, type);
+  if (!propre || formatReel(propre)?.type !== type) return { ok: false, erreur: "Image abîmée ou illisible : essayez avec une autre photo." };
   // Contenu sexuel, violent, choquant ou données personnelles : refusé avant tout enregistrement.
-  const verdict = await verifierImage(donnees, type);
+  const verdict = await verifierImage(propre, type);
   if (!verdict.ok) return { ok: false, erreur: verdict.erreur, motifs: verdict.motifs };
   const fichier = await db.fichier.create({
-    data: { id: nomFichier(format.extension), type, taille: donnees.length, donnees, auteurId },
+    data: { id: nomFichier(format.extension), type, taille: propre.length, donnees: new Uint8Array(propre), auteurId },
     select: { id: true },
   });
   return { ok: true, url: PREFIXE_URL + fichier.id };

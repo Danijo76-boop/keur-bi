@@ -5,8 +5,16 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.33.1 → **1.34.0**
-- Simple correctif : 1.33.1 → **1.33.2**
+- Nouvelle fonctionnalité : 1.33.2 → **1.34.0**
+- Simple correctif : 1.33.2 → **1.33.3**
+
+## [1.33.2] — 2026-12-23
+
+Photos envoyées : sécurité renforcée.
+- Chaque photo est redessinée à partir de ses seuls pixels (bibliothèque sharp) : un code caché dans l'image (« <script>… » dans un commentaire ou des métadonnées) est supprimé, ainsi que la position GPS, le modèle du téléphone et les autres métadonnées. Une image illisible ou une « bombe » d'image (dimensions gigantesques) est refusée ; les photos de plus de 4000 pixels de côté sont réduites.
+- Les photos sont de nouveau servies en mode verrouillé (« sandbox ») : la règle de sécurité générale des pages écrasait la règle stricte des fichiers.
+- Une grande photo (vers 4-5 Mo) faisait tomber l'envoi (erreur 503) : l'en-tête est maintenant lu à part et la taille vérifiée avant le décodage.
+- Tests : 7 nouveaux tests de reconstruction et 6 nouvelles attaques dans `npm run test:securite` (74 vérifications).
 
 ## [1.33.1] — 2026-12-21
 
