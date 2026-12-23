@@ -5,8 +5,12 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.35.0 → **1.36.0**
-- Simple correctif : 1.35.0 → **1.35.1**
+- Nouvelle fonctionnalité : 1.35.1 → **1.36.0**
+- Simple correctif : 1.35.1 → **1.35.2**
+
+## [1.35.1] — 2026-12-23
+
+Logo aux couleurs du site : même dessin, fond bleu nuit, maison et clé corail, poignée de main corail clair et blanche. Appliqué au logo du site, à l'icône de l'onglet, à l'icône iPhone et aux icônes de l'application installée.
 
 ## [1.35.0] — 2026-12-23
 
