@@ -206,6 +206,8 @@ model Fichier {
   taille   Int
   donnees  Bytes
   auteurId String?
+  // Pièce d'identité (dossier KYC) : jamais servie publiquement, seulement à son auteur et à l'équipe de vérification.
+  prive    Boolean  @default(false)
   creeLe   DateTime @default(now())
 
   @@index([auteurId])

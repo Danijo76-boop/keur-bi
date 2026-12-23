@@ -65,7 +65,7 @@ export default function BarreMobile() {
       <div aria-hidden className="lg:hidden h-[calc(4rem+env(safe-area-inset-bottom))] bg-navy-dark print:hidden" />
       <nav
         aria-label={t("Navigation principale")}
-        className="lg:hidden fixed inset-x-0 bottom-0 z-[60] bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(27,42,74,0.08)] pb-[env(safe-area-inset-bottom)] print:hidden"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-[60] bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] pb-[env(safe-area-inset-bottom)] print:hidden"
       >
         <div className="flex items-stretch h-16 max-w-lg mx-auto">
           {gauche.map(onglet)}

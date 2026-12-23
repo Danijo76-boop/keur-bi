@@ -98,7 +98,7 @@ export default function QuartiersPage() {
               href={`/annonces?region=${encodeURIComponent(q.region)}&quartier=${encodeURIComponent(q.nom)}`}
               className="card card-hover group flex flex-col"
             >
-              <div className="relative h-36 bg-gradient-to-br from-navy to-navy-dark overflow-hidden">
+              <div className="relative h-36 bg-gradient-to-br from-zinc-800 to-navy-dark overflow-hidden">
                 {!q.photo.startsWith("data:") && (
                   // Photo libre (lien ou image envoyée) : next/image exigerait de déclarer chaque domaine à l'avance.
                   // eslint-disable-next-line @next/next/no-img-element

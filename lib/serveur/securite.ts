@@ -21,6 +21,7 @@ export const LIMITES = {
   blocageConnexionAdresse: { max: 1, fenetreMs: 15 * 60_000 },
   inscription: { max: 10, fenetreMs: 60 * 60_000 },
   fichier: { max: 60, fenetreMs: 60 * 60_000 },
+  pieceIdentite: { max: 20, fenetreMs: 60 * 60_000 },
   publication: { max: 20, fenetreMs: 24 * 60 * 60_000 },
   rapportNavigateur: { max: 30, fenetreMs: 10 * 60_000 },
   alerte: { max: 30, fenetreMs: 60 * 60_000 },

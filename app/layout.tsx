@@ -25,11 +25,11 @@ import { infosLangue, traducteur } from "@/lib/i18n";
 // Polices incluses dans le projet (app/polices, licence OFL) : la construction du site ne dépend plus de
 // Google Fonts, dont les pannes passagères faisaient échouer les déploiements. Rendu identique.
 const inter = localFont({ src: "./polices/inter-latin-variable.woff2", weight: "100 900", display: "swap", variable: "--font-inter" });
+// Titres : Syne, large et géométrique (charte « nuit & orange »).
 const display = localFont({
   src: [
-    { path: "./polices/plus-jakarta-sans-latin-600.woff2", weight: "600" },
-    { path: "./polices/plus-jakarta-sans-latin-700.woff2", weight: "700" },
-    { path: "./polices/plus-jakarta-sans-latin-800.woff2", weight: "800" },
+    { path: "./polices/syne-latin-variable.woff2", weight: "400 800" },
+    { path: "./polices/syne-latin-ext-variable.woff2", weight: "400 800" },
   ],
   display: "swap",
   variable: "--font-display",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 
 // Couleur de la barre du navigateur et de l'application installée sur téléphone.
 export const viewport: Viewport = {
-  themeColor: "#1B2A4A",
+  themeColor: "#0B0B0C",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -78,7 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {process.env.ANTHROPIC_API_KEY && <Assistant />}
             <InstallerApplication />
             <footer className="relative bg-navy-dark text-white/60 text-sm pt-12 pb-8 mt-20 print:hidden">
-              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold via-gold-light to-blue" />
+              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold via-gold-light to-gold-dark" />
               <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-8">
                 <div className="max-w-xs">
                   <div className="flex items-center gap-2.5 mb-2">

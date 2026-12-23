@@ -67,7 +67,10 @@ const FAQ = [
 export default function GuidesPage() {
   return (
     <div>
-      <section className="text-white" style={{ background: "linear-gradient(135deg, #1B2A4A 0%, #1B4F72 60%, #2E86AB 100%)" }}>
+      <section
+        className="text-white"
+        style={{ background: "radial-gradient(90% 120% at 85% 0%, rgba(255,107,26,0.32) 0%, rgba(255,107,26,0.08) 35%, #0B0B0C 70%)" }}
+      >
         <div className="max-w-5xl mx-auto px-4 py-12">
           <span className="text-xs font-bold text-gold tracking-wide">GUIDE COMPLET</span>
           <h1 className="titre-page text-white md:text-4xl mt-2 mb-3">Acheter un terrain au Sénégal en toute sécurité</h1>

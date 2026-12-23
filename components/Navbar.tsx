@@ -207,7 +207,7 @@ export default function Navbar() {
     <header
       ref={barre}
       // Application installée sur iPhone : l'en-tête passe sous la barre d'état (heure, batterie) sans la recouvrir.
-      className="sticky top-0 z-[60] bg-navy-dark/95 backdrop-blur-md border-b border-white/10 shadow-eleve print:hidden pt-[env(safe-area-inset-top)]"
+      className="sticky top-0 z-[60] bg-navy-dark/90 backdrop-blur-md border-b border-white/[0.08] print:hidden pt-[env(safe-area-inset-top)]"
     >
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         {/* Logo */}
@@ -237,7 +237,7 @@ export default function Navbar() {
                   aria-expanded={ouverte}
                   aria-haspopup="true"
                   onClick={() => setRubriqueOuverte(ouverte ? null : r.id)}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-full transition-colors ${ouverte || active ? "bg-white/10 text-white" : "hover:text-white hover:bg-white/5"}`}
+                  className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border transition-colors ${ouverte || active ? "bg-white/[0.08] border-white/10 text-white" : "border-transparent hover:text-white hover:bg-white/5"}`}
                 >
                   {t(r.label)}
                   <ChevronDown size={14} className={`transition-transform ${ouverte ? "rotate-180" : ""}`} />
@@ -246,7 +246,7 @@ export default function Navbar() {
                   // Le pt-3 garde la souris « dans » le menu entre le bouton et le panneau.
                   <div className={`absolute top-full pt-3 z-50 ${r.entrees.length > 4 ? "left-0" : "left-1/2 -translate-x-1/2"}`}>
                     <div
-                      className={`bg-white rounded-2xl border border-gray-100 shadow-[0_24px_48px_-16px_rgba(27,42,74,0.45)] p-2 grid gap-0.5 animate-[apparition_0.15s_ease-out] ${r.entrees.length > 4 ? "grid-cols-2 w-[34rem]" : "w-72"}`}
+                      className={`bg-white rounded-2xl border border-gray-100 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)] p-2 grid gap-0.5 animate-[apparition_0.15s_ease-out] ${r.entrees.length > 4 ? "grid-cols-2 w-[34rem]" : "w-72"}`}
                     >
                       {r.entrees.map((e) => (
                         <Link
@@ -312,7 +312,7 @@ export default function Navbar() {
                 <ChevronDown size={14} className={`transition-transform ${menuCompte ? "rotate-180" : ""}`} />
               </button>
               {menuCompte && (
-                <div className="absolute end-0 mt-2 w-56 bg-white rounded-2xl shadow-[0_20px_40px_-16px_rgba(27,42,74,0.35)] border border-gray-100 py-1.5 text-sm text-gray-700 z-50 overflow-hidden animate-[apparition_0.15s_ease-out]">
+                <div className="absolute end-0 mt-2 w-56 bg-white rounded-2xl shadow-[0_20px_40px_-16px_rgba(0,0,0,0.35)] border border-gray-100 py-1.5 text-sm text-gray-700 z-50 overflow-hidden animate-[apparition_0.15s_ease-out]">
                   <div className="px-4 py-2 border-b border-gray-100">
                     <div className="font-semibold text-gray-900 truncate">{user.nom}</div>
                     <div className="text-xs text-gray-400 truncate">{user.email}</div>

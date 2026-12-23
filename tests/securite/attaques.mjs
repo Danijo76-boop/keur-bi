@@ -100,6 +100,7 @@ const BIEN_AGENCE = (await annonce(C.agence, 1)).id;
 const BIEN_AGENT = (await annonce(C.agent, 2)).id;
 
 const acheteur = await connexion(C.acheteur.email);
+const acheteur2 = await connexion(C.acheteur2.email);
 const agence = await connexion(C.agence.email);
 const agent = await connexion(C.agent.email);
 const notaire = await connexion(C.notaire.email);
@@ -388,6 +389,85 @@ try {
     verifier(G5, "Envoi de fichier par un acheteur : refusé", r3.status === 403, `statut ${r3.status}`);
     const r4 = await appel(`/api/annonces/${BIEN_AGENCE}`, { methode: "PATCH", cookie: agent.cookie, corps: { titre: "Annonce piratée par un autre" } });
     verifier(G5, "Modifier l'annonce d'un autre : refusé", r4.status === 403, `statut ${r4.status}`);
+  }
+
+  // ───────────── 5 bis. Pièces d'identité (privées) ─────────────
+  const G9 = "Pièces d'identité";
+  {
+    const piece = async (texteCache = "") => {
+      const photo = await sharp({ create: { width: 120, height: 80, channels: 3, background: "#ddd" } })
+        .jpeg()
+        .withExif({ IFD3: { GPSLatitudeRef: "N", GPSLatitude: "14/1 41/1 0/1" } })
+        .toBuffer();
+      const code = Buffer.from(texteCache);
+      const data = texteCache ? Buffer.concat([photo.subarray(0, 2), Buffer.from([0xff, 0xfe, 0, code.length + 2]), code, photo.subarray(2)]) : photo;
+      return { dataUrl: "data:image/jpeg;base64," + data.toString("base64") };
+    };
+    const anonymeEnvoi = await appel("/api/kyc/pieces", { methode: "POST", corps: await piece() });
+    verifier(G9, "Envoi sans être connecté : refusé", anonymeEnvoi.status === 401, `statut ${anonymeEnvoi.status}`);
+    const csrf = await appel("/api/kyc/pieces", { methode: "POST", cookie: acheteur.cookie, origine: "https://pirate.example", corps: await piece() });
+    verifier(G9, "Envoi depuis un autre site (CSRF) : refusé", csrf.status === 403, `statut ${csrf.status}`);
+
+    const pieges = await appel("/api/kyc/pieces", { methode: "POST", cookie: acheteur.cookie, corps: await piece("<script>alert(document.cookie)</script>") });
+    verifier(G9, "Pièce envoyée par son titulaire : acceptée", pieges.status === 201, `statut ${pieges.status}`);
+    const url = pieges.json?.url ?? "/api/fichiers/absent.jpg";
+    const pdf = await appel("/api/kyc/pieces", {
+      methode: "POST",
+      cookie: acheteur.cookie,
+      corps: { dataUrl: "data:image/jpeg;base64," + Buffer.from("%PDF-1.7 <script>").toString("base64") },
+    });
+    verifier(G9, "Faux document (PDF déguisé) : refusé", pdf.status === 400, `statut ${pdf.status}`);
+
+    const lire = (cookie) => fetch(BASE + url, { headers: cookie ? { cookie } : {} });
+    const anonyme = await lire();
+    verifier(G9, "Pièce ouverte sans être connecté : introuvable", anonyme.status === 404, `statut ${anonyme.status}`);
+    const autre = await lire(acheteur2.cookie);
+    verifier(G9, "Pièce ouverte par un autre utilisateur : introuvable", autre.status === 404, `statut ${autre.status}`);
+    const vendeur = await lire(agence.cookie);
+    verifier(G9, "Pièce ouverte par une agence : introuvable", vendeur.status === 404, `statut ${vendeur.status}`);
+    const titulaire = await lire(acheteur.cookie);
+    const octets = Buffer.from(await titulaire.arrayBuffer());
+    verifier(G9, "Pièce ouverte par son titulaire : autorisée", titulaire.status === 200, `statut ${titulaire.status}`);
+    verifier(
+      G9,
+      "Pièce jamais gardée en cache",
+      (titulaire.headers.get("cache-control") ?? "").includes("no-store"),
+      titulaire.headers.get("cache-control") ?? "",
+    );
+    verifier(G9, "Code caché et GPS retirés de la pièce", !octets.includes("<script") && (await sharp(octets).metadata()).exif === undefined);
+    const equipe = await lire(moderateur.cookie);
+    verifier(G9, "Pièce ouverte par l'équipe de vérification : autorisée", equipe.status === 200, `statut ${equipe.status}`);
+
+    // Dossier : chaque pièce doit être une pièce privée de la personne elle-même.
+    const autrePiece = (await appel("/api/kyc/pieces", { methode: "POST", cookie: acheteur2.cookie, corps: await piece() })).json?.url;
+    const dossier = (pieces) => ({ email: C.acheteur.email, patch: { statutKYC: "en_attente", kyc: { typeDocument: "CNI", numeroDocument: "1", ...pieces } } });
+    const vol = await appel("/api/utilisateurs", {
+      methode: "PATCH",
+      cookie: acheteur.cookie,
+      corps: dossier({ recto: autrePiece, verso: url, selfie: url, justificatif: url }),
+    });
+    verifier(G9, "Dossier avec la pièce de quelqu'un d'autre : refusé", vol.status === 400, `statut ${vol.status}`);
+    const exterieur = await appel("/api/utilisateurs", {
+      methode: "PATCH",
+      cookie: acheteur.cookie,
+      corps: dossier({ recto: "https://pirate.example/x.jpg", verso: url, selfie: url, justificatif: url }),
+    });
+    verifier(G9, "Dossier avec une adresse extérieure : refusé", exterieur.status === 400, `statut ${exterieur.status}`);
+    const incomplet = await appel("/api/utilisateurs", { methode: "PATCH", cookie: acheteur.cookie, corps: dossier({ recto: url }) });
+    verifier(G9, "Dossier incomplet : refusé", incomplet.status === 400, `statut ${incomplet.status}`);
+    const brouillon = (await appel("/api/kyc/pieces", { methode: "POST", cookie: acheteur.cookie, corps: await piece() })).json?.url;
+    const ok = await appel("/api/utilisateurs", {
+      methode: "PATCH",
+      cookie: acheteur.cookie,
+      corps: dossier({ recto: url, verso: url, selfie: url, justificatif: url }),
+    });
+    verifier(G9, "Dossier complet avec ses propres pièces : accepté", ok.status === 200, `statut ${ok.status}`);
+    const restant = brouillon ? await db.fichier.count({ where: { id: brouillon.split("/").pop() } }) : -1;
+    verifier(G9, "Pièces inutilisées supprimées après l'envoi du dossier", restant === 0, `${restant} restante(s)`);
+    const apres = await appel("/api/kyc/pieces", { methode: "POST", cookie: acheteur.cookie, corps: await piece() });
+    verifier(G9, "Nouvel envoi pendant la revue du dossier : refusé", apres.status === 400, `statut ${apres.status}`);
+    const fuite = await appel("/api/utilisateurs", { cookie: acheteur2.cookie });
+    verifier(G9, "Le dossier n'apparaît pas aux autres utilisateurs", !fuite.texte.includes(url), `statut ${fuite.status}`);
   }
 
   // ───────────── 6. Inscription, mots de passe chiffrés ─────────────

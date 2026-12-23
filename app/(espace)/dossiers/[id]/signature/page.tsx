@@ -42,7 +42,7 @@ function Pad({ onChange }: { onChange: (dataUrl: string | null) => void }) {
     const { x, y } = position(e);
     ctx.lineWidth = 2.5;
     ctx.lineCap = "round";
-    ctx.strokeStyle = "#1B2A4A";
+    ctx.strokeStyle = "#111113";
     ctx.lineTo(x, y);
     ctx.stroke();
   }

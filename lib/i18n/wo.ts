@@ -444,6 +444,7 @@ const wo: Record<string, string> = {
   "Voir des biens similaires": "Xool kër yu ni mel",
   "Voir le profil de l'agence →": "Xool profil ajaas bi →",
   "Voir le rapport de vérification TF": "Xool rapport saytu TF bi",
+  "Parler à un conseiller": "Waxtaan ak benn ndimbal",
   "Voir les annonces": "Xool yéenekaay yi",
   "Voir les tarifs agence": "Xool njëgu ajaas yi",
   "Voir mon dossier": "Xool sama dossier",

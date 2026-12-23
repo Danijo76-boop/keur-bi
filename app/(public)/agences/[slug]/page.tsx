@@ -58,7 +58,7 @@ export default function AgencePage() {
   return (
     <div>
       {/* Hero agence */}
-      <div className="h-40 w-full" style={{ background: "linear-gradient(135deg, #1B4F72 0%, #2E86AB 50%, #1A5E20 100%)" }} />
+      <div className="h-40 w-full" style={{ background: "linear-gradient(135deg, #0B0B0C 0%, #3a1a08 55%, #F25A0F 100%)" }} />
 
       <div className="max-w-7xl mx-auto px-4">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 -mt-8 mb-6 flex flex-col md:flex-row gap-5 items-start">

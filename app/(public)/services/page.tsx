@@ -57,7 +57,7 @@ export default function ServicesPage() {
           return (
             <div key={s.id} className={`card p-6 flex flex-col ${s.id === "pack_diaspora" ? "ring-2 ring-gold" : ""}`}>
               <div className="flex items-start justify-between gap-3 mb-4">
-                <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-navy to-navy-dark text-gold flex items-center justify-center"><Icone size={22} /></span>
+                <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-zinc-800 to-navy-dark text-gold flex items-center justify-center"><Icone size={22} /></span>
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-navy/10 text-navy">{s.pour === "Tous" ? "Acheteur et vendeur" : s.pour}</span>
               </div>
               <h2 className="font-bold text-gray-900 text-lg leading-snug">{s.titre}</h2>

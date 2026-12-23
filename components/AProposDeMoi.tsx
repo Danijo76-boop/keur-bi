@@ -72,7 +72,7 @@ export default function AProposDeMoi({ user, onModifier }: { user: User; onModif
         </button>
       </div>
 
-      <div className="card rounded-3xl shadow-[0_6px_24px_-8px_rgba(27,42,74,0.25)] px-6 pt-8 pb-6 flex flex-col items-center text-center max-w-sm">
+      <div className="card rounded-3xl shadow-[0_6px_24px_-8px_rgba(0,0,0,0.25)] px-6 pt-8 pb-6 flex flex-col items-center text-center max-w-sm">
         <div className="relative mb-6">
           <Avatar nom={user.nom} photo={user.photo} className={`w-32 h-32 text-6xl ${envoi ? "opacity-60" : ""}`} />
           <button

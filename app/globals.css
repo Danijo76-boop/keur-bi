@@ -11,7 +11,7 @@
   }
   body {
     @apply font-sans text-gray-800 antialiased;
-    background-color: #f7f5f0;
+    background-color: #f6f5f3;
   }
   h1,
   h2,
@@ -22,8 +22,12 @@
   h2 {
     letter-spacing: -0.02em;
   }
+  /* Syne s'élargit beaucoup au-delà du gras : les titres restent en gras (700), comme sur la maquette. */
+  :is(h1, h2, h3, .font-display):is(.font-extrabold, .font-black) {
+    font-weight: 700;
+  }
   ::selection {
-    background: rgba(240, 165, 0, 0.3);
+    background: rgba(255, 107, 26, 0.35);
   }
 
   /* iPhone : un champ dont le texte fait moins de 16 px déclenche un zoom automatique de toute la page,
@@ -47,11 +51,11 @@
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
   select:focus,
   textarea:focus {
-    box-shadow: 0 0 0 3px rgba(27, 79, 114, 0.12);
+    box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.18);
   }
   a:focus-visible,
   button:focus-visible {
-    outline: 2px solid #f0a500;
+    outline: 2px solid #ff6b1a;
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -73,22 +77,38 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-gold text-navy-dark font-semibold px-5 py-2.5 rounded-xl transition-all duration-150
+    @apply bg-gold text-white font-semibold px-5 py-2.5 rounded-lg transition-all duration-150
            hover:bg-gold-light hover:-translate-y-px active:translate-y-0;
     box-shadow:
-      0 1px 2px rgba(27, 42, 74, 0.12),
-      0 6px 16px -6px rgba(240, 165, 0, 0.55);
+      0 1px 2px rgba(0, 0, 0, 0.2),
+      0 8px 22px -8px rgba(255, 107, 26, 0.6);
   }
   .btn-navy {
-    @apply bg-navy text-white font-semibold px-5 py-2.5 rounded-xl transition-all duration-150
+    @apply bg-navy text-white font-semibold px-5 py-2.5 rounded-lg transition-all duration-150
            hover:bg-navy-light hover:-translate-y-px active:translate-y-0;
     box-shadow:
-      0 1px 2px rgba(27, 42, 74, 0.15),
-      0 6px 16px -8px rgba(27, 79, 114, 0.6);
+      0 1px 2px rgba(0, 0, 0, 0.2),
+      0 8px 22px -10px rgba(232, 89, 12, 0.6);
   }
   .btn-primary:disabled,
   .btn-navy:disabled {
     @apply translate-y-0 shadow-none;
+  }
+  /* Bouton secondaire : gris anthracite bordé (« Voir nos projets » de la maquette). */
+  .btn-sombre {
+    @apply inline-flex items-center justify-center gap-2 font-semibold px-5 py-2.5 rounded-lg text-white transition-all duration-150 hover:-translate-y-px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .btn-sombre:hover {
+    background: rgba(255, 255, 255, 0.11);
+  }
+  /* Carte en verre dépoli, posée sur une image (avis clients de l'accueil). */
+  .verre {
+    background: rgba(40, 40, 44, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
   }
   .badge-verified {
     @apply inline-flex items-center gap-1 bg-green/10 text-green-light text-xs font-semibold px-2 py-0.5 rounded-full;
@@ -98,18 +118,18 @@
   }
   .card {
     @apply bg-white rounded-2xl overflow-hidden;
-    border: 1px solid rgba(27, 42, 74, 0.07);
+    border: 1px solid rgba(0, 0, 0, 0.07);
     box-shadow:
-      0 1px 2px rgba(27, 42, 74, 0.04),
-      0 8px 24px -12px rgba(27, 42, 74, 0.12);
+      0 1px 2px rgba(0, 0, 0, 0.04),
+      0 8px 24px -12px rgba(0, 0, 0, 0.12);
   }
   .card-hover {
     @apply transition-all duration-200 hover:-translate-y-1;
   }
   .card-hover:hover {
     box-shadow:
-      0 2px 4px rgba(27, 42, 74, 0.05),
-      0 20px 40px -16px rgba(27, 42, 74, 0.25);
+      0 2px 4px rgba(0, 0, 0, 0.05),
+      0 20px 40px -16px rgba(0, 0, 0, 0.25);
   }
   .eyebrow {
     @apply inline-block text-xs font-bold uppercase text-gold-dark;
@@ -122,11 +142,11 @@
   }
   /* Titre principal d'une page : un seul style sur tout le site (charte graphique). */
   .titre-page {
-    @apply font-display text-2xl md:text-3xl font-extrabold text-navy-dark tracking-tight;
+    @apply font-display text-2xl md:text-3xl font-bold text-navy-dark tracking-tight;
     text-wrap: balance;
   }
   .section-title {
-    @apply text-2xl md:text-3xl font-extrabold text-navy-dark;
+    @apply text-2xl md:text-3xl font-bold text-navy-dark;
   }
 }
 
@@ -176,7 +196,7 @@
   grid-area: 1 / 1;
 }
 .mot-tournant-courant {
-  background: linear-gradient(90deg, #f7c548, #f0a500, #f7c548);
+  background: linear-gradient(90deg, #ffb27a, #ff6b1a, #ffb27a);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -210,7 +230,7 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.4s ease;
-  background: radial-gradient(520px circle at var(--x, 50%) var(--y, 50%), rgba(240, 165, 0, 0.16), rgba(46, 134, 171, 0.1) 40%, transparent 70%);
+  background: radial-gradient(520px circle at var(--x, 50%) var(--y, 50%), rgba(255, 107, 26, 0.16), rgba(255, 107, 26, 0.05) 40%, transparent 70%);
 }
 
 /* Lueurs colorées qui dérivent lentement */
@@ -295,7 +315,7 @@
   z-index: -1;
   opacity: 0;
   transition: opacity 0.3s ease;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 165, 0, 0.14), transparent 70%);
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 107, 26, 0.14), transparent 70%);
 }
 .carte-halo:hover::before {
   opacity: 1;
@@ -339,14 +359,14 @@
     color-scheme: dark;
   }
   html.dark body {
-    background-color: #0e1524;
-    color: #e5e9f0;
+    background-color: #0b0b0c;
+    color: #e7e7ea;
   }
 
   /* Surfaces */
   html.dark .card {
-    background-color: #182236;
-    border-color: rgba(255, 255, 255, 0.07);
+    background-color: #141416;
+    border-color: rgba(255, 255, 255, 0.08);
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.3),
       0 12px 28px -14px rgba(0, 0, 0, 0.7);
@@ -357,89 +377,89 @@
       0 24px 44px -16px rgba(0, 0, 0, 0.85);
   }
   html.dark .bg-white {
-    background-color: #182236;
+    background-color: #141416;
   }
   html.dark .bg-white\/90 {
-    background-color: rgba(24, 34, 54, 0.9);
+    background-color: rgba(20, 20, 22, 0.9);
   }
   html.dark .bg-gray-50 {
-    background-color: #1f2b42;
+    background-color: #1b1b1e;
   }
   html.dark .bg-gray-100 {
-    background-color: #25324b;
+    background-color: #232327;
   }
   html.dark .bg-gray-200 {
-    background-color: #2d3b56;
+    background-color: #2c2c31;
   }
   html.dark .hover\:bg-gray-50:hover,
   html.dark .hover\:bg-white:hover {
-    background-color: #25324b;
+    background-color: #232327;
   }
   html.dark .hover\:bg-gray-100:hover {
-    background-color: #2d3b56;
+    background-color: #2c2c31;
   }
   html.dark .bg-navy\/5 {
-    background-color: rgba(142, 197, 234, 0.08);
+    background-color: rgba(255, 107, 26, 0.08);
   }
   html.dark .bg-navy\/10 {
-    background-color: rgba(142, 197, 234, 0.14);
+    background-color: rgba(255, 107, 26, 0.14);
   }
   html.dark .hover\:bg-navy\/5:hover {
-    background-color: rgba(142, 197, 234, 0.1);
+    background-color: rgba(255, 107, 26, 0.1);
   }
   html.dark .bg-navy {
-    background-color: #23618c;
+    background-color: #f25a0f;
   }
   html.dark .btn-navy {
-    background-color: #23618c;
+    background-color: #f25a0f;
   }
   html.dark .btn-navy:hover,
   html.dark .hover\:bg-navy-light:hover {
-    background-color: #2e7bb0;
+    background-color: #ff6b1a;
   }
 
   /* Textes */
   html.dark .text-gray-900 {
-    color: #f3f6fa;
+    color: #f5f5f6;
   }
   html.dark .text-gray-800 {
-    color: #e5e9f0;
+    color: #e7e7ea;
   }
   html.dark .text-gray-700 {
-    color: #cdd5e0;
+    color: #d0d0d5;
   }
   html.dark .text-gray-600 {
-    color: #b1bccb;
+    color: #b3b3ba;
   }
   html.dark .text-gray-500 {
-    color: #93a0b4;
+    color: #9b9ba3;
   }
   html.dark .text-gray-400 {
-    color: #9aa4b5;
+    color: #a0a0a8;
   }
   html.dark .text-gold-dark,
   html.dark .eyebrow {
-    color: #ffc940;
+    color: #ff8a47;
   }
   html.dark .text-gray-300 {
-    color: #5c697e;
+    color: #5e5e66;
   }
   html.dark .text-navy,
   html.dark .hover\:text-navy:hover,
   html.dark .group:hover .group-hover\:text-navy {
-    color: #8ec5ea;
+    color: #ff8a47;
   }
   html.dark .text-navy-dark,
   html.dark .titre-page,
   html.dark .section-title {
-    color: #f3f6fa;
+    color: #f5f5f6;
   }
   html.dark .text-navy\/30 {
-    color: rgba(142, 197, 234, 0.35);
+    color: rgba(255, 107, 26, 0.35);
   }
   html.dark .text-blue,
   html.dark .hover\:text-blue:hover {
-    color: #62bbe0;
+    color: #ff8a47;
   }
   html.dark .text-green {
     color: #5fd08a;
@@ -449,13 +469,13 @@
     color: #f28d80;
   }
   html.dark .hover\:text-gray-600:hover {
-    color: #cdd5e0;
+    color: #d0d0d5;
   }
   /* Sur un fond doré plein, le texte reste sombre pour rester lisible. */
   html.dark :is(.bg-gold, .bg-gold-light, .btn-primary, [class*="from-gold"]).text-navy-dark,
   html.dark :is(.bg-gold, .bg-gold-light, .btn-primary, [class*="from-gold"]) .text-navy-dark,
   html.dark .btn-primary {
-    color: #1b2a4a;
+    color: #fff;
   }
   html.dark .bg-navy.text-white,
   html.dark .bg-navy .text-white {
@@ -476,12 +496,12 @@
     border-color: rgba(255, 255, 255, 0.2);
   }
   html.dark .border-navy\/20 {
-    border-color: rgba(142, 197, 234, 0.3);
+    border-color: rgba(255, 107, 26, 0.35);
   }
   html.dark .border-navy,
   html.dark .hover\:border-navy:hover,
   html.dark .focus\:border-navy:focus {
-    border-color: #5b9fcb;
+    border-color: #ff6b1a;
   }
   html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
     border-color: rgba(255, 255, 255, 0.08);
@@ -491,17 +511,17 @@
   html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
   html.dark select,
   html.dark textarea {
-    background-color: #111a2c;
-    color: #e5e9f0;
+    background-color: #111113;
+    color: #e7e7ea;
   }
   html.dark input::placeholder,
   html.dark textarea::placeholder {
-    color: #6c7a90;
+    color: #6e6e76;
   }
   html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
   html.dark select:focus,
   html.dark textarea:focus {
-    box-shadow: 0 0 0 3px rgba(142, 197, 234, 0.2);
+    box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.25);
   }
 
   /* Fonds teintés : un peu plus soutenus pour rester visibles sur fond sombre */
@@ -528,10 +548,10 @@
   }
   html.dark .leaflet-popup-content-wrapper,
   html.dark .leaflet-popup-tip {
-    background: #182236;
-    color: #e5e9f0;
+    background: #141416;
+    color: #e7e7ea;
   }
   html.dark .leaflet-container {
-    background: #111a2c;
+    background: #111113;
   }
 }
