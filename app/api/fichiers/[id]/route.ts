@@ -14,7 +14,7 @@ async function get(_requete: Request, ctx: { params: Promise<{ id: string }> }) 
         "Cache-Control": "public, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
         // Une image ne doit jamais pouvoir exécuter quoi que ce soit, même ouverte seule dans un onglet.
-        "Content-Security-Policy": "default-src 'none'; img-src 'self'; sandbox",
+        "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
       },
     });
   } catch (e) {
