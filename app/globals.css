@@ -367,11 +367,88 @@
 .bonhomme-main {
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+/* Le bras change de forme au même rythme que la main se déplace : il reste attaché à l'épaule. */
+.bonhomme-bras {
+  transition: d 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* Au repos : les bras gesticulent un peu, chacun à son rythme. */
+.bonhomme-gesticule {
+  animation: bonhomme-gesticule 2.6s ease-in-out infinite;
+}
+@keyframes bonhomme-gesticule {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(calc(var(--sens) * 14deg));
+  }
+  45% {
+    transform: rotate(calc(var(--sens) * -6deg));
+  }
+  60% {
+    transform: rotate(calc(var(--sens) * 9deg));
+  }
+}
+.bonhomme-bras-triste {
+  animation: bonhomme-bras-triste 0.6s ease-in-out 2 alternate;
+}
+@keyframes bonhomme-bras-triste {
+  to {
+    transform: rotate(calc(var(--sens) * -10deg));
+  }
+}
+/* Pieds : l'un tape la mesure, l'autre se balance. */
+.bonhomme-tape {
+  animation: bonhomme-tape 1.3s ease-in-out infinite;
+}
+@keyframes bonhomme-tape {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  75% {
+    transform: rotate(-9deg) translateY(-2px);
+  }
+}
+.bonhomme-balance {
+  animation: bonhomme-balance 2.6s ease-in-out infinite;
+}
+@keyframes bonhomme-balance {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+.bonhomme-trepigne {
+  animation: bonhomme-trepigne 0.25s ease-in-out 4 alternate;
+}
+@keyframes bonhomme-trepigne {
+  to {
+    transform: translateY(-4px) rotate(-6deg);
+  }
+}
+.bonhomme-jambe-saut {
+  animation: bonhomme-jambe-saut 0.9s ease-out both;
+}
+@keyframes bonhomme-jambe-saut {
+  40% {
+    transform: rotate(calc(var(--sens) * 22deg));
+  }
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
 .bonhomme-pupilles {
   transition: transform 0.12s ease-out;
 }
 .bonhomme-respire {
-  transform-origin: 70px 110px;
+  transform-origin: 70px 133px;
   animation: bonhomme-respire 3.2s ease-in-out infinite;
 }
 @keyframes bonhomme-respire {
@@ -394,7 +471,7 @@
   }
 }
 .bonhomme-secoue {
-  transform-origin: 70px 110px;
+  transform-origin: 70px 133px;
   animation: bonhomme-secoue 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 @keyframes bonhomme-secoue {
@@ -417,7 +494,7 @@
   }
 }
 .bonhomme-saute {
-  transform-origin: 70px 110px;
+  transform-origin: 70px 133px;
   animation: bonhomme-saute 0.9s cubic-bezier(0.28, 0.84, 0.42, 1) both;
 }
 @keyframes bonhomme-saute {
@@ -441,7 +518,7 @@
   }
 }
 .bonhomme-ombre {
-  transform-origin: 70px 116px;
+  transform-origin: 70px 135px;
   animation: bonhomme-ombre 0.9s cubic-bezier(0.28, 0.84, 0.42, 1) both;
 }
 @keyframes bonhomme-ombre {
@@ -455,7 +532,7 @@
 }
 @keyframes bonhomme-agite {
   to {
-    transform: translateY(-6px) rotate(18deg);
+    transform: rotate(calc(var(--sens) * -16deg));
   }
 }
 .bonhomme-confetti {
@@ -500,6 +577,12 @@
   .bonhomme-saute,
   .bonhomme-ombre,
   .bonhomme-agite,
+  .bonhomme-gesticule,
+  .bonhomme-bras-triste,
+  .bonhomme-tape,
+  .bonhomme-balance,
+  .bonhomme-trepigne,
+  .bonhomme-jambe-saut,
   .bonhomme-larme {
     animation: none !important;
   }
@@ -508,6 +591,7 @@
   }
   .bonhomme-transition,
   .bonhomme-pupilles,
+  .bonhomme-bras,
   .bonhomme-main {
     transition: none;
   }

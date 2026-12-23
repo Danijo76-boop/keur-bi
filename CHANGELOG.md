@@ -5,8 +5,16 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.37.0 → **1.38.0**
-- Simple correctif : 1.37.0 → **1.37.1**
+- Nouvelle fonctionnalité : 1.38.0 → **1.39.0**
+- Simple correctif : 1.38.0 → **1.38.1**
+
+## [1.38.0] — 2026-12-23
+
+Le bonhomme de la connexion a des bras, des jambes et des pieds, et gesticule :
+- Au repos, ses bras bougent un peu, chacun à son rythme ; un pied tape la mesure, l'autre se balance.
+- Échec : bras tombants qui s'agitent, il trépigne. Réussite : bras levés qui s'agitent et jambes qui s'écartent pendant le saut.
+- Les bras partent des épaules et suivent les mains (yeux cachés, regard entre les doigts).
+- Mouvements coupés pour les personnes qui ont demandé à les limiter.
 
 ## [1.37.0] — 2026-12-23
 

@@ -20,6 +20,12 @@ const CONFETTIS = Array.from({ length: 14 }, (_, i) => ({
   delai: (i % 5) * 30,
 }));
 
+// Épaules (gauche, droite), sur les côtés du corps.
+const EPAULES = [
+  [37, 84],
+  [103, 84],
+] as const;
+
 export default function BonhommeConnexion({ humeur, regard = 0.5 }: { humeur: Humeur; regard?: number }) {
   const { t } = useLangue();
   // Clé d'animation : rejoue la secousse ou le saut à chaque nouvel échec ou succès.
@@ -64,12 +70,12 @@ export default function BonhommeConnexion({ humeur, regard = 0.5 }: { humeur: Hu
   // Mains : au repos sur les côtés, sur les yeux (cache) ou juste dessous (coucou), en l'air (succès).
   const mains = {
     neutre: [
-      [26, 96],
-      [114, 96],
+      [20, 100],
+      [120, 100],
     ],
     attentif: [
-      [28, 94],
-      [112, 94],
+      [22, 96],
+      [118, 96],
     ],
     cache: [
       [57, 72],
@@ -80,12 +86,12 @@ export default function BonhommeConnexion({ humeur, regard = 0.5 }: { humeur: Hu
       [86, 89],
     ],
     echec: [
-      [30, 100],
-      [110, 100],
+      [26, 108],
+      [114, 108],
     ],
     succes: [
-      [20, 52],
-      [120, 52],
+      [16, 50],
+      [124, 50],
     ],
   }[humeur];
 
@@ -93,7 +99,7 @@ export default function BonhommeConnexion({ humeur, regard = 0.5 }: { humeur: Hu
   const yeuxFermes = humeur === "cache";
 
   return (
-    <div ref={boite} className="relative mx-auto w-36 h-32 select-none" aria-hidden>
+    <div ref={boite} className="relative mx-auto w-36 h-36 select-none" aria-hidden>
       {bulle && (
         <span
           key={`bulle-${tour}`}
@@ -104,9 +110,18 @@ export default function BonhommeConnexion({ humeur, regard = 0.5 }: { humeur: Hu
           {bulle}
         </span>
       )}
-      <svg viewBox="0 0 140 124" className="w-full h-full overflow-visible">
+      <svg viewBox="0 0 140 140" className="w-full h-full overflow-visible">
         {/* Ombre au sol : se resserre quand il saute */}
-        <ellipse key={`ombre-${tour}`} cx="70" cy="116" rx="34" ry="5" fill="#0F2B3D" opacity="0.12" className={humeur === "succes" ? "bonhomme-ombre" : ""} />
+        <ellipse
+          key={`ombre-${tour}`}
+          cx="70"
+          cy="135"
+          rx="32"
+          ry="4.5"
+          fill="#0F2B3D"
+          opacity="0.12"
+          className={humeur === "succes" ? "bonhomme-ombre" : ""}
+        />
 
         <g key={`corps-${tour}`} className={humeur === "echec" ? "bonhomme-secoue" : humeur === "succes" ? "bonhomme-saute" : "bonhomme-respire"}>
           {/* Confettis du succès */}
@@ -131,6 +146,34 @@ export default function BonhommeConnexion({ humeur, regard = 0.5 }: { humeur: Hu
                 }
               />
             ))}
+
+          {/* Jambes et pieds, sous le corps : ils sautent et se secouent avec lui */}
+          {(
+            [
+              [56, -1],
+              [84, 1],
+            ] as const
+          ).map(([hanche, cote], i) => (
+            <g
+              key={`jambe-${i}`}
+              className={
+                humeur === "succes"
+                  ? "bonhomme-jambe-saut"
+                  : humeur === "echec"
+                    ? i === 0
+                      ? "bonhomme-trepigne"
+                      : ""
+                    : i === 0
+                      ? "bonhomme-tape"
+                      : "bonhomme-balance"
+              }
+              style={{ transformOrigin: `${hanche}px 106px`, ["--sens" as string]: cote } as React.CSSProperties}
+            >
+              <path d={`M${hanche} 104 L${hanche + cote * 2} 127`} stroke="#0F2B3D" strokeWidth="4.5" strokeLinecap="round" />
+              <ellipse cx={hanche + cote * 5} cy="129.5" rx="8.5" ry="4.5" fill="#0F2B3D" />
+              <ellipse cx={hanche + cote * 7} cy="128" rx="3" ry="1.4" fill="#fff" opacity="0.35" />
+            </g>
+          ))}
 
           {/* Cheminée et toit */}
           <rect x="90" y="24" width="10" height="20" rx="2" fill="#E8492B" />
@@ -202,16 +245,42 @@ export default function BonhommeConnexion({ humeur, regard = 0.5 }: { humeur: Hu
           />
         </g>
 
-        {/* Mains, au premier plan pour pouvoir cacher les yeux */}
-        {mains.map(([x, y], i) => (
-          <g key={i} style={{ transform: `translate(${x}px, ${y}px)` }} className="bonhomme-main">
-            <g className={humeur === "succes" ? "bonhomme-agite" : ""}>
-              <circle r="9.5" fill="#FFB3A3" stroke="#0F2B3D" strokeWidth="2.5" />
-              {/* Doigts écartés pour regarder entre ses mains */}
-              {humeur === "coucou" && <path d="M-4 -9 L-4 -3 M0 -9.5 L0 -3 M4 -9 L4 -3" stroke="#0F2B3D" strokeWidth="1.6" strokeLinecap="round" />}
+        {/* Bras et mains, au premier plan pour pouvoir cacher les yeux. Chaque bras part de l'épaule ; le bras et la main
+            gesticulent ensemble en tournant autour de l'épaule. */}
+        {mains.map(([x, y], i) => {
+          const [ex, ey] = EPAULES[i];
+          const ox = ex - x;
+          const oy = ey - y;
+          // Coude : un peu vers l'extérieur et vers le bas, pour un bras souple.
+          const coude = `${ox / 2 + (i === 0 ? -5 : 5)} ${oy / 2 + 5}`;
+          const geste =
+            humeur === "succes"
+              ? "bonhomme-agite"
+              : humeur === "cache" || humeur === "coucou"
+                ? ""
+                : humeur === "echec"
+                  ? "bonhomme-bras-triste"
+                  : "bonhomme-gesticule";
+          return (
+            <g key={i} style={{ transform: `translate(${x}px, ${y}px)` }} className="bonhomme-main">
+              <g
+                className={geste}
+                style={
+                  {
+                    transformOrigin: `${ox}px ${oy}px`,
+                    animationDelay: i === 0 ? "0s" : "-1.3s",
+                    ["--sens" as string]: i === 0 ? -1 : 1,
+                  } as React.CSSProperties
+                }
+              >
+                <path d={`M${ox} ${oy} Q${coude} 0 0`} fill="none" stroke="#0F2B3D" strokeWidth="4.5" strokeLinecap="round" className="bonhomme-bras" />
+                <circle r="9.5" fill="#FFB3A3" stroke="#0F2B3D" strokeWidth="2.5" />
+                {/* Doigts écartés pour regarder entre ses mains */}
+                {humeur === "coucou" && <path d="M-4 -9 L-4 -3 M0 -9.5 L0 -3 M4 -9 L4 -3" stroke="#0F2B3D" strokeWidth="1.6" strokeLinecap="round" />}
+              </g>
             </g>
-          </g>
-        ))}
+          );
+        })}
       </svg>
     </div>
   );
