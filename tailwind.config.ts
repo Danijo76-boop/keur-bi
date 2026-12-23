@@ -5,11 +5,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Charte « nuit & orange » : « navy » reste le nom de la couleur principale dans le code (des centaines
-        // d'usages), mais c'est désormais l'orange des boutons et des liens. « navy-dark » est le noir des fonds.
-        navy: { DEFAULT: "#E8590C", dark: "#0B0B0C", light: "#FF6B1A" },
-        // Orange vif : boutons d'action, logo, sur-titres. Orange foncé : texte orange sur fond clair (lisibilité 5 : 1).
-        gold: { DEFAULT: "#FF6B1A", light: "#FF8A47", dark: "#B93C08" },
+        // Charte « clair & corail » : « navy » reste le nom de la couleur principale dans le code (des centaines
+        // d'usages) ; c'est le corail des boutons et des liens. « navy-dark » est le bleu nuit des titres et des bandeaux.
+        navy: { DEFAULT: "#E8492B", dark: "#0F2B3D", light: "#FF5A3C" },
+        // Corail vif : boutons d'action, logo, sur-titres. Corail foncé : texte corail sur fond clair (lisibilité 5 : 1).
+        gold: { DEFAULT: "#FF5A3C", light: "#FF7A61", dark: "#C23A1C" },
         // Bleu des liens, assombri pour être lisible sur fond blanc (5,7 : 1).
         blue: { DEFAULT: "#1F6F8B" },
         green: { DEFAULT: "#1A5E20", light: "#27AE60" },

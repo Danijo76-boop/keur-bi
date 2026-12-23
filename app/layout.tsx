@@ -25,11 +25,12 @@ import { infosLangue, traducteur } from "@/lib/i18n";
 // Polices incluses dans le projet (app/polices, licence OFL) : la construction du site ne dépend plus de
 // Google Fonts, dont les pannes passagères faisaient échouer les déploiements. Rendu identique.
 const inter = localFont({ src: "./polices/inter-latin-variable.woff2", weight: "100 900", display: "swap", variable: "--font-inter" });
-// Titres : Syne, large et géométrique (charte « nuit & orange »).
+// Titres : Poppins, géométrique et nette (charte « clair & corail »).
 const display = localFont({
   src: [
-    { path: "./polices/syne-latin-variable.woff2", weight: "400 800" },
-    { path: "./polices/syne-latin-ext-variable.woff2", weight: "400 800" },
+    { path: "./polices/poppins-latin-500.woff2", weight: "500" },
+    { path: "./polices/poppins-latin-600.woff2", weight: "600" },
+    { path: "./polices/poppins-latin-700.woff2", weight: "700" },
   ],
   display: "swap",
   variable: "--font-display",
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
 
 // Couleur de la barre du navigateur et de l'application installée sur téléphone.
 export const viewport: Viewport = {
-  themeColor: "#0B0B0C",
+  themeColor: "#0F2B3D",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

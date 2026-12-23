@@ -11,7 +11,7 @@
   }
   body {
     @apply font-sans text-gray-800 antialiased;
-    background-color: #f6f5f3;
+    background-color: #ffffff;
   }
   h1,
   h2,
@@ -22,12 +22,12 @@
   h2 {
     letter-spacing: -0.02em;
   }
-  /* Syne s'élargit beaucoup au-delà du gras : les titres restent en gras (700), comme sur la maquette. */
+  /* Titres en gras (700) au plus, comme sur la maquette. */
   :is(h1, h2, h3, .font-display):is(.font-extrabold, .font-black) {
     font-weight: 700;
   }
   ::selection {
-    background: rgba(255, 107, 26, 0.35);
+    background: rgba(255, 90, 60, 0.35);
   }
 
   /* iPhone : un champ dont le texte fait moins de 16 px déclenche un zoom automatique de toute la page,
@@ -51,11 +51,11 @@
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
   select:focus,
   textarea:focus {
-    box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.18);
+    box-shadow: 0 0 0 3px rgba(255, 90, 60, 0.18);
   }
   a:focus-visible,
   button:focus-visible {
-    outline: 2px solid #ff6b1a;
+    outline: 2px solid #ff5a3c;
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -77,31 +77,43 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-gold text-white font-semibold px-5 py-2.5 rounded-lg transition-all duration-150
+    @apply bg-gold text-white font-semibold px-5 py-2.5 rounded-md transition-all duration-150
            hover:bg-gold-light hover:-translate-y-px active:translate-y-0;
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.2),
-      0 8px 22px -8px rgba(255, 107, 26, 0.6);
+      0 8px 22px -8px rgba(255, 90, 60, 0.6);
   }
   .btn-navy {
-    @apply bg-navy text-white font-semibold px-5 py-2.5 rounded-lg transition-all duration-150
+    @apply bg-navy text-white font-semibold px-5 py-2.5 rounded-md transition-all duration-150
            hover:bg-navy-light hover:-translate-y-px active:translate-y-0;
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.2),
-      0 8px 22px -10px rgba(232, 89, 12, 0.6);
+      0 8px 22px -10px rgba(232, 73, 43, 0.6);
   }
   .btn-primary:disabled,
   .btn-navy:disabled {
     @apply translate-y-0 shadow-none;
   }
-  /* Bouton secondaire : gris anthracite bordé (« Voir nos projets » de la maquette). */
+  /* Bouton secondaire : blanc bordé (sombre en mode nuit). */
   .btn-sombre {
-    @apply inline-flex items-center justify-center gap-2 font-semibold px-5 py-2.5 rounded-lg text-white transition-all duration-150 hover:-translate-y-px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    @apply inline-flex items-center justify-center gap-2 font-semibold px-5 py-2.5 rounded-md text-navy-dark bg-white transition-all duration-150 hover:-translate-y-px;
+    border: 1px solid rgba(15, 43, 61, 0.15);
   }
   .btn-sombre:hover {
-    background: rgba(255, 255, 255, 0.11);
+    border-color: #ff5a3c;
+    color: #e8492b;
+  }
+  html.dark .btn-sombre {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  /* Fond gris-bleu très doux des bandeaux clairs (accueil). */
+  .fond-doux {
+    background-color: #f2f6f7;
+  }
+  html.dark .fond-doux {
+    background-color: #0f1418;
   }
   /* Carte en verre dépoli, posée sur une image (avis clients de l'accueil). */
   .verre {
@@ -117,7 +129,7 @@
     @apply inline-flex items-center gap-1 bg-blue/10 text-blue text-xs font-semibold px-2 py-0.5 rounded-full;
   }
   .card {
-    @apply bg-white rounded-2xl overflow-hidden;
+    @apply bg-white rounded-xl overflow-hidden;
     border: 1px solid rgba(0, 0, 0, 0.07);
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.04),
@@ -196,7 +208,7 @@
   grid-area: 1 / 1;
 }
 .mot-tournant-courant {
-  background: linear-gradient(90deg, #ffb27a, #ff6b1a, #ffb27a);
+  background: linear-gradient(90deg, #e8492b, #ff5a3c, #e8492b);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -230,7 +242,7 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.4s ease;
-  background: radial-gradient(520px circle at var(--x, 50%) var(--y, 50%), rgba(255, 107, 26, 0.16), rgba(255, 107, 26, 0.05) 40%, transparent 70%);
+  background: radial-gradient(520px circle at var(--x, 50%) var(--y, 50%), rgba(255, 90, 60, 0.16), rgba(255, 90, 60, 0.05) 40%, transparent 70%);
 }
 
 /* Lueurs colorées qui dérivent lentement */
@@ -315,7 +327,7 @@
   z-index: -1;
   opacity: 0;
   transition: opacity 0.3s ease;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 107, 26, 0.14), transparent 70%);
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 90, 60, 0.14), transparent 70%);
 }
 .carte-halo:hover::before {
   opacity: 1;
@@ -379,6 +391,13 @@
   html.dark .bg-white {
     background-color: #141416;
   }
+  html.dark .bg-white\/95 {
+    background-color: rgba(20, 20, 22, 0.95);
+  }
+  html.dark .text-navy-dark\/70,
+  html.dark .text-navy-dark\/80 {
+    color: rgba(255, 255, 255, 0.78);
+  }
   html.dark .bg-white\/90 {
     background-color: rgba(20, 20, 22, 0.9);
   }
@@ -399,23 +418,23 @@
     background-color: #2c2c31;
   }
   html.dark .bg-navy\/5 {
-    background-color: rgba(255, 107, 26, 0.08);
+    background-color: rgba(255, 90, 60, 0.08);
   }
   html.dark .bg-navy\/10 {
-    background-color: rgba(255, 107, 26, 0.14);
+    background-color: rgba(255, 90, 60, 0.14);
   }
   html.dark .hover\:bg-navy\/5:hover {
-    background-color: rgba(255, 107, 26, 0.1);
+    background-color: rgba(255, 90, 60, 0.1);
   }
   html.dark .bg-navy {
-    background-color: #f25a0f;
+    background-color: #e8492b;
   }
   html.dark .btn-navy {
-    background-color: #f25a0f;
+    background-color: #e8492b;
   }
   html.dark .btn-navy:hover,
   html.dark .hover\:bg-navy-light:hover {
-    background-color: #ff6b1a;
+    background-color: #ff5a3c;
   }
 
   /* Textes */
@@ -439,7 +458,7 @@
   }
   html.dark .text-gold-dark,
   html.dark .eyebrow {
-    color: #ff8a47;
+    color: #ff8a73;
   }
   html.dark .text-gray-300 {
     color: #5e5e66;
@@ -447,7 +466,7 @@
   html.dark .text-navy,
   html.dark .hover\:text-navy:hover,
   html.dark .group:hover .group-hover\:text-navy {
-    color: #ff8a47;
+    color: #ff8a73;
   }
   html.dark .text-navy-dark,
   html.dark .titre-page,
@@ -455,11 +474,11 @@
     color: #f5f5f6;
   }
   html.dark .text-navy\/30 {
-    color: rgba(255, 107, 26, 0.35);
+    color: rgba(255, 90, 60, 0.35);
   }
   html.dark .text-blue,
   html.dark .hover\:text-blue:hover {
-    color: #ff8a47;
+    color: #ff8a73;
   }
   html.dark .text-green {
     color: #5fd08a;
@@ -496,12 +515,12 @@
     border-color: rgba(255, 255, 255, 0.2);
   }
   html.dark .border-navy\/20 {
-    border-color: rgba(255, 107, 26, 0.35);
+    border-color: rgba(255, 90, 60, 0.35);
   }
   html.dark .border-navy,
   html.dark .hover\:border-navy:hover,
   html.dark .focus\:border-navy:focus {
-    border-color: #ff6b1a;
+    border-color: #ff5a3c;
   }
   html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
     border-color: rgba(255, 255, 255, 0.08);
@@ -521,7 +540,7 @@
   html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
   html.dark select:focus,
   html.dark textarea:focus {
-    box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.25);
+    box-shadow: 0 0 0 3px rgba(255, 90, 60, 0.25);
   }
 
   /* Fonds teintés : un peu plus soutenus pour rester visibles sur fond sombre */

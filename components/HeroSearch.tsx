@@ -127,14 +127,14 @@ export default function HeroSearch() {
   return (
     <form ref={racine} onSubmit={rechercher} role="search" className="relative text-gray-900">
       <div
-        className={`relative flex flex-col sm:flex-row sm:items-stretch gap-1 sm:gap-0 p-2 sm:p-1.5 rounded-3xl sm:rounded-full border border-white/40 transition-colors duration-200 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.5)] ${
+        className={`relative flex flex-col sm:flex-row sm:items-stretch gap-1 sm:gap-0 p-2 sm:p-2 rounded-xl border border-gray-100 transition-colors duration-200 shadow-[0_24px_50px_-22px_rgba(15,43,61,0.35)] ${
           grise ? "bg-gray-100" : "bg-white"
         }`}
       >
         {/* Fond blanc qui glisse sous la partie ouverte */}
         <span
           aria-hidden
-          className="hidden sm:block absolute top-1.5 bottom-1.5 rounded-full bg-white shadow-lg transition-all duration-300 ease-out"
+          className="hidden sm:block absolute top-2 bottom-2 rounded-lg bg-white shadow-lg transition-all duration-300 ease-out"
           style={surligne ? { left: surligne.left, width: surligne.width, opacity: 1 } : { left: 0, width: 0, opacity: 0 }}
         />
 
@@ -254,7 +254,7 @@ export default function HeroSearch() {
           </button>
           <button
             type="submit"
-            className={`hidden sm:inline-flex items-center gap-2 shrink-0 bg-gold hover:bg-gold-light text-navy-dark font-semibold rounded-full py-3 transition-all duration-300 ${ouvert ? "px-5" : "px-3.5"}`}
+            className={`hidden sm:inline-flex items-center gap-2 shrink-0 bg-gold hover:bg-gold-light text-white font-semibold rounded-lg py-3 transition-all duration-300 ${ouvert ? "px-5" : "px-3.5"}`}
           >
             <Search size={18} />
             <span className={ouvert ? "" : "sr-only"}>{t("Rechercher")}</span>
@@ -287,7 +287,7 @@ export default function HeroSearch() {
         {/* Bouton sur téléphone : en bas de la carte */}
         <button
           type="submit"
-          className="sm:hidden mt-1 inline-flex items-center justify-center gap-2 bg-gold hover:bg-gold-light text-navy-dark font-semibold rounded-2xl px-4 py-3"
+          className="sm:hidden mt-1 inline-flex items-center justify-center gap-2 bg-gold hover:bg-gold-light text-white font-semibold rounded-lg px-4 py-3"
         >
           <Search size={18} />
           {t("Rechercher")}

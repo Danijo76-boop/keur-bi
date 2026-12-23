@@ -5,8 +5,17 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.34.0 → **1.35.0**
-- Simple correctif : 1.34.0 → **1.34.1**
+- Nouvelle fonctionnalité : 1.35.0 → **1.36.0**
+- Simple correctif : 1.35.0 → **1.35.1**
+
+## [1.35.0] — 2026-12-23
+
+Nouveau design « clair & corail », inspiré d'un modèle de site immobilier.
+- Site clair par défaut (fond blanc, bandeaux gris-bleu très doux), couleur d'accent corail, titres et bandeaux bleu nuit. Le mode nuit reste disponible (bouton lune), aux mêmes couleurs.
+- Titres en Poppins (incluse dans le projet, licence OFL), à la place de Syne.
+- Menu : barre blanche, texte bleu nuit, rubrique active en corail.
+- Accueil en deux colonnes : texte et recherche à gauche (carte blanche aux angles nets), grande photo d'annonce à droite avec vignettes des autres annonces et étiquettes blanches ; trame de points corail.
+- Boutons aux angles plus nets ; bouton secondaire blanc bordé. Bandeaux (diaspora, guides, bienvenue) bleu nuit avec halo corail.
 
 ## [1.34.0] — 2026-12-23
 

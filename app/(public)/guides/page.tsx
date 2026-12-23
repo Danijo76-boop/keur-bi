@@ -69,7 +69,7 @@ export default function GuidesPage() {
     <div>
       <section
         className="text-white"
-        style={{ background: "radial-gradient(90% 120% at 85% 0%, rgba(255,107,26,0.32) 0%, rgba(255,107,26,0.08) 35%, #0B0B0C 70%)" }}
+        style={{ background: "radial-gradient(90% 120% at 85% 0%, rgba(255,90,60,0.28) 0%, rgba(255,90,60,0.06) 35%, #0F2B3D 70%), #0F2B3D" }}
       >
         <div className="max-w-5xl mx-auto px-4 py-12">
           <span className="text-xs font-bold text-gold tracking-wide">GUIDE COMPLET</span>

@@ -207,26 +207,19 @@ export default function Navbar() {
     <header
       ref={barre}
       // Application installée sur iPhone : l'en-tête passe sous la barre d'état (heure, batterie) sans la recouvrir.
-      className="sticky top-0 z-[60] bg-navy-dark/90 backdrop-blur-md border-b border-white/[0.08] print:hidden pt-[env(safe-area-inset-top)]"
+      className="sticky top-0 z-[60] bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-[0_6px_24px_-16px_rgba(15,43,61,0.35)] print:hidden pt-[env(safe-area-inset-top)]"
     >
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <Image
-            src="/logo.png"
-            alt=""
-            width={40}
-            height={40}
-            priority
-            className="w-10 h-10 rounded-xl ring-1 ring-white/15 shadow-[0_4px_12px_-4px_rgba(240,165,0,0.6)]"
-          />
-          <span className="font-display text-white font-extrabold text-xl tracking-tight">
+          <Image src="/logo.png" alt="" width={40} height={40} priority className="w-10 h-10 rounded-xl ring-1 ring-black/5" />
+          <span className="font-display text-navy-dark font-bold text-xl tracking-tight">
             KEUR<span className="text-gold">GUI</span>
           </span>
         </Link>
 
         {/* Navigation ordinateur : rubriques avec sous-menus */}
-        <nav className="hidden lg:flex items-center gap-0.5 text-sm font-medium text-white/75" aria-label="Navigation principale">
+        <nav className="hidden lg:flex items-center gap-0.5 text-sm font-medium text-navy-dark/80" aria-label="Navigation principale">
           {rubriques.map((r) => {
             const ouverte = rubriqueOuverte === r.id;
             const active = r.entrees.some((e) => cheminDe(e.href) === chemin);
@@ -237,7 +230,7 @@ export default function Navbar() {
                   aria-expanded={ouverte}
                   aria-haspopup="true"
                   onClick={() => setRubriqueOuverte(ouverte ? null : r.id)}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border transition-colors ${ouverte || active ? "bg-white/[0.08] border-white/10 text-white" : "border-transparent hover:text-white hover:bg-white/5"}`}
+                  className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border transition-colors ${ouverte || active ? "border-transparent text-navy" : "border-transparent hover:text-navy"}`}
                 >
                   {t(r.label)}
                   <ChevronDown size={14} className={`transition-transform ${ouverte ? "rotate-180" : ""}`} />
@@ -273,12 +266,12 @@ export default function Navbar() {
         {/* Actions */}
         <div className="hidden lg:flex items-center gap-1 shrink-0">
           <ChoixLangue />
-          <ThemeToggle className="text-white/70 hover:text-white p-2" />
+          <ThemeToggle className="text-navy-dark/70 hover:text-navy p-2" />
           {user && (
-            <Link href="/messages" aria-label={t("Messagerie, {n} non lus", { n: messagesNonLus })} className="relative text-white/70 hover:text-white p-2">
+            <Link href="/messages" aria-label={t("Messagerie, {n} non lus", { n: messagesNonLus })} className="relative text-navy-dark/70 hover:text-navy p-2">
               <MessageSquare size={20} />
               {messagesNonLus > 0 && (
-                <span className="absolute top-0 right-0 min-w-4 h-4 px-1 bg-gold text-navy-dark text-[10px] font-bold rounded-full flex items-center justify-center">
+                <span className="absolute top-0 right-0 min-w-4 h-4 px-1 bg-gold text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                   {messagesNonLus}
                 </span>
               )}
@@ -287,11 +280,11 @@ export default function Navbar() {
           <Link
             href={user ? "/notifications" : "/connexion"}
             aria-label={t("Notifications, {n} non lues", { n: nonLuesNotifs })}
-            className="relative text-white/70 hover:text-white p-2"
+            className="relative text-navy-dark/70 hover:text-navy p-2"
           >
             <Bell size={20} />
             {nonLuesNotifs > 0 && (
-              <span className="absolute top-0 right-0 min-w-4 h-4 px-1 bg-gold text-navy-dark text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span className="absolute top-0 right-0 min-w-4 h-4 px-1 bg-gold text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                 {nonLuesNotifs}
               </span>
             )}
@@ -305,7 +298,7 @@ export default function Navbar() {
                   setRubriqueOuverte(null);
                   setMenuCompte((o) => !o);
                 }}
-                className="flex items-center gap-2 text-white/80 hover:text-white p-1 pe-2 rounded-full hover:bg-white/10"
+                className="flex items-center gap-2 text-navy-dark/70 hover:text-navy p-1 pe-2 rounded-full hover:bg-gray-50"
               >
                 <Avatar nom={user.nom} photo={user.photo} className="w-7 h-7 text-xs" />
                 <span className="text-sm max-w-[7rem] truncate hidden xl:block">{user.nom}</span>
@@ -346,7 +339,7 @@ export default function Navbar() {
           ) : (
             <Link
               href="/connexion"
-              className="flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white px-3 py-1.5 rounded-full hover:bg-white/10"
+              className="flex items-center gap-1.5 text-sm font-medium text-navy-dark/70 hover:text-navy px-3 py-1.5 rounded-full hover:bg-gray-50"
             >
               <User size={18} /> {t("Connexion")}
             </Link>
@@ -360,16 +353,21 @@ export default function Navbar() {
         {/* Raccourcis et bouton du menu, mobile et tablette */}
         <div className="lg:hidden flex items-center gap-1">
           {user && (
-            <Link href="/notifications" aria-label={t("Notifications, {n} non lues", { n: nonLuesNotifs })} className="relative text-white/80 p-2">
+            <Link href="/notifications" aria-label={t("Notifications, {n} non lues", { n: nonLuesNotifs })} className="relative text-navy-dark/70 p-2">
               <Bell size={22} />
               {nonLuesNotifs > 0 && (
-                <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 bg-gold text-navy-dark text-[10px] font-bold rounded-full flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 bg-gold text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                   {nonLuesNotifs}
                 </span>
               )}
             </Link>
           )}
-          <button className="text-white p-2" aria-label={open ? t("Fermer le menu") : t("Ouvrir le menu")} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button
+            className="text-navy-dark p-2"
+            aria-label={open ? t("Fermer le menu") : t("Ouvrir le menu")}
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
             {open ? <X size={26} /> : <Menu size={26} />}
           </button>
         </div>

@@ -34,7 +34,7 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
 
   return (
     <div
-      className="entree relative hidden lg:block w-full max-w-[25rem] justify-self-center"
+      className="entree relative hidden lg:block w-full"
       style={{ "--d": "300ms" } as React.CSSProperties}
       onMouseEnter={() => setPause(true)}
       onMouseLeave={() => setPause(false)}
@@ -42,8 +42,8 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
       onBlur={() => setPause(false)}
     >
       <Link href={`/annonces/${bien.id}`} className="block group" aria-label={`${bien.titre}, ${prix(bien)}`}>
-        <Inclinaison className="relative rounded-2xl">
-          <div className="relative h-[30rem] rounded-2xl overflow-hidden ring-1 ring-white/15 shadow-[0_40px_90px_-30px_rgba(255,107,26,0.35)] bg-navy-dark">
+        <Inclinaison className="relative rounded-xl">
+          <div className="relative h-[28rem] rounded-xl overflow-hidden shadow-[0_40px_80px_-36px_rgba(15,43,61,0.55)] bg-navy-dark">
             {biens.map((b, i) => (
               <Image
                 key={b.id}
@@ -56,8 +56,8 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
                 className={`object-cover transition-[opacity,transform] duration-1000 group-hover:scale-105 ${i === actif ? "opacity-100" : "opacity-0"}`}
               />
             ))}
-            <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/85 via-transparent to-transparent" />
-            <div key={bien.id} className="absolute left-5 right-5 bottom-5 animate-[apparition_0.6s_ease-out]">
+            <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/90 via-navy-dark/10 to-transparent" />
+            <div key={bien.id} className="absolute left-5 right-5 bottom-12 text-white animate-[apparition_0.6s_ease-out]">
               <div className="text-white/70 text-xs mb-1 flex items-center gap-1">
                 <MapPin size={12} className="text-gold" /> {bien.quartier}, {bien.ville}
               </div>
@@ -70,29 +70,30 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
         </Inclinaison>
 
         {!location && bien.is_verified_tf && flags.badgeTF && (
-          <div className="flotte verre absolute -right-12 top-10 text-white rounded-xl px-4 py-3 shadow-flottant flex items-center gap-3">
+          <div className="flotte absolute -left-8 top-10 bg-white text-gray-800 rounded-lg px-4 py-3 shadow-flottant flex items-center gap-3">
             <span className="w-10 h-10 rounded-xl bg-green-light/15 flex items-center justify-center">
               <Shield size={20} className="text-green-light" />
             </span>
             <span>
-              <span className="block text-sm font-bold text-white">{t("Titre Foncier vérifié")}</span>
-              <span className="block text-xs text-white/65">{t("Contrôlé par un notaire")}</span>
+              <span className="block text-sm font-bold text-navy-dark">{t("Titre Foncier vérifié")}</span>
+              <span className="block text-xs text-gray-500">{t("Contrôlé par un notaire")}</span>
             </span>
           </div>
         )}
-        <div className="flotte-decale verre absolute -left-20 top-[42%] text-white rounded-xl px-4 py-3 shadow-flottant flex items-center gap-3">
+        <div className="flotte-decale absolute -right-6 top-1/3 bg-white text-gray-800 rounded-lg px-4 py-3 shadow-flottant flex items-center gap-3">
           <span className="w-10 h-10 rounded-xl bg-gold/15 flex items-center justify-center">
             <FileCheck size={20} className="text-gold" />
           </span>
           <span>
-            <span className="block text-sm font-bold text-white">{location ? t("Visite en un clic") : t("Dossier 100 % en ligne")}</span>
-            <span className="block text-xs text-white/65">{location ? t("Demandez un rendez-vous") : t("De l'offre à l'acte")}</span>
+            <span className="block text-sm font-bold text-navy-dark">{location ? t("Visite en un clic") : t("Dossier 100 % en ligne")}</span>
+            <span className="block text-xs text-gray-500">{location ? t("Demandez un rendez-vous") : t("De l'offre à l'acte")}</span>
           </span>
         </div>
       </Link>
 
+      {/* Vignettes des autres annonces, posées sur le bas de la photo */}
       {biens.length > 1 && (
-        <div className="flex justify-center gap-2 mt-4" role="tablist" aria-label={t("Annonces en vitrine")}>
+        <div className="absolute left-5 bottom-[-1.75rem] flex gap-2" role="tablist" aria-label={t("Annonces en vitrine")}>
           {biens.map((b, i) => (
             <button
               key={b.id}
@@ -101,8 +102,10 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
               aria-selected={i === actif}
               aria-label={`Afficher ${b.titre}`}
               onClick={() => setActif(i)}
-              className={`h-2 rounded-full transition-all ${i === actif ? "w-6 bg-gold" : "w-2 bg-white/40 hover:bg-white/70"}`}
-            />
+              className={`relative w-20 h-14 rounded-md overflow-hidden ring-2 transition-all shadow-carte ${i === actif ? "ring-gold scale-105" : "ring-white opacity-80 hover:opacity-100"}`}
+            >
+              <Image src={b.photo} alt="" fill sizes="80px" unoptimized={!b.photo.startsWith("http")} className="object-cover" />
+            </button>
           ))}
         </div>
       )}

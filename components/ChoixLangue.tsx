@@ -53,7 +53,7 @@ export default function ChoixLangue({ mobile = false }: { mobile?: boolean }) {
         aria-haspopup="true"
         aria-label={t("Langue")}
         onClick={() => setOuvert((o) => !o)}
-        className="flex items-center gap-1 text-white/70 hover:text-white p-2 text-xs font-semibold"
+        className="flex items-center gap-1 text-navy-dark/70 hover:text-navy p-2 text-xs font-semibold"
       >
         <Globe2 size={18} /> {actuelle.court}
         <ChevronDown size={12} className={`transition-transform ${ouvert ? "rotate-180" : ""}`} />

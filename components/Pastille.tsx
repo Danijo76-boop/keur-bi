@@ -8,9 +8,9 @@ export type CouleurPastille = "navy" | "bleu" | "or" | "vert" | "rouge" | "gris"
 
 const FONDS: Record<CouleurPastille, string> = {
   // Charte « nuit & orange » : orange plein, orange clair et anthracite ; vert et rouge gardent leur sens (succès, alerte).
-  navy: "from-[#FF7A2E] to-[#E8590C]",
-  bleu: "from-[#3B3B42] to-[#1E1E22] ring-1 ring-white/10",
-  or: "from-[#FFAA6B] to-[#FF6B1A]",
+  navy: "from-[#FF6A4D] to-[#E8492B]",
+  bleu: "from-[#1D4258] to-[#0F2B3D]",
+  or: "from-[#FF9A85] to-[#FF5A3C]",
   vert: "from-[#2E9B5E] to-[#1E7B45]",
   rouge: "from-[#D6493C] to-[#B42318]",
   gris: "from-[#7C8494] to-[#5F6673]",
