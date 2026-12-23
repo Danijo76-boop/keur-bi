@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLangue } from "@/lib/i18n/client";
 
 /* ── Bonhomme de la connexion ──
@@ -29,9 +29,37 @@ export default function BonhommeConnexion({ humeur, regard = 0.5 }: { humeur: Hu
   }, [humeur]);
 
   // Position des pupilles : de gauche à droite selon la longueur de l'email, vers le bas quand il lit.
+  // Le regard suit le curseur (souris, doigt ou stylet) n'importe où dans la page.
+  const boite = useRef<HTMLDivElement>(null);
+  const [curseur, setCurseur] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    let image = 0;
+    const suivre = (e: PointerEvent) => {
+      cancelAnimationFrame(image);
+      image = requestAnimationFrame(() => {
+        const r = boite.current?.getBoundingClientRect();
+        if (!r) return;
+        // Vecteur depuis les yeux (vers 58 % de la hauteur du dessin), ramené à un rayon de 4 unités.
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height * 0.58);
+        const d = Math.hypot(dx, dy);
+        const force = Math.min(1, d / 120);
+        setCurseur(d < 1 ? { x: 0, y: 0 } : { x: (dx / d) * 4 * force, y: (dy / d) * 3.5 * force });
+      });
+    };
+    window.addEventListener("pointermove", suivre, { passive: true });
+    window.addEventListener("pointerdown", suivre, { passive: true });
+    return () => {
+      cancelAnimationFrame(image);
+      window.removeEventListener("pointermove", suivre);
+      window.removeEventListener("pointerdown", suivre);
+    };
+  }, []);
+
+  // Pendant la saisie de l'email, il lit le texte ; sinon il suit le curseur.
   const lit = humeur === "attentif";
-  const px = lit ? -3.5 + Math.min(1, Math.max(0, regard)) * 7 : 0;
-  const py = lit ? 3.5 : humeur === "echec" ? 1.5 : 0;
+  const px = lit ? -3.5 + Math.min(1, Math.max(0, regard)) * 7 : (curseur?.x ?? 0);
+  const py = lit ? 3.5 : (curseur?.y ?? (humeur === "echec" ? 1.5 : 0));
 
   // Mains : au repos sur les côtés, sur les yeux (cache) ou juste dessous (coucou), en l'air (succès).
   const mains = {
@@ -65,7 +93,7 @@ export default function BonhommeConnexion({ humeur, regard = 0.5 }: { humeur: Hu
   const yeuxFermes = humeur === "cache";
 
   return (
-    <div className="relative mx-auto w-36 h-32 select-none" aria-hidden>
+    <div ref={boite} className="relative mx-auto w-36 h-32 select-none" aria-hidden>
       {bulle && (
         <span
           key={`bulle-${tour}`}
@@ -138,11 +166,14 @@ export default function BonhommeConnexion({ humeur, regard = 0.5 }: { humeur: Hu
             </g>
           ) : (
             <g className={yeuxFermes ? "" : "bonhomme-cligne"}>
-              <ellipse cx="56" cy="72" rx="6" ry={humeur === "echec" ? 4.5 : 6.5} fill="#0F2B3D" />
-              <ellipse cx="84" cy="72" rx="6" ry={humeur === "echec" ? 4.5 : 6.5} fill="#0F2B3D" />
-              <g style={{ transform: `translate(${px}px, ${py}px)` }} className="bonhomme-transition">
-                <circle cx="58" cy="70" r="2" fill="#fff" />
-                <circle cx="86" cy="70" r="2" fill="#fff" />
+              {/* L'œil entier glisse un peu, son reflet un peu plus : le regard se lit de loin. */}
+              <g style={{ transform: `translate(${px * 0.7}px, ${py * 0.7}px)` }} className="bonhomme-pupilles">
+                <ellipse cx="56" cy="72" rx="6" ry={humeur === "echec" ? 4.5 : 6.5} fill="#0F2B3D" />
+                <ellipse cx="84" cy="72" rx="6" ry={humeur === "echec" ? 4.5 : 6.5} fill="#0F2B3D" />
+                <g style={{ transform: `translate(${px * 0.5}px, ${py * 0.5}px)` }} className="bonhomme-pupilles">
+                  <circle cx="58" cy="70" r="2" fill="#fff" />
+                  <circle cx="86" cy="70" r="2" fill="#fff" />
+                </g>
               </g>
             </g>
           )}
