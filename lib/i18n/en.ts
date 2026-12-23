@@ -448,6 +448,8 @@ const en: Record<string, string> = {
   "Voir le profil de l'agence →": "See the agency profile →",
   "Voir le rapport de vérification TF": "See the TF verification report",
   "Parler à un conseiller": "Talk to an advisor",
+  "Oups !": "Oops!",
+  "Bienvenue !": "Welcome!",
   "Voir les annonces": "See listings",
   "Voir les tarifs agence": "See agency pricing",
   "Voir mon dossier": "See my file",

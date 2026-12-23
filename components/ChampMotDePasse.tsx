@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Eye, EyeOff, Lock } from "@/components/icones";
 import { useLangue } from "@/lib/i18n/client";
 
@@ -10,22 +10,31 @@ export default function ChampMotDePasse({
   onChange,
   placeholder,
   autoComplete,
+  onFocusChange,
+  onVisibleChange,
 }: {
   valeur: string;
   onChange: (v: string) => void;
   placeholder: string;
   autoComplete: "current-password" | "new-password";
+  // Pour le bonhomme de la connexion : saisie en cours, mot de passe affiché en clair.
+  onFocusChange?: (actif: boolean) => void;
+  onVisibleChange?: (visible: boolean) => void;
 }) {
   const { t } = useLangue();
   const [visible, setVisible] = useState(false);
+  const champ = useRef<HTMLInputElement>(null);
   const libelle = visible ? t("Masquer le mot de passe") : t("Afficher le mot de passe");
   return (
     <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 focus-within:border-navy">
       <Lock size={16} className="text-gray-400 shrink-0" />
       <input
+        ref={champ}
         type={visible ? "text" : "password"}
         value={valeur}
         onChange={(e) => onChange(e.target.value)}
+        onFocus={() => onFocusChange?.(true)}
+        onBlur={() => onFocusChange?.(false)}
         placeholder={placeholder}
         autoComplete={autoComplete}
         autoCapitalize="none"
@@ -35,7 +44,12 @@ export default function ChampMotDePasse({
       />
       <button
         type="button"
-        onClick={() => setVisible((v) => !v)}
+        onClick={() => {
+          setVisible(!visible);
+          onVisibleChange?.(!visible);
+          // La saisie continue là où elle en était.
+          champ.current?.focus();
+        }}
         aria-label={libelle}
         aria-pressed={visible}
         title={libelle}

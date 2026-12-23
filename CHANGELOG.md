@@ -5,8 +5,16 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.35.1 → **1.36.0**
-- Simple correctif : 1.35.1 → **1.35.2**
+- Nouvelle fonctionnalité : 1.36.0 → **1.37.0**
+- Simple correctif : 1.36.0 → **1.36.1**
+
+## [1.36.0] — 2026-12-23
+
+Bonhomme animé sur la page de connexion : une petite maison aux couleurs de KEUR GUI (`components/BonhommeConnexion.tsx`, dessin SVG et animations CSS).
+- Il suit des yeux l'adresse email pendant la saisie, se cache les yeux pendant la saisie du mot de passe, et regarde entre ses doigts quand le mot de passe est affiché (œil).
+- Échec : il secoue la tête, l'air triste, avec une larme et « Oups ! ». Réussite : il saute de joie avec des confettis et « Bienvenue ! », puis l'espace s'ouvre (1,1 seconde plus tard).
+- Aussi sur l'étape du code reçu par WhatsApp, SMS ou email (code faux, code juste).
+- Animations coupées pour les personnes qui ont demandé à limiter les mouvements ; purement décoratif (les messages d'erreur restent écrits). Bulles traduites dans les 5 langues.
 
 ## [1.35.1] — 2026-12-23
 

@@ -362,6 +362,153 @@
   }
 }
 
+/* ───────────── Bonhomme de la connexion ───────────── */
+.bonhomme-transition,
+.bonhomme-main {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.bonhomme-respire {
+  transform-origin: 70px 110px;
+  animation: bonhomme-respire 3.2s ease-in-out infinite;
+}
+@keyframes bonhomme-respire {
+  50% {
+    transform: translateY(-2px) scaleY(1.015);
+  }
+}
+.bonhomme-cligne {
+  transform-origin: 70px 72px;
+  animation: bonhomme-cligne 4.5s infinite;
+}
+@keyframes bonhomme-cligne {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+.bonhomme-secoue {
+  transform-origin: 70px 110px;
+  animation: bonhomme-secoue 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes bonhomme-secoue {
+  10%,
+  90% {
+    transform: translateX(-2px) rotate(-1deg);
+  }
+  20%,
+  80% {
+    transform: translateX(4px) rotate(2deg);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-7px) rotate(-4deg);
+  }
+  40%,
+  60% {
+    transform: translateX(7px) rotate(4deg);
+  }
+}
+.bonhomme-saute {
+  transform-origin: 70px 110px;
+  animation: bonhomme-saute 0.9s cubic-bezier(0.28, 0.84, 0.42, 1) both;
+}
+@keyframes bonhomme-saute {
+  0% {
+    transform: scale(1, 1);
+  }
+  12% {
+    transform: scale(1.08, 0.9);
+  }
+  40% {
+    transform: translateY(-22px) scale(0.95, 1.06);
+  }
+  62% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  76% {
+    transform: translateY(-6px) scale(1, 1);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+.bonhomme-ombre {
+  transform-origin: 70px 116px;
+  animation: bonhomme-ombre 0.9s cubic-bezier(0.28, 0.84, 0.42, 1) both;
+}
+@keyframes bonhomme-ombre {
+  40% {
+    transform: scaleX(0.6);
+    opacity: 0.06;
+  }
+}
+.bonhomme-agite {
+  animation: bonhomme-agite 0.45s ease-in-out 3 alternate;
+}
+@keyframes bonhomme-agite {
+  to {
+    transform: translateY(-6px) rotate(18deg);
+  }
+}
+.bonhomme-confetti {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: bonhomme-confetti 1s ease-out forwards;
+}
+@keyframes bonhomme-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r));
+  }
+}
+.bonhomme-larme {
+  animation: bonhomme-larme 1.2s ease-in 0.3s both;
+}
+@keyframes bonhomme-larme {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.bonhomme-bulle {
+  animation: apparition 0.3s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bonhomme-respire,
+  .bonhomme-cligne,
+  .bonhomme-secoue,
+  .bonhomme-saute,
+  .bonhomme-ombre,
+  .bonhomme-agite,
+  .bonhomme-larme {
+    animation: none !important;
+  }
+  .bonhomme-confetti {
+    display: none;
+  }
+  .bonhomme-transition,
+  .bonhomme-main {
+    transition: none;
+  }
+}
+
 /* ───────────── Mode nuit ─────────────
    Les écrans utilisent des classes utilitaires claires (bg-white, text-gray-900…).
    Plutôt que de doubler chaque classe d'une variante sombre dans une soixantaine de fichiers,

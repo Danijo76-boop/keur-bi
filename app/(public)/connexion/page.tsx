@@ -1,9 +1,10 @@
 "use client";
 import { useLangue } from "@/lib/i18n/client";
 import { tx } from "@/lib/i18n";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Mail, User as UserIcon, Phone, MessageCircle } from "@/components/icones";
+import BonhommeConnexion, { type Humeur } from "@/components/BonhommeConnexion";
+import { Mail, User as UserIcon, Phone } from "@/components/icones";
 import { suiteSure } from "@/lib/acces";
 import Link from "next/link";
 import { useAuth, motDePasseConforme, type Canal, type EtapeOTP } from "@/lib/auth";
@@ -37,11 +38,18 @@ function Formulaire() {
   const [envoi, setEnvoi] = useState(false);
   // Deuxième temps de la connexion : code reçu par WhatsApp.
   const [otp, setOtp] = useState<EtapeOTP | null>(null);
+  // Bonhomme : champ en cours de saisie, mot de passe affiché, résultat de la dernière tentative.
+  const { humeur, regard, setChamp, setMdpVisible, setResultat } = useBonhomme(email);
 
   // Retour à la page demandée avant la connexion ; sinon vérification d'identité (nouveau compte) ou tableau de bord.
   // Chargement complet plutôt que navigation interne : le navigateur garde en mémoire le renvoi vers la connexion
   // reçu avant d'être identifié, et y retomberait.
   const entrer = () => window.location.assign(suite ?? (mode === "inscription" ? "/kyc" : "/tableau-de-bord"));
+  // Le bonhomme saute de joie un instant avant l'entrée dans l'espace.
+  const feter = () => {
+    setResultat("succes");
+    setTimeout(entrer, matchMedia("(prefers-reduced-motion: reduce)").matches ? 400 : 1100);
+  };
 
   async function soumettre(e: React.FormEvent) {
     e.preventDefault();
@@ -71,13 +79,14 @@ function Formulaire() {
     setEnvoi(false);
     if (resultat.ok === false) {
       setErreur(resultat.erreur);
+      setResultat("echec");
       return;
     }
     if (resultat.ok === "otp") {
       setOtp(resultat.otp);
       return;
     }
-    entrer();
+    feter();
   }
 
   if (otp) {
@@ -100,6 +109,7 @@ function Formulaire() {
   return (
     <div className="max-w-md mx-auto px-4 py-16">
       <div className="card p-8">
+        <BonhommeConnexion humeur={humeur} regard={regard} />
         <h1 className="titre-page mb-1 text-center">{mode === "connexion" ? "Connexion" : "Créer un compte"}</h1>
         <p className="text-gray-500 text-sm text-center mb-6">
           {mode === "connexion" ? t("Accédez à votre espace KEUR GUI") : t("Rejoignez KEUR GUI en quelques secondes")}
@@ -157,7 +167,12 @@ function Formulaire() {
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setResultat(null);
+              }}
+              onFocus={() => setChamp("email")}
+              onBlur={() => setChamp(null)}
               placeholder={t("Adresse email")}
               autoComplete="email"
               className="w-full text-sm outline-none"
@@ -165,7 +180,12 @@ function Formulaire() {
           </div>
           <ChampMotDePasse
             valeur={motDePasse}
-            onChange={setMotDePasse}
+            onChange={(v) => {
+              setMotDePasse(v);
+              setResultat(null);
+            }}
+            onFocusChange={(actif) => setChamp(actif ? "mdp" : null)}
+            onVisibleChange={setMdpVisible}
             placeholder={t("Mot de passe")}
             autoComplete={mode === "inscription" ? "new-password" : "current-password"}
           />
@@ -252,6 +272,7 @@ function EtapeCode({
   const [info, setInfo] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [attente, setAttente] = useState(otp.etape === "code" ? RENVOI_S : 0);
+  const [humeur, setHumeur] = useState<Humeur>("neutre");
 
   useEffect(() => {
     if (attente <= 0) return;
@@ -285,11 +306,16 @@ function EtapeCode({
     setEnvoi(true);
     const r = await verifierCode(otp.defi, code.trim());
     setEnvoi(false);
-    if (r.ok === true) return onSucces();
+    if (r.ok === true) {
+      setHumeur("succes");
+      setTimeout(onSucces, matchMedia("(prefers-reduced-motion: reduce)").matches ? 400 : 1100);
+      return;
+    }
     if (r.ok === false) {
       if (r.expire || /Recommencez depuis le début/.test(r.erreur)) return onAbandon(r.erreur);
       setErreur(r.erreur);
       setCode("");
+      setHumeur("echec");
     }
   }
 
@@ -299,9 +325,7 @@ function EtapeCode({
   return (
     <div className="max-w-md mx-auto px-4 py-16">
       <div className="card p-8">
-        <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-[#25D366]/15 text-[#128C7E] flex items-center justify-center">
-          <MessageCircle size={24} />
-        </div>
+        <BonhommeConnexion humeur={humeur} />
         <h1 className="titre-page mb-1 text-center">{titre}</h1>
 
         {saisieNumero ? (
@@ -498,4 +522,20 @@ function ChoixProfil({
       )}
     </div>
   );
+}
+
+// État du bonhomme de la connexion. Le départ d'un champ est retardé d'un instant : passer de l'email au mot de passe
+// (ou cliquer sur l'œil) ne le fait pas revenir au repos entre les deux.
+function useBonhomme(email: string) {
+  const [champ, setChampImmediat] = useState<"email" | "mdp" | null>(null);
+  const [mdpVisible, setMdpVisible] = useState(false);
+  const [resultat, setResultat] = useState<"echec" | "succes" | null>(null);
+  const depart = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const setChamp = (c: "email" | "mdp" | null) => {
+    clearTimeout(depart.current);
+    if (c) setChampImmediat(c);
+    else depart.current = setTimeout(() => setChampImmediat(null), 150);
+  };
+  const humeur: Humeur = resultat ?? (champ === "mdp" ? (mdpVisible ? "coucou" : "cache") : champ === "email" ? "attentif" : "neutre");
+  return { humeur, regard: Math.min(1, email.length / 28), setChamp, setMdpVisible, setResultat };
 }
