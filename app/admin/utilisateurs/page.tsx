@@ -6,12 +6,50 @@ import { lireDossiers } from "@/lib/dossiers";
 import { journaliser } from "@/lib/journal";
 import { usePeut } from "@/lib/permissions";
 import { useStocke } from "@/lib/stockage";
-import { deciderKYC, LABELS_KYC, lireUtilisateurs, majUtilisateur, scoreConfiance, StatutKYC, Utilisateur } from "@/lib/utilisateurs";
+import {
+  deciderKYC,
+  LABELS_KYC,
+  lireUtilisateurs,
+  majUtilisateur,
+  scoreConfiance,
+  StatutKYC,
+  Utilisateur,
+  estAdressePiece,
+  type DossierKYC,
+} from "@/lib/utilisateurs";
 
 const select = "border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-navy bg-white";
 
 function etiquette(u: Utilisateur) {
   return u.suspendu ? "⛔ Suspendu" : LABELS_KYC[u.statutKYC];
+}
+
+// Pièces du dossier : vignettes cliquables (ouvertes dans un nouvel onglet). Seule l'équipe y a accès.
+function PiecesKYC({ kyc }: { kyc?: DossierKYC }) {
+  const pieces = [
+    ["Recto", kyc?.recto],
+    ["Verso", kyc?.verso],
+    ["Selfie", kyc?.selfie],
+    ["Justificatif", kyc?.justificatif],
+  ].filter((x): x is [string, string] => !!x[1]);
+  if (!pieces.length) return <div className="text-xs text-gray-500 mb-2">Aucune pièce</div>;
+  return (
+    <div className="grid grid-cols-4 gap-2 mb-2">
+      {pieces.map(([nom, url]) =>
+        estAdressePiece(url) ? (
+          <a key={nom} href={url} target="_blank" rel="noopener noreferrer" className="block text-center text-[11px] text-gray-500 hover:text-navy">
+            {/* eslint-disable-next-line @next/next/no-img-element -- pièce privée servie par /api/fichiers */}
+            <img src={url} alt={nom} className="w-full h-16 object-cover rounded border border-gray-200 mb-0.5" />
+            {nom}
+          </a>
+        ) : (
+          <div key={nom} className="text-[11px] text-gray-400 break-all">
+            {nom} : {url}
+          </div>
+        ),
+      )}
+    </div>
+  );
 }
 
 export default function UtilisateursPage() {
@@ -208,9 +246,7 @@ export default function UtilisateursPage() {
                     {u.kyc?.typeDocument ?? "Document"}
                     {u.kyc?.soumisLe && ` · soumis le ${new Date(u.kyc.soumisLe).toLocaleDateString("fr-FR")}`}
                   </div>
-                  <div className="text-xs text-gray-500 mb-2 break-all">
-                    {[u.kyc?.recto, u.kyc?.verso, u.kyc?.selfie, u.kyc?.justificatif].filter(Boolean).join(", ") || "Aucune pièce"}
-                  </div>
+                  <PiecesKYC kyc={u.kyc} />
                   <div className="flex gap-2">
                     <button
                       disabled={!peutKYC}

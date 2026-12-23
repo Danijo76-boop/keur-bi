@@ -7,7 +7,7 @@ import { useBiens } from "@/lib/annonces";
 import { LABELS_ETAPE, lireDossiers, prixRetenu } from "@/lib/dossiers";
 import { formatFCFA } from "@/lib/mock-data";
 import { useStocke } from "@/lib/stockage";
-import { chargerUtilisateurs, detailScore, LABELS_KYC, majUtilisateur, scoreConfiance, trouverUtilisateur } from "@/lib/utilisateurs";
+import { chargerUtilisateurs, detailScore, LABELS_KYC, majUtilisateur, scoreConfiance, trouverUtilisateur, estAdressePiece } from "@/lib/utilisateurs";
 import Protege from "@/components/Protege";
 import Rattachement from "@/components/Rattachement";
 import AProposDeMoi from "@/components/AProposDeMoi";
@@ -168,7 +168,9 @@ function Contenu({ user }: { user: User }) {
               {pieces.map((x) => (
                 <div key={x.label} className="bg-gray-50 rounded-lg px-3 py-2 text-sm">
                   <div className="font-semibold text-gray-800">{x.label}</div>
-                  <div className="text-xs text-gray-400 break-all">{x.fichier ?? "Non fourni"}</div>
+                  <div className="text-xs text-gray-400 break-all">
+                    {x.fichier ? (estAdressePiece(x.fichier) ? "🔒 Envoyée (privée)" : x.fichier) : "Non fourni"}
+                  </div>
                 </div>
               ))}
               <label className="bg-gray-50 rounded-lg px-3 py-2 text-sm cursor-pointer block">

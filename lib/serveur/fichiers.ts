@@ -72,7 +72,9 @@ export const nomFichier = (extension: string) => `${randomBytes(16).toString("he
 export type ResultatImage = { ok: true; url: string } | { ok: false; erreur: string; motifs?: string[] };
 
 // Reçoit une image encodée (« data:image/jpeg;base64,… ») et renvoie l'adresse où elle sera servie.
-export async function enregistrerImage(dataUrl: string, auteurId: string): Promise<ResultatImage> {
+// Option « prive » : pièce d'identité. Elle est reconstruite comme une photo, mais jamais servie publiquement, et
+// la vérification automatique du contenu est sautée (elle refuse justement les documents qui montrent des données personnelles).
+export async function enregistrerImage(dataUrl: string, auteurId: string, options: { prive?: boolean } = {}): Promise<ResultatImage> {
   // L'en-tête est lu à part : une expression régulière sur plusieurs millions de caractères fait tomber le serveur.
   const virgule = dataUrl.indexOf(",");
   const entete = /^data:(image\/[a-z]+);base64$/.exec(dataUrl.slice(0, Math.max(0, virgule)));
@@ -95,17 +97,40 @@ export async function enregistrerImage(dataUrl: string, auteurId: string): Promi
   const propre = await reconstruireImage(donnees, type);
   if (!propre || formatReel(propre)?.type !== type) return { ok: false, erreur: "Image abîmée ou illisible : essayez avec une autre photo." };
   // Contenu sexuel, violent, choquant ou données personnelles : refusé avant tout enregistrement.
-  const verdict = await verifierImage(propre, type);
-  if (!verdict.ok) return { ok: false, erreur: verdict.erreur, motifs: verdict.motifs };
+  if (!options.prive) {
+    const verdict = await verifierImage(propre, type);
+    if (!verdict.ok) return { ok: false, erreur: verdict.erreur, motifs: verdict.motifs };
+  }
   const fichier = await db.fichier.create({
-    data: { id: nomFichier(format.extension), type, taille: propre.length, donnees: new Uint8Array(propre), auteurId },
+    data: { id: nomFichier(format.extension), type, taille: propre.length, donnees: new Uint8Array(propre), auteurId, prive: options.prive === true },
     select: { id: true },
   });
   return { ok: true, url: PREFIXE_URL + fichier.id };
 }
 
-export async function lireFichier(id: string): Promise<{ type: string; donnees: Uint8Array } | null> {
-  return db.fichier.findUnique({ where: { id }, select: { type: true, donnees: true } });
+export async function lireFichier(id: string): Promise<{ type: string; donnees: Uint8Array; prive: boolean; auteurId: string | null } | null> {
+  return db.fichier.findUnique({ where: { id }, select: { type: true, donnees: true, prive: true, auteurId: true } });
+}
+
+// Identifiant d'un fichier d'après son adresse (« /api/fichiers/<id> »), ou rien si l'adresse n'est pas des nôtres.
+export function idFichier(url: unknown): string | undefined {
+  return typeof url === "string" ? /^\/api\/fichiers\/([0-9a-f]{32}\.(?:jpg|png|webp))$/.exec(url)?.[1] : undefined;
+}
+
+// Un dossier d'identité ne peut citer que des pièces privées envoyées par la personne elle-même :
+// ni la photo d'une annonce, ni la pièce de quelqu'un d'autre.
+export async function piecesValides(urls: string[], auteurId: string): Promise<boolean> {
+  const ids = urls.map(idFichier);
+  if (ids.some((id) => !id)) return false;
+  const uniques = [...new Set(ids as string[])];
+  const trouves = await db.fichier.count({ where: { id: { in: uniques }, auteurId, prive: true } });
+  return trouves === uniques.length;
+}
+
+// Supprime les pièces privées d'une personne qui ne servent plus à aucun dossier (anciens essais, dossier remplacé).
+export async function oublierPieces(auteurId: string, garder: string[]) {
+  const ids = garder.map(idFichier).filter((x): x is string => !!x);
+  await db.fichier.deleteMany({ where: { auteurId, prive: true, id: { notIn: ids } } });
 }
 
 // Une photo d'annonce doit venir de notre stockage ou de la banque d'images d'exemple, jamais d'une adresse quelconque.

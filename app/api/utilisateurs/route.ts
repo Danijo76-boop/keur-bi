@@ -4,6 +4,7 @@ import { db } from "@/lib/serveur/db";
 import { lireParametresServeur } from "@/lib/serveur/parametres";
 import { compteCourant, emailValide, hacherMotDePasse, memeOrigine, normaliserEmail } from "@/lib/serveur/auth";
 import { versUtilisateur, versUtilisateurReduit } from "@/lib/serveur/utilisateurs";
+import { oublierPieces, piecesValides } from "@/lib/serveur/fichiers";
 import { avecJournal, log } from "@/lib/serveur/journal";
 import { lireJson, motDePasseProvisoire as genererMotDePasseProvisoire } from "@/lib/serveur/securite";
 
@@ -119,12 +120,17 @@ async function patch(requete: Request) {
 
     // ── Dossier d'identité ──
     let kyc: Prisma.DossierKYCUncheckedCreateWithoutUtilisateurInput | undefined;
+    let piecesGardees: string[] | undefined;
     if ("statutKYC" in patch) {
       const statut = patch.statutKYC as StatutKYC;
       const k = (patch.kyc && typeof patch.kyc === "object" ? patch.kyc : {}) as Record<string, unknown>;
       if (statut === "en_attente") {
         if (!soi) return refus("Chacun envoie son propre dossier d'identité.", 403);
         if (cible.statutKYC === "verifie") return refus("Votre identité est déjà vérifiée.", 400);
+        const pieces = [k.recto, k.verso, k.selfie, k.justificatif];
+        if (pieces.some((x) => typeof x !== "string" || !x)) return refus("Il manque une pièce au dossier.", 400);
+        if (!(await piecesValides(pieces as string[], cible.id))) return refus("Pièce non reconnue : envoyez-la de nouveau.", 400);
+        piecesGardees = pieces as string[];
         kyc = {
           dateNaissance: date(k.dateNaissance),
           lieuNaissance: texte(k.lieuNaissance, 120) || null,
@@ -159,6 +165,8 @@ async function patch(requete: Request) {
       // Suspendre ou changer de rôle ferme les sessions ouvertes : le changement s'applique tout de suite.
       ...(fermerSessions ? [db.session.deleteMany({ where: { utilisateurId: cible.id } })] : []),
     ]);
+    // Les pièces d'essai ou d'un ancien dossier ne sont pas gardées : seul le dossier envoyé reste.
+    if (piecesGardees) await oublierPieces(cible.id, piecesGardees);
     const champs = Object.keys(patch);
     if (!soi || fermerSessions)
       log.audit("Compte modifié par l'équipe", {

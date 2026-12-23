@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { formatReel, nomFichier, photoAcceptee, reconstruireImage } from "@/lib/serveur/fichiers";
+import { formatReel, idFichier, nomFichier, photoAcceptee, reconstruireImage } from "@/lib/serveur/fichiers";
 
 // Petites images réelles de 4 × 4 pixels.
 const JPG = Buffer.from(
@@ -95,5 +95,16 @@ describe("reconstruction des images envoyées", () => {
       .toBuffer();
     const meta = await sharp((await reconstruireImage(grande, "image/jpeg"))!).metadata();
     expect([meta.width, meta.height]).toEqual([4000, 2000]);
+  });
+});
+
+describe("adresse d'une pièce d'identité", () => {
+  it("n'accepte que les fichiers de notre stockage, nommés par le serveur", () => {
+    const nom = nomFichier("jpg");
+    expect(idFichier(`/api/fichiers/${nom}`)).toBe(nom);
+    expect(idFichier("https://pirate.example/api/fichiers/" + nom)).toBeUndefined();
+    expect(idFichier("/api/fichiers/../../etc/passwd")).toBeUndefined();
+    expect(idFichier("cni_recto.jpg")).toBeUndefined();
+    expect(idFichier(undefined)).toBeUndefined();
   });
 });

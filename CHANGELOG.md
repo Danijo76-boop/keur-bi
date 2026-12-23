@@ -5,8 +5,18 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.33.2 → **1.34.0**
-- Simple correctif : 1.33.2 → **1.33.3**
+- Nouvelle fonctionnalité : 1.34.0 → **1.35.0**
+- Simple correctif : 1.34.0 → **1.34.1**
+
+## [1.34.0] — 2026-12-23
+
+Envoi des pièces d'identité (vérification KYC).
+- Recto, verso, selfie et justificatif de domicile sont maintenant réellement envoyés (avant : seul le nom du fichier était noté). Photo prise ou choisie, réduite dans le navigateur, puis reconstruite par le serveur : code caché, position GPS et appareil supprimés. Aperçu de chaque pièce ; une pièce peut être remplacée.
+- Les pièces sont **privées** : servies seulement à leur titulaire et à l'équipe (administrateurs, modérateurs) ; pour tous les autres, elles « n'existent pas » (404). Jamais gardées en cache.
+- Le serveur vérifie le dossier : 4 pièces obligatoires, chacune doit être une pièce privée envoyée par la personne elle-même (ni la pièce d'un autre, ni une adresse extérieure). Les pièces d'essai inutilisées sont supprimées à l'envoi du dossier. Pas de nouvel envoi pendant la revue. Limite : 20 pièces par heure.
+- Équipe : la file KYC affiche les vignettes des pièces, à ouvrir en grand dans un nouvel onglet. Profil : « Envoyée (privée) » au lieu d'un nom de fichier.
+- Nouvelle colonne `Fichier.prive` (migration `20261223120000_pieces_identite`).
+- Tests : 18 nouvelles attaques sur les pièces d'identité (92 vérifications au total).
 
 ## [1.33.2] — 2026-12-23
 

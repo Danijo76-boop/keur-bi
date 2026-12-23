@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { User, estCoteVendeur } from "@/lib/auth";
 import { useStocke } from "@/lib/stockage";
-import { DossierKYC, majUtilisateur, soumettreKYC, trouverUtilisateur } from "@/lib/utilisateurs";
+import { DossierKYC, estAdressePiece, majUtilisateur, soumettreKYC, trouverUtilisateur } from "@/lib/utilisateurs";
 import { useParametres } from "@/lib/parametres";
-import BandeauDemo from "@/components/BandeauDemo";
+import { envoyerPieceIdentite } from "@/lib/photos";
 import Protege from "@/components/Protege";
 import { IconeStatut } from "@/components/Statut";
 
@@ -18,38 +18,50 @@ const ETAPES = [
   { titre: "Validation", desc: "Revue par notre équipe" },
 ];
 
-function ChampFichier({
-  label,
-  valeur,
-  onChange,
-  accept = "image/*,.pdf",
-  camera,
-}: {
-  label: string;
-  valeur?: string;
-  onChange: (nom: string) => void;
-  accept?: string;
-  camera?: boolean;
-}) {
+function ChampFichier({ label, valeur, onChange, camera }: { label: string; valeur?: string; onChange: (url: string) => void; camera?: boolean }) {
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState("");
   return (
-    <label
-      className={`block border-2 border-dashed rounded-lg p-4 text-center cursor-pointer ${valeur ? "border-green-light bg-green/5" : "border-gray-200 hover:border-navy"}`}
-    >
-      <span className="block text-sm font-semibold text-gray-700">{label}</span>
-      <span className="block text-xs text-gray-400 mt-1 break-all">
-        {valeur ? `Fichier choisi : ${valeur}` : "Cliquez pour choisir un fichier (JPG, PNG, PDF, max 5 Mo)"}
-      </span>
-      <input
-        type="file"
-        accept={accept}
-        capture={camera ? "user" : undefined}
-        className="sr-only"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f && f.size <= 5_000_000) onChange(f.name);
-        }}
-      />
-    </label>
+    <div>
+      <label
+        className={`block border-2 border-dashed rounded-lg p-4 text-center cursor-pointer ${valeur ? "border-green-light bg-green/5" : "border-gray-200 hover:border-navy"} ${envoi ? "opacity-60 pointer-events-none" : ""}`}
+      >
+        <span className="block text-sm font-semibold text-gray-700">{label}</span>
+        {valeur && estAdressePiece(valeur) && (
+          // eslint-disable-next-line @next/next/no-img-element -- pièce privée servie par /api/fichiers
+          <img src={valeur} alt={`Aperçu : ${label}`} className="mx-auto my-2 max-h-32 rounded object-contain" />
+        )}
+        <span className="block text-xs text-gray-400 mt-1">
+          {envoi
+            ? "Envoi sécurisé en cours…"
+            : valeur
+              ? "Pièce envoyée · cliquez pour la remplacer"
+              : "Cliquez pour prendre ou choisir une photo (JPG, PNG, WebP, 5 Mo max)"}
+        </span>
+        <input
+          type="file"
+          accept="image/*"
+          capture={camera ? "user" : undefined}
+          className="sr-only"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            if (f.size > 5_000_000) return setErreur("Fichier trop lourd (5 Mo au maximum).");
+            setErreur("");
+            setEnvoi(true);
+            try {
+              onChange(await envoyerPieceIdentite(f));
+            } catch (err) {
+              setErreur(err instanceof Error ? err.message : "Envoi impossible.");
+            } finally {
+              setEnvoi(false);
+            }
+          }}
+        />
+      </label>
+      {erreur && <p className="text-red text-xs mt-1">{erreur}</p>}
+    </div>
   );
 }
 
@@ -125,9 +137,10 @@ function Parcours({ user }: { user: User }) {
       <p className="text-sm text-gray-500 mb-4">
         Cette étape protège acheteurs et vendeurs. Pièces demandées : {estCoteVendeur(user.role) ? p.docsVendeur : p.docsAcheteur}.
       </p>
-      <BandeauDemo>
-        Démo : aucune pièce n&apos;est envoyée ni conservée, seul le nom du fichier est enregistré dans ce navigateur. N&apos;utilisez pas de vrais documents.
-      </BandeauDemo>
+      <p className="text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2 mb-4">
+        🔒 Vos pièces sont privées : seule notre équipe de vérification peut les voir. Elles ne sont jamais affichées sur le site, et leurs informations cachées
+        (position GPS, appareil) sont supprimées à l&apos;envoi.
+      </p>
       {profil?.statutKYC === "rejete" && (
         <p className="text-sm font-semibold text-red bg-red/10 rounded-lg px-3 py-2 mb-4">
           Dossier précédent rejeté{profil.kyc?.motifRejet ? ` : ${profil.kyc.motifRejet}` : ""}. Merci de le soumettre à nouveau.
@@ -206,13 +219,13 @@ function Parcours({ user }: { user: User }) {
                 <li>Pas de lunettes ni chapeau</li>
                 <li>Tenez votre document à côté de votre visage</li>
               </ul>
-              <ChampFichier label="Selfie *" valeur={form.selfie} accept="image/*" camera onChange={(n) => maj({ selfie: n })} />
+              <ChampFichier label="Selfie *" valeur={form.selfie} camera onChange={(n) => maj({ selfie: n })} />
             </>
           )}
           {etape === 2 && (
             <>
               <h2 className="font-bold text-gray-900">Justificatif de domicile</h2>
-              <p className="text-sm text-gray-600">Facture ou contrat de bail de moins de 3 mois.</p>
+              <p className="text-sm text-gray-600">Facture ou contrat de bail de moins de 3 mois, en photo (un PDF : faites une capture d&apos;écran).</p>
               <ChampFichier label="Justificatif *" valeur={form.justificatif} onChange={(n) => maj({ justificatif: n })} />
             </>
           )}

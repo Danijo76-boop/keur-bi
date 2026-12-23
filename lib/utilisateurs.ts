@@ -191,6 +191,9 @@ export async function ajouterUtilisateur(u: Pick<Utilisateur, "email" | "nom" | 
   return true;
 }
 
+// Une pièce envoyée par le site (adresse /api/fichiers/…), par opposition aux anciens dossiers de démonstration qui ne gardaient qu'un nom de fichier.
+export const estAdressePiece = (v?: string) => !!v && /^\/api\/fichiers\/[0-9a-f]{32}\.(jpg|png|webp)$/.test(v);
+
 export function soumettreKYC(email: string, kyc: DossierKYC) {
   popup.succes("Dossier d'identité envoyé", "Il sera examiné par notre équipe.");
   majUtilisateur(email, { statutKYC: "en_attente", kyc: { ...kyc, soumisLe: new Date().toISOString() } });

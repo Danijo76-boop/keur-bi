@@ -20,7 +20,7 @@ export function trierPhotos(fichiers: File[]): { retenues: File[]; message: stri
 
 // Redimensionne une photo dans le navigateur avant l'envoi : des photos légères se chargent vite
 // et restent sous la limite acceptée par le serveur.
-export async function reduirePhoto(f: File, largeurMax = 1000): Promise<string> {
+export async function reduirePhoto(f: File, largeurMax = 1000, qualite = 0.75): Promise<string> {
   const source = await new Promise<string>((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result));
@@ -38,7 +38,7 @@ export async function reduirePhoto(f: File, largeurMax = 1000): Promise<string> 
   c.width = img.width * echelle;
   c.height = img.height * echelle;
   c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.75);
+  return c.toDataURL("image/jpeg", qualite);
 }
 
 // Envoie une photo au serveur et renvoie son adresse.
@@ -67,4 +67,17 @@ export async function envoyerPhotosVerifiees(dataUrls: string[]): Promise<{ adre
       );
   });
   return { adresses, message: refus.join(" ") };
+}
+
+// Envoie une pièce du dossier d'identité. Elle est privée : seuls son auteur et l'équipe de vérification peuvent l'ouvrir.
+export async function envoyerPieceIdentite(f: File): Promise<string> {
+  if (!f.type.startsWith("image/")) throw new Error("Envoyez une photo (JPG, PNG ou WebP). Pour un PDF, prenez-le en photo.");
+  // 2000 pixels et une bonne qualité : le texte du document doit rester lisible.
+  const dataUrl = await reduirePhoto(f, 2000, 0.9).catch(() => {
+    throw new Error("Image illisible : essayez avec une autre photo.");
+  });
+  const r = await fetch("/api/kyc/pieces", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dataUrl }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.url) throw new Error(d.erreur ?? "Envoi de la pièce impossible.");
+  return d.url as string;
 }
