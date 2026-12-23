@@ -5,8 +5,12 @@ Chaque version mise en ligne porte une étiquette Git (`v1.14.0`…) et son num�
 Pour une nouvelle version : augmenter `version` dans `package.json` et ajouter sa section en haut de ce fichier, dans la même pull request.
 L'étiquette et la « release » GitHub sont créées automatiquement à la fusion dans `main`.
 
-- Nouvelle fonctionnalité : 1.36.0 → **1.37.0**
-- Simple correctif : 1.36.0 → **1.36.1**
+- Nouvelle fonctionnalité : 1.37.0 → **1.38.0**
+- Simple correctif : 1.37.0 → **1.37.1**
+
+## [1.37.0] — 2026-12-23
+
+Le bonhomme de la connexion suit le curseur du regard : ses yeux se tournent vers la souris (ou le doigt sur téléphone) où qu'elle soit dans la page. Pendant la saisie de l'email il continue de lire le texte ; pendant le mot de passe il garde les yeux cachés. Suivi coupé pour les personnes qui ont demandé à limiter les mouvements (le regard se déplace sans glisser).
 
 ## [1.36.0] — 2026-12-23
 
