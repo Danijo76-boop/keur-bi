@@ -447,6 +447,8 @@ const es: Record<string, string> = {
   "Voir le profil de l'agence →": "Ver el perfil de la agencia →",
   "Voir le rapport de vérification TF": "Ver el informe de verificación TF",
   "Parler à un conseiller": "Hablar con un asesor",
+  "Oups !": "¡Uy!",
+  "Bienvenue !": "¡Bienvenido!",
   "Voir les annonces": "Ver los anuncios",
   "Voir les tarifs agence": "Ver tarifas para agencias",
   "Voir mon dossier": "Ver mi expediente",
