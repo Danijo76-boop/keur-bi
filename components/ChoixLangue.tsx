@@ -59,7 +59,7 @@ export default function ChoixLangue({ mobile = false }: { mobile?: boolean }) {
         <ChevronDown size={12} className={`transition-transform ${ouvert ? "rotate-180" : ""}`} />
       </button>
       {ouvert && (
-        <div className="absolute end-0 mt-2 w-40 bg-white rounded-2xl shadow-[0_20px_40px_-16px_rgba(27,42,74,0.35)] border border-gray-100 py-1.5 text-sm text-gray-700 z-50 animate-[apparition_0.15s_ease-out]">
+        <div className="absolute end-0 mt-2 w-40 bg-white rounded-2xl shadow-[0_20px_40px_-16px_rgba(0,0,0,0.35)] border border-gray-100 py-1.5 text-sm text-gray-700 z-50 animate-[apparition_0.15s_ease-out]">
           {LANGUES.map((l) => (
             <button
               key={l.code}

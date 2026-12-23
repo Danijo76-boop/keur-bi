@@ -48,7 +48,7 @@ export default function AnnonceursPage() {
       <div className="grid md:grid-cols-3 gap-5 mb-12">
         {ARGUMENTS.map((a) => (
           <div key={a.titre} className="card p-6">
-            <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-navy to-navy-dark text-gold flex items-center justify-center mb-4">
+            <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-zinc-800 to-navy-dark text-gold flex items-center justify-center mb-4">
               <a.icone size={22} />
             </span>
             <h2 className="font-bold text-gray-900 mb-1">{a.titre}</h2>

@@ -441,6 +441,7 @@ const ar: Record<string, string> = {
   "Voir des biens similaires": "عرض عقارات مشابهة",
   "Voir le profil de l'agence →": "عرض ملف الوكالة ←",
   "Voir le rapport de vérification TF": "عرض تقرير التحقق من السند",
+  "Parler à un conseiller": "تحدث مع مستشار",
   "Voir les annonces": "عرض الإعلانات",
   "Voir les tarifs agence": "عرض أسعار الوكالات",
   "Voir mon dossier": "عرض ملفي",

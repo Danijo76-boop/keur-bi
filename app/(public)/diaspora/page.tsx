@@ -38,7 +38,7 @@ export default function DiasporaPage() {
     <div>
       <section
         className="relative overflow-hidden text-white"
-        style={{ background: "radial-gradient(120% 90% at 85% 10%, #2E86AB 0%, #1B4F72 38%, #1B2A4A 78%)" }}
+        style={{ background: "radial-gradient(90% 120% at 85% 0%, rgba(255,107,26,0.32) 0%, rgba(255,107,26,0.08) 35%, #0B0B0C 70%)" }}
       >
         <div className="absolute -left-32 -bottom-40 w-[32rem] h-[32rem] rounded-full bg-gold/20 blur-3xl" />
         <div className="relative max-w-5xl mx-auto px-4 py-20 text-center">
@@ -59,7 +59,7 @@ export default function DiasporaPage() {
             </CommanderService>
             <Link
               href="/annonces?tf=verifie"
-              className="bg-white/10 border border-white/30 text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-white/20 transition-colors"
+              className="bg-white/10 border border-white/30 text-white font-semibold px-5 py-2.5 rounded-lg hover:bg-white/20 transition-colors"
             >
               Voir les biens au titre vérifié
             </Link>
@@ -76,7 +76,7 @@ export default function DiasporaPage() {
               <div className="font-display absolute right-4 top-2 text-6xl font-extrabold text-navy/[0.06] select-none" aria-hidden>
                 {i + 1}
               </div>
-              <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-navy to-navy-dark text-gold flex items-center justify-center mb-4">
+              <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-zinc-800 to-navy-dark text-gold flex items-center justify-center mb-4">
                 <e.icone size={22} />
               </span>
               <h3 className="font-bold text-gray-900 mb-1">{e.titre}</h3>

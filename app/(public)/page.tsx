@@ -48,26 +48,53 @@ export default async function HomePage() {
   return (
     <div>
       {/* ── HERO ── */}
-      <section className="relative" style={{ background: "radial-gradient(120% 90% at 85% 10%, #2E86AB 0%, #1B4F72 38%, #1B2A4A 78%)" }}>
-        {/* Trame et halo décoratifs, rognés au cadre du bandeau (le bandeau lui-même ne rogne pas, pour laisser déborder les panneaux de recherche) */}
+      <section className="relative bg-navy-dark">
+        {/* Décor : faisceaux de lumière orange courbes et halo, rognés au cadre du bandeau (le bandeau lui-même ne rogne pas,
+            pour laisser déborder les panneaux de recherche). */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
-          <div
-            className="absolute inset-0 opacity-[0.07]"
-            style={{ backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)", backgroundSize: "28px 28px" }}
-          />
-          <div className="lueur lueur-1 -left-32 -bottom-40 w-[32rem] h-[32rem] bg-gold/25" aria-hidden />
-          <div className="lueur lueur-2 right-[-10rem] top-[-8rem] w-[30rem] h-[30rem] bg-blue/40" aria-hidden />
-          <div className="lueur lueur-3 left-[35%] top-[20%] w-[22rem] h-[22rem] bg-green-light/15" aria-hidden />
+          <div className="lueur lueur-1 right-[8%] top-[-12rem] w-[42rem] h-[42rem] bg-gold/25" />
+          <div className="lueur lueur-2 -left-40 bottom-[-14rem] w-[30rem] h-[30rem] bg-gold/10" />
+          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" fill="none">
+            <defs>
+              <linearGradient id="faisceau" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#FF6B1A" stopOpacity="0" />
+                <stop offset="0.55" stopColor="#FF6B1A" stopOpacity="0.9" />
+                <stop offset="1" stopColor="#FFB27A" stopOpacity="0.2" />
+              </linearGradient>
+            </defs>
+            {Array.from({ length: 18 }, (_, i) => (
+              <path
+                key={i}
+                d={`M ${700 + i * 16} -60 C ${860 + i * 10} ${200 + i * 10}, ${1180 - i * 6} ${300 + i * 16}, 1520 ${200 + i * 30}`}
+                stroke="url(#faisceau)"
+                strokeWidth={i % 5 === 0 ? 1.6 : 0.8}
+                opacity={0.35 + (i % 4) * 0.15}
+              />
+            ))}
+            {Array.from({ length: 10 }, (_, i) => (
+              <path
+                key={`b${i}`}
+                d={`M 1500 ${520 + i * 14} C ${1260 - i * 8} ${470 + i * 10}, ${1060 + i * 6} ${640 + i * 8}, ${820 + i * 24} 800`}
+                stroke="url(#faisceau)"
+                strokeWidth={0.8}
+                opacity={0.25 + (i % 3) * 0.12}
+              />
+            ))}
+          </svg>
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-navy-dark to-transparent" />
         </div>
         <HaloSouris />
 
         <div className="relative max-w-7xl mx-auto px-4 pt-16 pb-36 md:pt-20 text-white grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
           <div>
-            <div className="entree inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-sm mb-6 backdrop-blur-sm">
+            <div className="entree verre inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm mb-6">
               <CheckCircle size={14} className="text-green-light" />
               <span>{t("Notaires partenaires · Dossiers suivis en ligne")}</span>
             </div>
-            <h1 className="entree text-4xl md:text-5xl xl:text-6xl font-extrabold mb-5 leading-[1.08]" style={{ "--d": "120ms" } as React.CSSProperties}>
+            <h1
+              className="entree text-4xl md:text-5xl xl:text-[3.6rem] font-bold mb-5 leading-[1.08] tracking-tight"
+              style={{ "--d": "120ms" } as React.CSSProperties}
+            >
               <span className="sr-only">{t("L'immobilier au Sénégal en toute confiance : terrains, villas, appartements et bureaux.")}</span>
               <span aria-hidden>
                 {t("Votre")} <MotTournant mots={[t("villa"), t("terrain"), t("appartement"), t("maison"), t("bureau")]} />
@@ -85,7 +112,13 @@ export default async function HomePage() {
             <div className="entree relative z-30 max-w-2xl" style={{ "--d": "360ms" } as React.CSSProperties}>
               <HeroSearch />
             </div>
-            <div className="entree flex flex-wrap items-center gap-2 mt-5 text-sm max-w-xl" style={{ "--d": "480ms" } as React.CSSProperties}>
+            <div className="entree flex flex-wrap items-center gap-3 mt-6 text-sm max-w-2xl" style={{ "--d": "480ms" } as React.CSSProperties}>
+              <Link href="/annonces" className="btn-primary text-sm">
+                {t("Voir les annonces")}
+              </Link>
+              <Link href="/contact" className="btn-sombre text-sm">
+                {t("Parler à un conseiller")}
+              </Link>
               <Link href="/bienvenue" className="text-gold font-semibold hover:underline ms-auto">
                 {t("Nouveau ? Commencer →")}
               </Link>
@@ -293,7 +326,7 @@ export default async function HomePage() {
               <div className="font-display absolute end-4 top-2 text-6xl font-extrabold text-navy/[0.06] select-none" aria-hidden>
                 {i + 1}
               </div>
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-navy to-navy-dark text-gold font-bold flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-zinc-800 to-navy-dark text-gold font-bold flex items-center justify-center mb-4">
                 {i + 1}
               </div>
               <h3 className="font-bold text-gray-900 mb-1">{e.titre}</h3>
@@ -302,7 +335,7 @@ export default async function HomePage() {
           ))}
         </GrilleRevelee>
         <p className="text-center mt-6 text-sm">
-          <Link href="/guides" className="text-blue font-medium hover:underline">
+          <Link href="/guides" className="text-gold font-medium hover:underline">
             {t("Lire le guide d'achat complet →")}
           </Link>
         </p>
@@ -310,7 +343,7 @@ export default async function HomePage() {
 
       {/* ── BADGE TF ── */}
       <section className="relative overflow-hidden bg-navy-dark text-white py-20">
-        <div className="lueur lueur-2 -right-24 -top-24 w-96 h-96 bg-blue/30" aria-hidden />
+        <div className="lueur lueur-2 -right-24 -top-24 w-96 h-96 bg-gold/15" aria-hidden />
         <div className="lueur lueur-1 -left-24 -bottom-32 w-80 h-80 bg-gold/15" aria-hidden />
         <div className="relative max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-10 items-center">
           <div>
@@ -363,7 +396,7 @@ export default async function HomePage() {
           <GrilleRevelee className="grid grid-cols-2 md:grid-cols-4 gap-5" pas={100}>
             {REGIONS.map((r) => (
               <Link key={r.nom} href={`/annonces?region=${r.nom}`}>
-                <div className="relative h-56 rounded-2xl overflow-hidden group cursor-pointer card-hover bg-gradient-to-br from-navy to-navy-dark shadow-carte">
+                <div className="relative h-56 rounded-2xl overflow-hidden group cursor-pointer card-hover bg-gradient-to-br from-zinc-800 to-navy-dark shadow-carte">
                   <Image
                     src={r.img}
                     alt={r.nom}
@@ -393,21 +426,24 @@ export default async function HomePage() {
       {/* ── CTA AGENCES ── */}
       <Revelation as="section" className="max-w-7xl mx-auto px-4 pb-20">
         <div
-          className="relative overflow-hidden rounded-[2rem] p-10 md:p-16 text-white text-center shadow-[0_30px_60px_-30px_rgba(27,42,74,0.6)]"
-          style={{ background: "linear-gradient(135deg, #1B2A4A 0%, #1B4F72 55%, #2E86AB 100%)" }}
+          className="relative overflow-hidden rounded-2xl p-10 md:p-16 text-white text-center shadow-[0_30px_70px_-30px_rgba(255,107,26,0.55)]"
+          style={{ background: "linear-gradient(135deg, #FF7A2E 0%, #F25A0F 55%, #D94A06 100%)" }}
         >
-          <div className="lueur lueur-3 -right-16 -bottom-24 w-80 h-80 bg-gold/25" aria-hidden />
+          <div className="lueur lueur-3 -right-16 -bottom-24 w-80 h-80 bg-white/20" aria-hidden />
           <h2 className="relative text-2xl md:text-4xl font-extrabold mb-3">{t("Vous êtes une agence ou un vendeur ?")}</h2>
-          <p className="relative text-white/75 mb-8 max-w-lg mx-auto">
+          <p className="relative text-white/90 mb-8 max-w-lg mx-auto">
             {t("Publiez vos annonces, gérez vos dossiers et bénéficiez d'une visibilité maximale sur toute la plateforme.")}
           </p>
           <div className="relative flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/publier" className="btn-primary">
+            <Link
+              href="/publier"
+              className="bg-navy-dark text-white font-semibold px-5 py-2.5 rounded-lg hover:bg-black hover:-translate-y-px transition-all shadow-flottant"
+            >
               {t("Publier une annonce")}
             </Link>
             <Link
               href="/tarifs"
-              className="bg-white/10 border border-white/30 text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-white/20 transition-colors"
+              className="bg-white/15 border border-white/40 text-white font-semibold px-5 py-2.5 rounded-lg hover:bg-white/25 transition-colors"
             >
               {t("Voir les tarifs agence")}
             </Link>

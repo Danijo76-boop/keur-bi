@@ -34,7 +34,7 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
 
   return (
     <div
-      className="entree relative hidden lg:block"
+      className="entree relative hidden lg:block w-full max-w-[25rem] justify-self-center"
       style={{ "--d": "300ms" } as React.CSSProperties}
       onMouseEnter={() => setPause(true)}
       onMouseLeave={() => setPause(false)}
@@ -42,8 +42,8 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
       onBlur={() => setPause(false)}
     >
       <Link href={`/annonces/${bien.id}`} className="block group" aria-label={`${bien.titre}, ${prix(bien)}`}>
-        <Inclinaison className="relative rounded-[2rem]">
-          <div className="relative h-[26rem] rounded-[2rem] overflow-hidden ring-1 ring-white/20 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] bg-navy-dark">
+        <Inclinaison className="relative rounded-2xl">
+          <div className="relative h-[30rem] rounded-2xl overflow-hidden ring-1 ring-white/15 shadow-[0_40px_90px_-30px_rgba(255,107,26,0.35)] bg-navy-dark">
             {biens.map((b, i) => (
               <Image
                 key={b.id}
@@ -70,23 +70,23 @@ export default function VitrineAccueil({ biens, depart = 0 }: { biens: Bien[]; d
         </Inclinaison>
 
         {!location && bien.is_verified_tf && flags.badgeTF && (
-          <div className="flotte absolute -left-8 top-10 bg-white text-gray-800 rounded-2xl px-4 py-3 shadow-flottant flex items-center gap-3">
+          <div className="flotte verre absolute -right-12 top-10 text-white rounded-xl px-4 py-3 shadow-flottant flex items-center gap-3">
             <span className="w-10 h-10 rounded-xl bg-green-light/15 flex items-center justify-center">
               <Shield size={20} className="text-green-light" />
             </span>
             <span>
-              <span className="block text-sm font-bold text-navy-dark">{t("Titre Foncier vérifié")}</span>
-              <span className="block text-xs text-gray-500">{t("Contrôlé par un notaire")}</span>
+              <span className="block text-sm font-bold text-white">{t("Titre Foncier vérifié")}</span>
+              <span className="block text-xs text-white/65">{t("Contrôlé par un notaire")}</span>
             </span>
           </div>
         )}
-        <div className="flotte-decale absolute -right-4 top-1/2 bg-white text-gray-800 rounded-2xl px-4 py-3 shadow-flottant flex items-center gap-3">
+        <div className="flotte-decale verre absolute -left-20 top-[42%] text-white rounded-xl px-4 py-3 shadow-flottant flex items-center gap-3">
           <span className="w-10 h-10 rounded-xl bg-gold/15 flex items-center justify-center">
             <FileCheck size={20} className="text-gold" />
           </span>
           <span>
-            <span className="block text-sm font-bold text-navy-dark">{location ? t("Visite en un clic") : t("Dossier 100 % en ligne")}</span>
-            <span className="block text-xs text-gray-500">{location ? t("Demandez un rendez-vous") : t("De l'offre à l'acte")}</span>
+            <span className="block text-sm font-bold text-white">{location ? t("Visite en un clic") : t("Dossier 100 % en ligne")}</span>
+            <span className="block text-xs text-white/65">{location ? t("Demandez un rendez-vous") : t("De l'offre à l'acte")}</span>
           </span>
         </div>
       </Link>

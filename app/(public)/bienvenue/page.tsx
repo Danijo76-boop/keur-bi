@@ -20,7 +20,7 @@ export default function BienvenuePage() {
   return (
     <div
       className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10 -mb-16"
-      style={{ background: "linear-gradient(135deg, #1B2A4A 0%, #1B4F72 60%, #2E86AB 100%)" }}
+      style={{ background: "radial-gradient(90% 120% at 85% 0%, rgba(255,107,26,0.32) 0%, rgba(255,107,26,0.08) 35%, #0B0B0C 70%)" }}
     >
       <div className="w-full max-w-md text-white text-center">
         <Image src="/logo.png" alt="" width={96} height={96} priority className="w-24 h-24 mx-auto mb-4 rounded-3xl ring-1 ring-white/20 shadow-flottant" />

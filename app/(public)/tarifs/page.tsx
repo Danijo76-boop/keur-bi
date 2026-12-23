@@ -364,7 +364,7 @@ export default function TarifsPage() {
         ))}
       </div>
 
-      <div className="rounded-2xl p-8 text-white text-center" style={{ background: "linear-gradient(135deg, #1B4F72, #1A5E20)" }}>
+      <div className="rounded-2xl p-8 text-white text-center" style={{ background: "linear-gradient(135deg, #FF7A2E 0%, #F25A0F 55%, #D94A06 100%)" }}>
         <h2 className="text-2xl font-bold mb-2">Prêt à publier votre premier bien ?</h2>
         <p className="text-white/70 mb-5">Compte gratuit en 2 minutes. Aucune carte bancaire requise.</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -373,7 +373,7 @@ export default function TarifsPage() {
           </Link>
           <Link
             href="/annonces"
-            className="bg-white/10 border border-white/30 text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-white/20 transition-colors"
+            className="bg-white/10 border border-white/30 text-white font-semibold px-5 py-2.5 rounded-lg hover:bg-white/20 transition-colors"
           >
             Voir les annonces
           </Link>

@@ -10,6 +10,12 @@ L'étiquette et la « release » GitHub sont créées automatiquement à la fusi
 
 ## [1.34.0] — 2026-12-23
 
+Nouveau design « nuit & orange » sur tout le site.
+- Site sombre par défaut (noir profond), couleur d'accent orange pour les boutons, les liens et les repères ; le mode jour reste disponible (bouton soleil/lune).
+- Titres en Syne (police large et géométrique, incluse dans le projet, licence OFL), à la place de Plus Jakarta Sans.
+- Accueil : fond noir à faisceaux de lumière orange, vitrine en portrait, étiquettes en verre dépoli, boutons « Voir les annonces » et « Parler à un conseiller » ; bandeau « agence ou vendeur » orange.
+- Menu : rubriques en pastilles, rubrique active encadrée. Icônes, carte, bannières (diaspora, guides, bienvenue, tarifs, agences) aux nouvelles couleurs. Nouveau bouton secondaire `btn-sombre` et effet `verre`.
+
 Envoi des pièces d'identité (vérification KYC).
 - Recto, verso, selfie et justificatif de domicile sont maintenant réellement envoyés (avant : seul le nom du fichier était noté). Photo prise ou choisie, réduite dans le navigateur, puis reconstruite par le serveur : code caché, position GPS et appareil supprimés. Aperçu de chaque pièce ; une pièce peut être remplacée.
 - Les pièces sont **privées** : servies seulement à leur titulaire et à l'équipe (administrateurs, modérateurs) ; pour tous les autres, elles « n'existent pas » (404). Jamais gardées en cache.
