@@ -5,7 +5,6 @@ import {
   FileCheck,
   TrendingUp,
   ArrowRight,
-  CheckCircle,
   MapPin,
   Home,
   Wallet,
@@ -25,7 +24,7 @@ import { listerAnnonces } from "@/lib/serveur/annonces";
 import { log } from "@/lib/serveur/journal";
 import HeroSearch from "@/components/HeroSearch";
 import SectionPersonnalisee from "@/components/SectionPersonnalisee";
-import { GrilleRevelee, HaloSouris, HalosCartes, MotTournant, Revelation } from "@/components/Dynamique";
+import { GrilleRevelee, HalosCartes, MotTournant, Revelation } from "@/components/Dynamique";
 import Pastille from "@/components/Pastille";
 import VitrineAccueil from "@/components/VitrineAccueil";
 import SiFonction from "@/components/SiFonction";
@@ -48,51 +47,27 @@ export default async function HomePage() {
   return (
     <div>
       {/* ── HERO ── */}
-      <section className="relative bg-navy-dark">
-        {/* Décor : faisceaux de lumière orange courbes et halo, rognés au cadre du bandeau (le bandeau lui-même ne rogne pas,
+      <section className="relative fond-doux">
+        {/* Décor : trame de points corail et halo léger, rognés au cadre du bandeau (le bandeau lui-même ne rogne pas,
             pour laisser déborder les panneaux de recherche). */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
-          <div className="lueur lueur-1 right-[8%] top-[-12rem] w-[42rem] h-[42rem] bg-gold/25" />
-          <div className="lueur lueur-2 -left-40 bottom-[-14rem] w-[30rem] h-[30rem] bg-gold/10" />
-          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" fill="none">
-            <defs>
-              <linearGradient id="faisceau" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#FF6B1A" stopOpacity="0" />
-                <stop offset="0.55" stopColor="#FF6B1A" stopOpacity="0.9" />
-                <stop offset="1" stopColor="#FFB27A" stopOpacity="0.2" />
-              </linearGradient>
-            </defs>
-            {Array.from({ length: 18 }, (_, i) => (
-              <path
-                key={i}
-                d={`M ${700 + i * 16} -60 C ${860 + i * 10} ${200 + i * 10}, ${1180 - i * 6} ${300 + i * 16}, 1520 ${200 + i * 30}`}
-                stroke="url(#faisceau)"
-                strokeWidth={i % 5 === 0 ? 1.6 : 0.8}
-                opacity={0.35 + (i % 4) * 0.15}
-              />
-            ))}
-            {Array.from({ length: 10 }, (_, i) => (
-              <path
-                key={`b${i}`}
-                d={`M 1500 ${520 + i * 14} C ${1260 - i * 8} ${470 + i * 10}, ${1060 + i * 6} ${640 + i * 8}, ${820 + i * 24} 800`}
-                stroke="url(#faisceau)"
-                strokeWidth={0.8}
-                opacity={0.25 + (i % 3) * 0.12}
-              />
-            ))}
-          </svg>
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-navy-dark to-transparent" />
+          <div
+            className="absolute left-4 top-24 w-40 h-40 opacity-50"
+            style={{ backgroundImage: "radial-gradient(circle at 2px 2px, #FF5A3C 1.4px, transparent 0)", backgroundSize: "14px 14px" }}
+          />
+          <div className="lueur lueur-1 right-[-10rem] top-[-10rem] w-[34rem] h-[34rem] bg-gold/10" />
         </div>
-        <HaloSouris />
 
-        <div className="relative max-w-7xl mx-auto px-4 pt-16 pb-36 md:pt-20 text-white grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
+        <div className="relative max-w-7xl mx-auto px-4 pt-14 pb-36 md:pt-16 grid lg:grid-cols-2 gap-12 items-center">
           <div>
-            <div className="entree verre inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm mb-6">
-              <CheckCircle size={14} className="text-green-light" />
-              <span>{t("Notaires partenaires · Dossiers suivis en ligne")}</span>
-            </div>
+            <p className="entree inline-flex items-center gap-2 text-sm font-semibold text-navy-dark mb-4">
+              <span className="w-7 h-7 rounded-full bg-gold/15 text-gold-dark flex items-center justify-center">
+                <Home size={14} />
+              </span>
+              {t("Notaires partenaires · Dossiers suivis en ligne")}
+            </p>
             <h1
-              className="entree text-4xl md:text-5xl xl:text-[3.6rem] font-bold mb-5 leading-[1.08] tracking-tight"
+              className="entree text-4xl md:text-5xl xl:text-[3.5rem] font-bold mb-5 leading-[1.12] tracking-tight text-navy-dark"
               style={{ "--d": "120ms" } as React.CSSProperties}
             >
               <span className="sr-only">{t("L'immobilier au Sénégal en toute confiance : terrains, villas, appartements et bureaux.")}</span>
@@ -100,11 +75,11 @@ export default async function HomePage() {
                 {t("Votre")} <MotTournant mots={[t("villa"), t("terrain"), t("appartement"), t("maison"), t("bureau")]} />
                 <br />
                 <span className="text-balance">
-                  {t("au Sénégal,")} <span className="text-white/90 whitespace-nowrap">{t("en toute confiance")}</span>
+                  {t("au Sénégal,")} <span className="whitespace-nowrap">{t("en toute confiance")}</span>
                 </span>
               </span>
             </h1>
-            <p className="entree text-white/75 text-lg mb-8 max-w-xl leading-relaxed" style={{ "--d": "240ms" } as React.CSSProperties}>
+            <p className="entree text-gray-600 text-lg mb-8 max-w-xl leading-relaxed" style={{ "--d": "240ms" } as React.CSSProperties}>
               {t("Achetez, vendez et louez des terrains, villas et appartements, accompagnés par nos notaires partenaires.")}
             </p>
 
@@ -119,7 +94,7 @@ export default async function HomePage() {
               <Link href="/contact" className="btn-sombre text-sm">
                 {t("Parler à un conseiller")}
               </Link>
-              <Link href="/bienvenue" className="text-gold font-semibold hover:underline ms-auto">
+              <Link href="/bienvenue" className="text-gold-dark font-semibold hover:underline ms-auto">
                 {t("Nouveau ? Commencer →")}
               </Link>
             </div>
@@ -426,8 +401,8 @@ export default async function HomePage() {
       {/* ── CTA AGENCES ── */}
       <Revelation as="section" className="max-w-7xl mx-auto px-4 pb-20">
         <div
-          className="relative overflow-hidden rounded-2xl p-10 md:p-16 text-white text-center shadow-[0_30px_70px_-30px_rgba(255,107,26,0.55)]"
-          style={{ background: "linear-gradient(135deg, #FF7A2E 0%, #F25A0F 55%, #D94A06 100%)" }}
+          className="relative overflow-hidden rounded-2xl p-10 md:p-16 text-white text-center shadow-[0_30px_70px_-30px_rgba(255,90,60,0.55)]"
+          style={{ background: "linear-gradient(135deg, #FF6A4D 0%, #FF5A3C 55%, #E8492B 100%)" }}
         >
           <div className="lueur lueur-3 -right-16 -bottom-24 w-80 h-80 bg-white/20" aria-hidden />
           <h2 className="relative text-2xl md:text-4xl font-extrabold mb-3">{t("Vous êtes une agence ou un vendeur ?")}</h2>

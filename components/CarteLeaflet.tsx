@@ -82,7 +82,7 @@ export default function CarteLeaflet({
     for (const g of regrouper(m, biens, selection)) {
       if (g.membres.length > 1) {
         L.marker(g.position, {
-          icon: pastille("#FF6B1A", "#fff", String(g.membres.length), "padding:6px 11px;border-radius:999px;"),
+          icon: pastille("#FF5A3C", "#fff", String(g.membres.length), "padding:6px 11px;border-radius:999px;"),
           title: `${g.membres.length} biens : cliquer pour zoomer`,
           alt: `${g.membres.length} biens`,
         })
@@ -96,7 +96,7 @@ export default function CarteLeaflet({
       const span = document.createElement("span");
       span.textContent = prixAffiche(b, true);
       L.marker(g.position, {
-        icon: pastille(actif ? "#FF6B1A" : "#1E1E22", "#fff", span.innerHTML, "padding:4px 8px;border-radius:999px;"),
+        icon: pastille(actif ? "#FF5A3C" : "#0F2B3D", "#fff", span.innerHTML, "padding:4px 8px;border-radius:999px;"),
         zIndexOffset: actif ? 1000 : 0,
         title: b.titre,
         alt: b.titre,
